@@ -1,0 +1,79 @@
+package com.papernotes.data
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class NotesCodecTest {
+
+    @Test
+    fun `round trip preserves notes folders and flags`() {
+        val original = NotesData(
+            notes = listOf(
+                Note(
+                    id = "n1",
+                    title = "Market list",
+                    body = "Peaches\nOat milk",
+                    checklist = listOf(
+                        ChecklistItem("c1", "Peaches", isDone = true),
+                        ChecklistItem("c2", "Bread", isDone = false),
+                    ),
+                    folderId = "f1",
+                    isPinned = true,
+                    isArchived = false,
+                    isTrashed = false,
+                    createdAt = 1_000L,
+                    updatedAt = 2_000L,
+                ),
+            ),
+            folders = listOf(Folder("f1", "Personal", 500L)),
+            onboardingSeen = true,
+        )
+
+        val decoded = NotesCodec.decode(NotesCodec.encode(original))
+
+        assertEquals(original, decoded)
+    }
+
+    @Test
+    fun `decoding ignores unknown fields from newer builds`() {
+        val raw = """
+            {
+              "version": 1,
+              "notes": [],
+              "folders": [],
+              "onboardingSeen": true,
+              "somethingFromTheFuture": {"nested": [1, 2, 3]}
+            }
+        """.trimIndent()
+
+        val decoded = NotesCodec.decode(raw)
+
+        assertNotNull(decoded)
+        assertTrue(decoded!!.onboardingSeen)
+    }
+
+    @Test
+    fun `decoding fills defaults for older or partial payloads`() {
+        val decoded = NotesCodec.decode("""{"notes":[{"id":"a","createdAt":5,"updatedAt":6}]}""")
+
+        assertNotNull(decoded)
+        val note = decoded!!.notes.single()
+        assertEquals("a", note.id)
+        assertEquals("", note.title)
+        assertEquals("", note.body)
+        assertTrue(note.checklist.isEmpty())
+        assertNull(note.folderId)
+        assertEquals(NotesData.CURRENT_VERSION, decoded.version)
+        assertEquals(false, decoded.onboardingSeen)
+    }
+
+    @Test
+    fun `malformed or empty payloads decode to null instead of throwing`() {
+        assertNull(NotesCodec.decode(""))
+        assertNull(NotesCodec.decode("not json"))
+        assertNull(NotesCodec.decode("""{"notes": "oops"}"""))
+    }
+}

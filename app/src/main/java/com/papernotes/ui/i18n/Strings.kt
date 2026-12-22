@@ -1,0 +1,178 @@
+package com.papernotes.ui.i18n
+
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.papernotes.data.settings.AppLanguage
+import java.util.Locale
+
+/**
+ * Every piece of user-facing UI copy lives in this typed catalog.
+ *
+ * A typed interface gives us compile-time completeness for each language: the
+ * Kotlin compiler rejects a translation that forgets a string, which is stronger
+ * than XML resources silently falling back to English. Catalogs are plain
+ * Kotlin objects with no Android or network dependencies, so switching language
+ * just swaps the value provided through [LocalStrings] and the whole UI updates
+ * immediately without recreating the activity or touching saved notes.
+ */
+interface Strings {
+    val locale: Locale
+
+    // Brand & sidebar
+    val appName: String
+    val appTagline: String
+    val closeFolders: String
+    val library: String
+    val allNotes: String
+    val folders: String
+    val newFolder: String
+    val noFoldersHint: String
+    val other: String
+    val archive: String
+    val trash: String
+    val savedOnDevice: String
+    fun activeNotesLine(count: Int): String
+    val renameFolder: String
+    val deleteFolder: String
+    fun optionsFor(folderName: String): String
+    val settings: String
+
+    // Collection headers
+    val allNotesSubtitle: String
+    val archiveSubtitle: String
+    val trashSubtitle: String
+    fun folderSubtitle(count: Int): String
+    val folderFallbackTitle: String
+
+    // List
+    val openFolders: String
+    val emptyTrash: String
+    val searchNotes: String
+    val clearSearch: String
+    fun searchResults(count: Int, query: String): String
+    val sortNotes: String
+    val sortByUpdated: String
+    val sortByCreated: String
+    val sortByTitle: String
+    val selected: String
+    val pinnedSection: String
+    val pinnedLabel: String
+    val notesSection: String
+    val newNote: String
+    val untitledNote: String
+    val noteOptions: String
+    val restore: String
+    val deleteForever: String
+    val unarchive: String
+    val archiveAction: String
+    val pinToTop: String
+    val unpinNote: String
+    val moveToTrash: String
+    fun checklistProgress(done: Int, total: Int): String
+
+    // Empty states
+    val emptySearchTitle: String
+    fun emptySearchMessage(query: String): String
+    val emptyTrashTitle: String
+    val emptyTrashMessage: String
+    val emptyArchiveTitle: String
+    val emptyArchiveMessage: String
+    val emptyFolderTitle: String
+    fun emptyFolderMessage(folderName: String): String
+    val writeNote: String
+    val emptyLibraryTitle: String
+    val emptyLibraryMessage: String
+    val createNote: String
+
+    // Editor
+    val trashedBanner: String
+    val archivedBanner: String
+    val editorTitleHint: String
+    val editorBodyHint: String
+    val editorBodyHintReadOnly: String
+    val editorChecklistHeader: String
+    val checklistEmpty: String
+    val addItem: String
+    val turnIntoChecklist: String
+    val listItemHint: String
+    val removeListItem: String
+    val backToNotes: String
+    val pinNote: String
+    val inTrash: String
+    val moveToFolder: String
+    val currentFolder: String
+    val noteActions: String
+    val saving: String
+    val savedOnDeviceStatus: String
+    val placeholderTitle: String
+    val placeholderMessage: String
+    val checklistTip: String
+
+    // Dates & relative time
+    val justNow: String
+    fun minutesAgo(minutes: Long): String
+    val yesterday: String
+    val shortDatePattern: String
+    val fullDatePattern: String
+    val clockPattern: String
+    val dateTimePattern: String
+    fun editedLine(formattedDateTime: String): String
+    fun deletedLine(formattedDateTime: String): String
+
+    // Onboarding
+    val onboardingTitle: String
+    val onboardingBody: String
+    val onboardingWriteTitle: String
+    val onboardingWriteDetail: String
+    val onboardingChecklistTitle: String
+    val onboardingChecklistDetail: String
+    val onboardingOrganizeTitle: String
+    val onboardingOrganizeDetail: String
+    val onboardingPrivateTitle: String
+    val onboardingPrivateDetail: String
+    val onboardingStart: String
+    val onboardingFooter: String
+
+    // Dialogs
+    val folderNameLabel: String
+    val cancel: String
+    val create: String
+    val save: String
+    fun deleteFolderTitle(name: String): String
+    val deleteFolderMessage: String
+    val emptyTrashDialogTitle: String
+    fun emptyTrashDialogMessage(count: Int): String
+    val emptyTrashConfirm: String
+
+    // Settings
+    val settingsTitle: String
+    val settingsSubtitle: String
+    val closeSettings: String
+    val appearanceSection: String
+    val themeSystem: String
+    val themeLight: String
+    val themeDark: String
+    val languageSection: String
+    val languageHint: String
+    val settingsStoredLocally: String
+    val done: String
+
+    // Snackbar messages
+    val msgNoteArchived: String
+    val undo: String
+    val msgNoteUnarchived: String
+    val msgNoteTrashed: String
+    val msgNoteRestored: String
+    val msgNoteDeleted: String
+    val msgTrashEmptied: String
+    fun msgMovedTo(destination: String): String
+    fun msgFolderExists(name: String): String
+    val msgFolderCreated: String
+    fun msgFolderDeleted(name: String): String
+}
+
+val LocalStrings = staticCompositionLocalOf<Strings> { EnglishStrings }
+
+fun stringsFor(language: AppLanguage): Strings = when (language) {
+    AppLanguage.English -> EnglishStrings
+    AppLanguage.Turkish -> TurkishStrings
+}

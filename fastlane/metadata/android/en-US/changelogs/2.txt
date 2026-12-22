@@ -1,0 +1,6 @@
+Version 1.1.0
+- Added appearance settings: System, Light and Dark
+- Added instant English and Turkish interface switching
+- Settings are stored separately, so notes are never affected
+- Added localized dates, dialogs, empty states and Undo messages
+- Verified with unit tests and Android lint

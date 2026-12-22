@@ -1,0 +1,17 @@
+Paper Notes is a calm, fully offline notebook for Android with a warm paper look and a sunflower-yellow accent.
+
+Everything stays on your device. The app does not request the Internet permission, contains no ads or trackers, and never sends your notes anywhere.
+
+Features:
+- Notes, folders, Archive and Trash
+- Free-form body text and checklists with progress
+- Pin notes, search titles, bodies and checklist items, and sort notes your way
+- Automatic saving while you type, with a save status indicator
+- Archive, delete and restore with Undo
+- Appearance modes: follow the system, always light, or always dark
+- English and Turkish interface, switched instantly from Settings
+- Adaptive layout for phones, foldables and tablets
+- First-run sample notebook to help you get started
+- Local Android backup support
+
+The interface and sample content are always available without a network connection.

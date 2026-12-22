@@ -1,0 +1,6 @@
+Sürüm 1.1.0
+- Görünüm ayarları eklendi: Sistem, Açık ve Koyu
+- Anında İngilizce ve Türkçe arayüz geçişi eklendi
+- Ayarlar ayrı saklanır, notlar hiç etkilenmez
+- Tarihler, diyaloglar, boş durumlar ve Geri Al mesajları yerelleştirildi
+- Birim testleri ve Android lint ile doğrulandı
