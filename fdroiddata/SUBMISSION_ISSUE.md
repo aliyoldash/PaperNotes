@@ -1,7 +1,5 @@
 # F-Droid submission issue text
 
-Before posting, replace `YOUR_HOST/YOUR_USER` with the public repository path.
-
 Suggested title: **New app: Paper Notes (com.papernotes)**
 
 ```markdown
@@ -12,8 +10,8 @@ Suggested title: **New app: Paper Notes (com.papernotes)**
 - **Version:** 1.3.0 (`versionCode` 4)
 - **License:** GPL-3.0-or-later
 - **Category:** Note
-- **Source code:** https://YOUR_HOST/YOUR_USER/PaperNotes
-- **Issue tracker:** https://YOUR_HOST/YOUR_USER/PaperNotes/issues
+- **Source code:** https://github.com/aliyoldash/PaperNotes
+- **Issue tracker:** https://github.com/aliyoldash/PaperNotes/issues
 - **Release tag:** `v1.3.0` (commit `980741e4f17446bdafa2122b848f73a04f9af39e`)
 
 ### Description

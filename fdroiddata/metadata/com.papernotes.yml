@@ -1,14 +1,14 @@
 # Submission metadata for the F-Droid main repository (fdroiddata).
-# Copy this file to fdroiddata/metadata/com.papernotes.yml and replace
-# YOUR_HOST/YOUR_USER with the public source repository path before submitting.
+# Source repository: https://github.com/aliyoldash/PaperNotes
+# Copy this file to fdroiddata/metadata/com.papernotes.yml when submitting.
 Categories:
   - Note
 License: GPL-3.0-or-later
 AuthorName: Paper Notes contributors
-SourceCode: https://YOUR_HOST/YOUR_USER/PaperNotes
-IssueTracker: https://YOUR_HOST/YOUR_USER/PaperNotes/issues
+SourceCode: https://github.com/aliyoldash/PaperNotes
+IssueTracker: https://github.com/aliyoldash/PaperNotes/issues
 RepoType: git
-Repo: https://YOUR_HOST/YOUR_USER/PaperNotes.git
+Repo: https://github.com/aliyoldash/PaperNotes.git
 
 Builds:
   - versionName: '1.3.0'

@@ -254,17 +254,16 @@ This project is prepared for submission to F-Droid:
 
 F-Droid builds the app from source with `gradle assembleRelease` (the Gradle task for `gradle: [yes]`), signs it with the F-Droid signing key, and publishes it. The locally built release APK (`app/build/outputs/apk/release/app-release-unsigned.apk`) is unsigned and is not needed for submission.
 
-F-Droid only builds from a public, unauthenticated source repository. To submit:
+F-Droid only builds from a public, unauthenticated source repository. The project is published at:
 
-1. Create a public repository on GitHub, GitLab, Codeberg, or another host and push this repository with tags:
+- Source code: https://github.com/aliyoldash/PaperNotes
+- Releases/tags: https://github.com/aliyoldash/PaperNotes/tags (current release: `v1.3.0`)
 
-   ```bash
-   git remote add origin https://YOUR_HOST/YOUR_USER/PaperNotes.git
-   git push -u origin main --tags
-   ```
+To submit:
 
-2. Replace `YOUR_HOST/YOUR_USER` in `fdroiddata/metadata/com.papernotes.yml` with the public repository path. If the repository is not on GitHub, also adjust the `SourceCode` and `IssueTracker` URLs.
-3. Fork `https://gitlab.com/fdroid/fdroiddata`, copy the metadata file to `metadata/com.papernotes.yml`, and open a merge request titled `New App: com.papernotes`. Alternatively, open a submission issue at `https://gitlab.com/fdroid/rfp/issues` with the public repository URL.
+1. Fork `https://gitlab.com/fdroid/fdroiddata`.
+2. Copy `fdroiddata/metadata/com.papernotes.yml` to `metadata/com.papernotes.yml` in the fork.
+3. Open a merge request titled `New App: com.papernotes`. Alternatively, open a submission issue at `https://gitlab.com/fdroid/rfp/issues` with the public repository URL.
 
 No anti-features apply: the app has no ads, tracking, network access, non-free dependencies, or non-free assets. The bundled fonts are third-party Free Software under the SIL Open Font License 1.1; their license texts are included under `licenses/fonts/` and do not restrict the app's GPL-3.0-or-later licensing.
 
