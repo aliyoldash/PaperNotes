@@ -1,7 +1,9 @@
 package com.papernotes.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,6 +31,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.material.icons.rounded.ArrowDropDown
@@ -38,10 +42,12 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.FormatListNumbered
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.RestoreFromTrash
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material.icons.rounded.Unarchive
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -92,19 +98,30 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.papernotes.data.ChecklistItem
 import com.papernotes.data.Folder
 import com.papernotes.data.Note
+import com.papernotes.data.NoteContent
+import com.papernotes.data.TableRow
+import com.papernotes.data.TextItem
 import com.papernotes.ui.i18n.LocalStrings
 import com.papernotes.ui.util.formatEditedLine
 import com.papernotes.ui.util.formatTrashedLine
-import kotlinx.coroutines.delay
 import java.util.UUID
+import kotlinx.coroutines.delay
 
 private enum class SaveStatus { Saved, Saving }
 
-private data class EditorDraft(
-    val title: String,
-    val body: String,
-    val checklist: List<ChecklistItem>,
-)
+private fun insertTextItemAfter(
+    items: List<TextItem>,
+    afterId: String?,
+    item: TextItem,
+): List<TextItem> {
+    if (afterId == null) return items + item
+    val index = items.indexOfFirst { it.id == afterId }
+    return if (index == -1) {
+        items + item
+    } else {
+        items.toMutableList().apply { add(index + 1, item) }
+    }
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -113,7 +130,7 @@ fun NoteEditorPane(
     folders: List<Folder>,
     showBackButton: Boolean,
     onBack: () -> Unit,
-    onSave: (title: String, body: String, checklist: List<ChecklistItem>) -> Unit,
+    onSave: (NoteContent) -> Unit,
     onTogglePin: (Boolean) -> Unit,
     onArchive: () -> Unit,
     onUnarchive: () -> Unit,
@@ -132,6 +149,9 @@ fun NoteEditorPane(
     var title by remember(noteId) { mutableStateOf(note.title) }
     var body by remember(noteId) { mutableStateOf(note.body) }
     var checklist by remember(noteId) { mutableStateOf(note.checklist) }
+    var bullets by remember(noteId) { mutableStateOf(note.bullets) }
+    var numbered by remember(noteId) { mutableStateOf(note.numbered) }
+    var tableRows by remember(noteId) { mutableStateOf(note.tableRows) }
     var pendingFocusId by remember(noteId) { mutableStateOf<String?>(null) }
     var saveStatus by remember(noteId) { mutableStateOf(SaveStatus.Saved) }
 
@@ -141,11 +161,14 @@ fun NoteEditorPane(
     val itemReveal = remember(noteId) { mutableMapOf<String, BringIntoViewRequester>() }
 
     val currentDraft = rememberUpdatedState(
-        EditorDraft(
+        NoteContent(
             title = title,
             body = body,
-            checklist = checklist.filter { it.text.isNotBlank() },
-        ),
+            checklist = checklist,
+            bullets = bullets,
+            numbered = numbered,
+            tableRows = tableRows,
+        ).cleaned(),
     )
     val currentNote = rememberUpdatedState(note)
     val latestSave = rememberUpdatedState(onSave)
@@ -153,27 +176,30 @@ fun NoteEditorPane(
 
     fun flushDraft() {
         val draft = currentDraft.value
-        val saved = currentNote.value
-        if (!readOnlyState.value &&
-            (draft.title != saved.title ||
-                draft.body != saved.body ||
-                draft.checklist != saved.checklist)
-        ) {
-            latestSave.value(draft.title, draft.body, draft.checklist)
+        val saved = currentNote.value.toContent().cleaned()
+        if (!readOnlyState.value && draft != saved) {
+            latestSave.value(draft)
         }
     }
 
     // Autosave shortly after typing pauses.
-    LaunchedEffect(noteId, title, body, checklist) {
+    LaunchedEffect(noteId, title, body, checklist, bullets, numbered, tableRows) {
         if (readOnly) return@LaunchedEffect
-        val cleaned = checklist.filter { it.text.isNotBlank() }
-        if (title == note.title && body == note.body && cleaned == note.checklist) {
+        val cleaned = NoteContent(
+            title = title,
+            body = body,
+            checklist = checklist,
+            bullets = bullets,
+            numbered = numbered,
+            tableRows = tableRows,
+        ).cleaned()
+        if (cleaned == note.toContent().cleaned()) {
             saveStatus = SaveStatus.Saved
             return@LaunchedEffect
         }
         saveStatus = SaveStatus.Saving
         delay(500)
-        onSave(title, body, cleaned)
+        onSave(cleaned)
         saveStatus = SaveStatus.Saved
     }
 
@@ -192,13 +218,20 @@ fun NoteEditorPane(
 
     // New blank notes open with the keyboard ready for a title.
     LaunchedEffect(noteId) {
-        if (!readOnly && note.title.isBlank() && note.body.isBlank() && note.checklist.isEmpty()) {
+        if (!readOnly &&
+            note.title.isBlank() &&
+            note.body.isBlank() &&
+            note.checklist.isEmpty() &&
+            note.bullets.isEmpty() &&
+            note.numbered.isEmpty() &&
+            note.tableRows.isEmpty()
+        ) {
             delay(180)
             runCatching { titleFocus.requestFocus() }
         }
     }
 
-    LaunchedEffect(pendingFocusId, checklist) {
+    LaunchedEffect(pendingFocusId, checklist, bullets, numbered) {
         val target = pendingFocusId ?: return@LaunchedEffect
         delay(80)
         runCatching { itemFocus[target]?.requestFocus() }
@@ -210,7 +243,7 @@ fun NoteEditorPane(
         pendingFocusId = null
     }
 
-    fun addItemAfter(afterId: String?) {
+    fun addChecklistAfter(afterId: String?) {
         if (readOnly) return
         val item = ChecklistItem(id = UUID.randomUUID().toString(), text = "")
         checklist = if (afterId == null) {
@@ -226,10 +259,94 @@ fun NoteEditorPane(
         pendingFocusId = item.id
     }
 
-    fun removeItem(itemId: String) {
+    fun removeChecklistItem(itemId: String) {
         checklist = checklist.filterNot { it.id == itemId }
         itemFocus.remove(itemId)
         itemReveal.remove(itemId)
+    }
+
+    fun addBulletAfter(afterId: String?) {
+        if (readOnly) return
+        val item = TextItem(id = UUID.randomUUID().toString())
+        bullets = insertTextItemAfter(bullets, afterId, item)
+        pendingFocusId = item.id
+    }
+
+    fun removeBullet(itemId: String) {
+        bullets = bullets.filterNot { it.id == itemId }
+        itemFocus.remove(itemId)
+        itemReveal.remove(itemId)
+    }
+
+    fun addNumberedAfter(afterId: String?) {
+        if (readOnly) return
+        val item = TextItem(id = UUID.randomUUID().toString())
+        numbered = insertTextItemAfter(numbered, afterId, item)
+        pendingFocusId = item.id
+    }
+
+    fun removeNumbered(itemId: String) {
+        numbered = numbered.filterNot { it.id == itemId }
+        itemFocus.remove(itemId)
+        itemReveal.remove(itemId)
+    }
+
+    fun tableColumnCount(): Int =
+        (tableRows.maxOfOrNull { it.cells.size } ?: 3).coerceAtLeast(1)
+
+    fun addTable() {
+        if (readOnly) return
+        val columns = if (tableRows.isEmpty()) 3 else tableColumnCount()
+        tableRows = if (tableRows.isEmpty()) {
+            listOf(
+                TableRow(id = UUID.randomUUID().toString(), cells = List(columns) { "" }),
+                TableRow(id = UUID.randomUUID().toString(), cells = List(columns) { "" }),
+            )
+        } else {
+            tableRows + TableRow(id = UUID.randomUUID().toString(), cells = List(columns) { "" })
+        }
+    }
+
+    fun addTableRow() {
+        if (readOnly) return
+        if (tableRows.isEmpty()) {
+            addTable()
+            return
+        }
+        tableRows = tableRows + TableRow(
+            id = UUID.randomUUID().toString(),
+            cells = List(tableColumnCount()) { "" },
+        )
+    }
+
+    fun addTableColumn() {
+        if (readOnly) return
+        if (tableRows.isEmpty()) {
+            addTable()
+            return
+        }
+        val columns = tableColumnCount() + 1
+        tableRows = tableRows.map { row ->
+            row.copy(cells = row.cells + List(columns - row.cells.size) { "" })
+        }
+    }
+
+    fun updateTableCell(rowId: String, columnIndex: Int, value: String) {
+        tableRows = tableRows.map { row ->
+            if (row.id != rowId) {
+                row
+            } else {
+                row.copy(
+                    cells = row.cells.mapIndexed { index, cell ->
+                        if (index == columnIndex) value else cell
+                    },
+                )
+            }
+        }
+    }
+
+    fun removeTableRow(rowId: String) {
+        tableRows = tableRows.filterNot { it.id == rowId }
     }
 
     Column(
@@ -255,11 +372,15 @@ fun NoteEditorPane(
             onMoveToFolder = onMoveToFolder,
             onShare = {
                 flushDraft()
+                val draft = currentDraft.value
                 onShare(
                     note.copy(
-                        title = title,
-                        body = body,
-                        checklist = checklist.filter { it.text.isNotBlank() },
+                        title = draft.title,
+                        body = draft.body,
+                        checklist = draft.checklist,
+                        bullets = draft.bullets,
+                        numbered = draft.numbered,
+                        tableRows = draft.tableRows,
                         updatedAt = System.currentTimeMillis(),
                     ),
                 )
@@ -393,55 +514,18 @@ fun NoteEditorPane(
                             modifier = Modifier.padding(top = 20.dp, bottom = 12.dp),
                             color = colors.outlineVariant.copy(alpha = 0.65f),
                         )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Checklist,
-                                contentDescription = null,
-                                tint = colors.secondary,
-                                modifier = Modifier.size(17.dp),
-                            )
-                            Spacer(Modifier.width(7.dp))
-                            Text(
-                                text = strings.editorChecklistHeader.uppercase(strings.locale),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = colors.onSurfaceVariant,
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            val done = checklist.count { it.isDone && it.text.isNotBlank() }
-                            val total = checklist.count { it.text.isNotBlank() }
-                            Text(
-                                text = if (total == 0) {
-                                    strings.checklistEmpty
-                                } else {
-                                    strings.checklistProgress(done, total)
-                                },
-                                style = MaterialTheme.typography.labelMedium,
-                                color = colors.onSurfaceVariant,
-                            )
-                            Spacer(Modifier.weight(1f))
-                            if (!readOnly) {
-                                TextButton(
-                                    onClick = { addItemAfter(null) },
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                    colors = ButtonDefaults.textButtonColors(contentColor = colors.secondary),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Add,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(16.dp),
-                                    )
-                                    Spacer(Modifier.width(4.dp))
-                                    Text(strings.addItem, style = MaterialTheme.typography.labelLarge)
-                                }
-                            }
-                        }
+                        val done = checklist.count { it.isDone && it.text.isNotBlank() }
+                        val total = checklist.count { it.text.isNotBlank() }
+                        BlockHeader(
+                            icon = Icons.Rounded.Checklist,
+                            title = strings.editorChecklistHeader,
+                            meta = if (total == 0) strings.checklistEmpty else strings.checklistProgress(done, total),
+                            addLabel = if (!readOnly) strings.addItem else null,
+                            onAdd = if (!readOnly) ({ addChecklistAfter(null) }) else null,
+                        )
                         ChecklistBar(
-                            done = checklist.count { it.isDone && it.text.isNotBlank() },
-                            total = checklist.count { it.text.isNotBlank() },
+                            done = done,
+                            total = total,
                             modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp),
                         )
                         checklist.forEach { item ->
@@ -465,38 +549,400 @@ fun NoteEditorPane(
                                             if (it.id == item.id) it.copy(text = text) else it
                                         }
                                     },
-                                    onRemove = { removeItem(item.id) },
-                                    onAddAfter = { addItemAfter(item.id) },
+                                    onRemove = { removeChecklistItem(item.id) },
+                                    onAddAfter = { addChecklistAfter(item.id) },
                                 )
                             }
                         }
-                    } else if (!readOnly) {
-                        Spacer(Modifier.height(18.dp))
-                        Surface(
-                            onClick = { addItemAfter(null) },
-                            shape = RoundedCornerShape(14.dp),
-                            color = colors.surfaceContainerLow,
-                            contentColor = colors.secondary,
-                            border = androidx.compose.foundation.BorderStroke(
-                                1.dp,
-                                colors.outlineVariant.copy(alpha = 0.85f),
-                            ),
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Checklist,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Spacer(Modifier.width(9.dp))
-                                Text(
-                                    text = strings.turnIntoChecklist,
-                                    style = MaterialTheme.typography.labelLarge,
+                    }
+
+                    if (bullets.isNotEmpty()) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(top = 20.dp, bottom = 12.dp),
+                            color = colors.outlineVariant.copy(alpha = 0.65f),
+                        )
+                        BlockHeader(
+                            icon = Icons.AutoMirrored.Rounded.FormatListBulleted,
+                            title = strings.editorBulletsHeader,
+                            meta = strings.bulletsSummary(bullets.size),
+                            addLabel = if (!readOnly) strings.addItem else null,
+                            onAdd = if (!readOnly) ({ addBulletAfter(null) }) else null,
+                        )
+                        bullets.forEach { item ->
+                            key(item.id) {
+                                val requester = remember(item.id) { FocusRequester() }
+                                val revealRequester = remember(item.id) { BringIntoViewRequester() }
+                                itemFocus[item.id] = requester
+                                itemReveal[item.id] = revealRequester
+                                TextListRow(
+                                    marker = "•",
+                                    text = item.text,
+                                    readOnly = readOnly,
+                                    focusRequester = requester,
+                                    revealRequester = revealRequester,
+                                    onTextChange = { text ->
+                                        bullets = bullets.map {
+                                            if (it.id == item.id) it.copy(text = text) else it
+                                        }
+                                    },
+                                    onRemove = { removeBullet(item.id) },
+                                    onAddAfter = { addBulletAfter(item.id) },
                                 )
                             }
+                        }
+                    }
+
+                    if (numbered.isNotEmpty()) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(top = 20.dp, bottom = 12.dp),
+                            color = colors.outlineVariant.copy(alpha = 0.65f),
+                        )
+                        BlockHeader(
+                            icon = Icons.Rounded.FormatListNumbered,
+                            title = strings.editorNumberedHeader,
+                            meta = strings.numberedSummary(numbered.size),
+                            addLabel = if (!readOnly) strings.addItem else null,
+                            onAdd = if (!readOnly) ({ addNumberedAfter(null) }) else null,
+                        )
+                        numbered.forEachIndexed { index, item ->
+                            key(item.id) {
+                                val requester = remember(item.id) { FocusRequester() }
+                                val revealRequester = remember(item.id) { BringIntoViewRequester() }
+                                itemFocus[item.id] = requester
+                                itemReveal[item.id] = revealRequester
+                                TextListRow(
+                                    marker = "${index + 1}.",
+                                    text = item.text,
+                                    readOnly = readOnly,
+                                    focusRequester = requester,
+                                    revealRequester = revealRequester,
+                                    onTextChange = { text ->
+                                        numbered = numbered.map {
+                                            if (it.id == item.id) it.copy(text = text) else it
+                                        }
+                                    },
+                                    onRemove = { removeNumbered(item.id) },
+                                    onAddAfter = { addNumberedAfter(item.id) },
+                                )
+                            }
+                        }
+                    }
+
+                    if (tableRows.isNotEmpty()) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(top = 20.dp, bottom = 12.dp),
+                            color = colors.outlineVariant.copy(alpha = 0.65f),
+                        )
+                        BlockHeader(
+                            icon = Icons.Rounded.TableChart,
+                            title = strings.editorTableHeader,
+                            meta = strings.tableSummary(tableRows.size, tableColumnCount()),
+                        )
+                        if (!readOnly) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                TextButton(
+                                    onClick = { addTableRow() },
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                    colors = ButtonDefaults.textButtonColors(contentColor = colors.secondary),
+                                ) {
+                                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(strings.tableAddRow, style = MaterialTheme.typography.labelLarge)
+                                }
+                                TextButton(
+                                    onClick = { addTableColumn() },
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                    colors = ButtonDefaults.textButtonColors(contentColor = colors.secondary),
+                                ) {
+                                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(strings.tableAddColumn, style = MaterialTheme.typography.labelLarge)
+                                }
+                            }
+                        }
+                        Text(
+                            text = strings.tableTip,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
+                        TableEditor(
+                            rows = tableRows,
+                            readOnly = readOnly,
+                            onCellChange = { rowId, column, value ->
+                                updateTableCell(rowId, column, value)
+                            },
+                            onRemoveRow = { rowId -> removeTableRow(rowId) },
+                        )
+                    }
+
+                    if (!readOnly) {
+                        AddBlockBar(
+                            onAddChecklist = { addChecklistAfter(null) },
+                            onAddBullets = { addBulletAfter(null) },
+                            onAddNumbered = { addNumberedAfter(null) },
+                            onAddTable = { addTable() },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BlockHeader(
+    icon: ImageVector,
+    title: String,
+    meta: String? = null,
+    addLabel: String? = null,
+    onAdd: (() -> Unit)? = null,
+) {
+    val colors = MaterialTheme.colorScheme
+    val strings = LocalStrings.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = colors.secondary,
+            modifier = Modifier.size(17.dp),
+        )
+        Spacer(Modifier.width(7.dp))
+        Text(
+            text = title.uppercase(strings.locale),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = colors.onSurfaceVariant,
+        )
+        if (meta != null) {
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = meta,
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+        } else {
+            Spacer(Modifier.weight(1f))
+        }
+        if (addLabel != null && onAdd != null) {
+            TextButton(
+                onClick = onAdd,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                colors = ButtonDefaults.textButtonColors(contentColor = colors.secondary),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(addLabel, style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddBlockBar(
+    onAddChecklist: () -> Unit,
+    onAddBullets: () -> Unit,
+    onAddNumbered: () -> Unit,
+    onAddTable: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val strings = LocalStrings.current
+    Column(modifier = Modifier.fillMaxWidth().padding(top = 20.dp)) {
+        Text(
+            text = strings.addBlockLabel.uppercase(strings.locale),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = colors.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                BlockChip(
+                    icon = Icons.Rounded.Checklist,
+                    label = strings.blockChecklist,
+                    onClick = onAddChecklist,
+                    modifier = Modifier.weight(1f),
+                )
+                BlockChip(
+                    icon = Icons.AutoMirrored.Rounded.FormatListBulleted,
+                    label = strings.blockBullets,
+                    onClick = onAddBullets,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                BlockChip(
+                    icon = Icons.Rounded.FormatListNumbered,
+                    label = strings.blockNumbered,
+                    onClick = onAddNumbered,
+                    modifier = Modifier.weight(1f),
+                )
+                BlockChip(
+                    icon = Icons.Rounded.TableChart,
+                    label = strings.blockTable,
+                    onClick = onAddTable,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BlockChip(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = colors.surfaceContainerLow,
+        contentColor = colors.onSurface,
+        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.85f)),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = colors.secondary,
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+@Composable
+private fun TableEditor(
+    rows: List<TableRow>,
+    readOnly: Boolean,
+    onCellChange: (rowId: String, columnIndex: Int, value: String) -> Unit,
+    onRemoveRow: (rowId: String) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val strings = LocalStrings.current
+    Column(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        rows.forEachIndexed { rowIndex, row ->
+            key(row.id) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    row.cells.forEachIndexed { columnIndex, cell ->
+                        key(columnIndex) {
+                            val header = rowIndex == 0
+                            Surface(
+                                modifier = Modifier.width(104.dp),
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (header) {
+                                    colors.primaryContainer.copy(alpha = 0.55f)
+                                } else {
+                                    colors.surfaceContainerLow
+                                },
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (header) {
+                                        colors.primary.copy(alpha = 0.45f)
+                                    } else {
+                                        colors.outlineVariant.copy(alpha = 0.9f)
+                                    },
+                                ),
+                            ) {
+                                BasicTextField(
+                                    value = cell,
+                                    onValueChange = { value ->
+                                        if (!readOnly) {
+                                            onCellChange(
+                                                row.id,
+                                                columnIndex,
+                                                value.replace('\n', ' ').replace('\r', ' '),
+                                            )
+                                        }
+                                    },
+                                    enabled = !readOnly,
+                                    singleLine = true,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 44.dp)
+                                        .padding(horizontal = 10.dp, vertical = 11.dp),
+                                    textStyle = (if (header) {
+                                        MaterialTheme.typography.labelLarge
+                                    } else {
+                                        MaterialTheme.typography.bodyMedium
+                                    }).copy(
+                                        color = colors.onSurface,
+                                        fontWeight = if (header) FontWeight.SemiBold else FontWeight.Normal,
+                                    ),
+                                    cursorBrush = SolidColor(colors.primary),
+                                    keyboardOptions = KeyboardOptions(
+                                        capitalization = if (header) {
+                                            KeyboardCapitalization.Words
+                                        } else {
+                                            KeyboardCapitalization.Sentences
+                                        },
+                                    ),
+                                    decorationBox = { innerTextField ->
+                                        Box(contentAlignment = Alignment.CenterStart) {
+                                            if (cell.isEmpty() && header) {
+                                                Text(
+                                                    text = strings.tableHeaderRow,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = colors.onSurfaceVariant.copy(alpha = 0.55f),
+                                                )
+                                            }
+                                            innerTextField()
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                    }
+                    if (!readOnly) {
+                        IconButton(
+                            onClick = { onRemoveRow(row.id) },
+                            modifier = Modifier.size(36.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = strings.tableRemoveRow,
+                                modifier = Modifier.size(17.dp),
+                                tint = colors.onSurfaceVariant.copy(alpha = 0.65f),
+                            )
                         }
                     }
                 }
@@ -920,6 +1366,97 @@ private fun ChecklistRow(
             decorationBox = { innerTextField ->
                 Box(modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
                     if (item.text.isEmpty()) {
+                        Text(
+                            text = strings.listItemHint,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = colors.onSurfaceVariant.copy(alpha = 0.48f),
+                        )
+                    }
+                    innerTextField()
+                }
+            },
+        )
+        if (!readOnly) {
+            IconButton(
+                onClick = onRemove,
+                modifier = Modifier.size(36.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = strings.removeListItem,
+                    modifier = Modifier.size(17.dp),
+                    tint = colors.onSurfaceVariant.copy(alpha = 0.65f),
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun TextListRow(
+    marker: String,
+    text: String,
+    readOnly: Boolean,
+    focusRequester: FocusRequester,
+    revealRequester: BringIntoViewRequester,
+    onTextChange: (String) -> Unit,
+    onRemove: () -> Unit,
+    onAddAfter: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val strings = LocalStrings.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .bringIntoViewRequester(revealRequester)
+            .padding(vertical = 1.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = marker,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = colors.secondary,
+            modifier = Modifier.width(26.dp),
+        )
+        BasicTextField(
+            value = text,
+            onValueChange = { if (!readOnly) onTextChange(it.replace('\n', ' ').replace('\r', ' ')) },
+            enabled = !readOnly,
+            modifier = Modifier
+                .weight(1f)
+                .focusRequester(focusRequester)
+                .onPreviewKeyEvent { event ->
+                    if (readOnly || event.type != KeyEventType.KeyDown) {
+                        false
+                    } else {
+                        when (event.key) {
+                            Key.Backspace -> if (text.isEmpty()) {
+                                onRemove()
+                                true
+                            } else {
+                                false
+                            }
+                            Key.Enter, Key.NumPadEnter -> {
+                                onAddAfter()
+                                true
+                            }
+                            else -> false
+                        }
+                    }
+                },
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
+            cursorBrush = SolidColor(colors.primary),
+            maxLines = 4,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Next,
+            ),
+            keyboardActions = KeyboardActions(onNext = { if (!readOnly) onAddAfter() }),
+            decorationBox = { innerTextField ->
+                Box(modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+                    if (text.isEmpty()) {
                         Text(
                             text = strings.listItemHint,
                             style = MaterialTheme.typography.bodyLarge,

@@ -104,6 +104,22 @@ object FrenchStrings : Strings {
         "Choisissez une page dans la liste ou commencez quelque chose de nouveau."
     override val checklistTip =
         "Astuce : appuyez sur Entrée dans un élément pour ajouter le suivant."
+    override val addBlockLabel = "Ajouter un bloc"
+    override val blockChecklist = "Liste de contrôle"
+    override val blockBullets = "Puces"
+    override val blockNumbered = "Numérotation"
+    override val blockTable = "Tableau"
+    override val editorBulletsHeader = "Liste à puces"
+    override val editorNumberedHeader = "Liste numérotée"
+    override val editorTableHeader = "Tableau"
+    override val tableAddRow = "Ligne"
+    override val tableAddColumn = "Colonne"
+    override val tableRemoveRow = "Supprimer la ligne"
+    override val tableHeaderRow = "En-tête"
+    override val tableTip = "La première ligne est l’en-tête."
+    override fun tableSummary(rows: Int, columns: Int) = "Tableau $rows × $columns"
+    override fun bulletsSummary(count: Int) = "$count puces"
+    override fun numberedSummary(count: Int) = "$count éléments numérotés"
 
     // Dates & relative time
     override val justNow = "À l’instant"
@@ -160,6 +176,10 @@ object FrenchStrings : Strings {
     override val languageHint = "Les changements s’appliquent immédiatement."
     override val settingsStoredLocally = "L’apparence et la langue sont enregistrées sur cet appareil."
     override val done = "Terminé"
+    override val themePaletteSection = "Thème de couleurs"
+    override val themePaletteHint = "Choisissez une palette pour les modes clair et sombre."
+    override val fontSection = "Police"
+    override val fontHint = "Utilisée dans toute l’application."
 
     // Snackbar messages
     override val msgNoteArchived = "Note archivée"

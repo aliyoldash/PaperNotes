@@ -1,1 +1,1 @@
-Offline paper-style notebook with folders, checklists and dark mode
+Offline paper notebook with lists, tables, themes and fonts

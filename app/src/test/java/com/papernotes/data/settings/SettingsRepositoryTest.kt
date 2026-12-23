@@ -27,8 +27,12 @@ class SettingsRepositoryTest {
         val defaults = AppSettings()
 
         assertEquals(ThemeMode.System, defaults.themeMode)
+        assertEquals(AppTheme.Paper, defaults.theme)
+        assertEquals(AppFont.Default, defaults.font)
         assertEquals(AppLanguage.English, defaults.language)
         assertEquals(ThemeMode.System, ThemeMode.Default)
+        assertEquals(AppTheme.Paper, AppTheme.Default)
+        assertEquals(AppFont.Default, AppFont.Default)
         assertEquals(AppLanguage.English, AppLanguage.Default)
     }
 
@@ -42,6 +46,68 @@ class SettingsRepositoryTest {
         assertEquals(ThemeMode.System, ThemeMode.fromStorage(""))
         assertEquals(ThemeMode.System, ThemeMode.fromStorage("sepia"))
         assertTrue(ThemeMode.entries.map { it.storageKey }.toSet().size == ThemeMode.entries.size)
+    }
+
+    @Test
+    fun `theme presets and fonts parse stored keys with safe fallbacks`() {
+        assertEquals(AppTheme.Gruvbox, AppTheme.fromStorage("gruvbox"))
+        assertEquals(AppTheme.Nord, AppTheme.fromStorage("NORD"))
+        assertEquals(AppTheme.Dracula, AppTheme.fromStorage("dracula"))
+        assertEquals(AppTheme.Solarized, AppTheme.fromStorage("solarized"))
+        assertEquals(AppTheme.Paper, AppTheme.fromStorage("paper"))
+        assertEquals(AppTheme.Paper, AppTheme.fromStorage(null))
+        assertEquals(AppTheme.Paper, AppTheme.fromStorage("neon"))
+        AppTheme.entries.forEach { theme ->
+            assertEquals(theme, AppTheme.fromStorage(theme.storageKey))
+        }
+        assertEquals(AppFont.Inter, AppFont.fromStorage("inter"))
+        assertEquals(AppFont.Lora, AppFont.fromStorage("lora"))
+        assertEquals(AppFont.Poppins, AppFont.fromStorage("poppins"))
+        assertEquals(AppFont.JetBrainsMono, AppFont.fromStorage("jetbrains_mono"))
+        assertEquals(AppFont.Default, AppFont.fromStorage("default"))
+        assertEquals(AppFont.Default, AppFont.fromStorage(null))
+        assertEquals(AppFont.Default, AppFont.fromStorage("comic_sans"))
+        AppFont.entries.forEach { font ->
+            assertEquals(font, AppFont.fromStorage(font.storageKey))
+        }
+        assertEquals(AppTheme.entries.size, AppTheme.entries.map { it.storageKey }.toSet().size)
+        assertEquals(AppFont.entries.size, AppFont.entries.map { it.storageKey }.toSet().size)
+    }
+
+    @Test
+    fun `changing theme palette and font persists their own keys`() = runBlocking {
+        val storage = FakeStorage()
+        val repository = SettingsRepository(storage)
+
+        repository.setTheme(AppTheme.Nord)
+        repository.setFont(AppFont.Poppins)
+
+        assertEquals(AppTheme.Nord, repository.settings.first().theme)
+        assertEquals(AppFont.Poppins, repository.settings.first().font)
+        assertEquals(
+            listOf(
+                SettingsRepository.KEY_THEME_PALETTE to "nord",
+                SettingsRepository.KEY_FONT to "poppins",
+            ),
+            storage.writes,
+        )
+        assertFalse(storage.values.containsKey(SettingsRepository.KEY_THEME))
+        assertFalse(storage.values.containsKey(SettingsRepository.KEY_LANGUAGE))
+    }
+
+    @Test
+    fun `theme palette and font survive reopening storage`() {
+        val storage = FakeStorage()
+        val first = SettingsRepository(storage)
+
+        first.setTheme(AppTheme.Dracula)
+        first.setFont(AppFont.JetBrainsMono)
+
+        val reopened = SettingsRepository(storage)
+        assertEquals(
+            AppSettings(theme = AppTheme.Dracula, font = AppFont.JetBrainsMono),
+            reopened.settings.value,
+        )
     }
 
     @Test

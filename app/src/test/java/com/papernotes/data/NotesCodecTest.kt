@@ -20,6 +20,12 @@ class NotesCodecTest {
                         ChecklistItem("c1", "Peaches", isDone = true),
                         ChecklistItem("c2", "Bread", isDone = false),
                     ),
+                    bullets = listOf(TextItem("b1", "First bullet")),
+                    numbered = listOf(TextItem("o1", "First step")),
+                    tableRows = listOf(
+                        TableRow("r1", listOf("Name", "Qty")),
+                        TableRow("r2", listOf("Peaches", "3")),
+                    ),
                     folderId = "f1",
                     isPinned = true,
                     isArchived = false,
@@ -65,6 +71,9 @@ class NotesCodecTest {
         assertEquals("", note.title)
         assertEquals("", note.body)
         assertTrue(note.checklist.isEmpty())
+        assertTrue(note.bullets.isEmpty())
+        assertTrue(note.numbered.isEmpty())
+        assertTrue(note.tableRows.isEmpty())
         assertNull(note.folderId)
         assertEquals(NotesData.CURRENT_VERSION, decoded.version)
         assertEquals(false, decoded.onboardingSeen)

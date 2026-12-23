@@ -9,12 +9,54 @@ data class ChecklistItem(
     val isDone: Boolean = false,
 )
 
+/** A single entry in a bulleted or numbered list. */
+@Serializable
+data class TextItem(
+    val id: String,
+    val text: String = "",
+)
+
+/** A row in an in-app table; the first row is styled as the header row. */
+@Serializable
+data class TableRow(
+    val id: String,
+    val cells: List<String> = emptyList(),
+)
+
+/** The editable text content of a note, used for saving and sharing drafts. */
+data class NoteContent(
+    val title: String = "",
+    val body: String = "",
+    val checklist: List<ChecklistItem> = emptyList(),
+    val bullets: List<TextItem> = emptyList(),
+    val numbered: List<TextItem> = emptyList(),
+    val tableRows: List<TableRow> = emptyList(),
+) {
+    val hasContent: Boolean
+        get() = title.isNotBlank() ||
+            body.isNotBlank() ||
+            checklist.any { it.text.isNotBlank() } ||
+            bullets.any { it.text.isNotBlank() } ||
+            numbered.any { it.text.isNotBlank() } ||
+            tableRows.any { row -> row.cells.any { it.isNotBlank() } }
+
+    fun cleaned(): NoteContent = copy(
+        checklist = checklist.filter { it.text.isNotBlank() },
+        bullets = bullets.filter { it.text.isNotBlank() },
+        numbered = numbered.filter { it.text.isNotBlank() },
+        tableRows = tableRows.filter { row -> row.cells.any { it.isNotBlank() } },
+    )
+}
+
 @Serializable
 data class Note(
     val id: String,
     val title: String = "",
     val body: String = "",
     val checklist: List<ChecklistItem> = emptyList(),
+    val bullets: List<TextItem> = emptyList(),
+    val numbered: List<TextItem> = emptyList(),
+    val tableRows: List<TableRow> = emptyList(),
     val folderId: String? = null,
     val isPinned: Boolean = false,
     val isArchived: Boolean = false,
@@ -27,7 +69,7 @@ data class Note(
         get() = title.ifBlank { "New Note" }
 
     val isEmpty: Boolean
-        get() = title.isBlank() && body.isBlank() && checklist.all { it.text.isBlank() }
+        get() = !toContent().hasContent
 
     val checklistDone: Int
         get() = checklist.count { it.isDone }
@@ -39,8 +81,23 @@ data class Note(
         get() {
             val bodyLine = body.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() }
             if (bodyLine != null) return bodyLine
-            return checklist.firstOrNull { it.text.isNotBlank() }?.text.orEmpty()
+            return checklist.firstOrNull { it.text.isNotBlank() }?.text
+                ?: bullets.firstOrNull { it.text.isNotBlank() }?.text
+                ?: numbered.firstOrNull { it.text.isNotBlank() }?.text
+                ?: tableRows.asSequence()
+                    .flatMap { it.cells.asSequence() }
+                    .firstOrNull { it.isNotBlank() }
+                    .orEmpty()
         }
+
+    fun toContent(): NoteContent = NoteContent(
+        title = title,
+        body = body,
+        checklist = checklist,
+        bullets = bullets,
+        numbered = numbered,
+        tableRows = tableRows,
+    )
 }
 
 @Serializable

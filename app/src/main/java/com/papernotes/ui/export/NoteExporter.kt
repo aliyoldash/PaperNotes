@@ -2,6 +2,8 @@ package com.papernotes.ui.export
 
 import com.papernotes.data.ChecklistItem
 import com.papernotes.data.Note
+import com.papernotes.data.TableRow
+import com.papernotes.data.TextItem
 import com.papernotes.ui.i18n.Strings
 import com.papernotes.ui.util.formatExportDateTime
 import java.time.Instant
@@ -53,13 +55,20 @@ object NoteExporter {
         val title = note.title.ifBlank { strings.untitledNote }
         val folder = folderName ?: strings.allNotes
         val checklist = note.checklist.filter { it.text.isNotBlank() }
+        val bullets = note.bullets.filter { it.text.isNotBlank() }
+        val numbered = note.numbered.filter { it.text.isNotBlank() }
+        val tableRows = note.tableRows.filter { row -> row.cells.any { it.isNotBlank() } }
         val updated = formatExportDateTime(note.updatedAt, strings, zone)
         val content = when (format) {
-            NoteExportFormat.PlainText -> plainText(note, title, folder, updated, checklist, strings)
-            NoteExportFormat.Markdown -> markdown(note, title, folder, updated, checklist, strings)
-            NoteExportFormat.Csv -> csv(note, title, folder, updated, checklist, strings)
-            NoteExportFormat.Html -> html(note, title, folder, updated, checklist, strings)
-            NoteExportFormat.Json -> json(note, title, folder, checklist)
+            NoteExportFormat.PlainText ->
+                plainText(note, title, folder, updated, checklist, bullets, numbered, tableRows, strings)
+            NoteExportFormat.Markdown ->
+                markdown(note, title, folder, updated, checklist, bullets, numbered, tableRows, strings)
+            NoteExportFormat.Csv ->
+                csv(note, title, folder, updated, checklist, bullets, numbered, tableRows, strings)
+            NoteExportFormat.Html ->
+                html(note, title, folder, updated, checklist, bullets, numbered, tableRows, strings)
+            NoteExportFormat.Json -> json(note, title, folder, checklist, bullets, numbered, tableRows)
         }
         return ExportedNote(
             format = format,
@@ -75,6 +84,9 @@ object NoteExporter {
         folder: String,
         updated: String,
         checklist: List<ChecklistItem>,
+        bullets: List<TextItem>,
+        numbered: List<TextItem>,
+        tableRows: List<TableRow>,
         strings: Strings,
     ): String = buildString {
         appendLine("${strings.exportTitleLabel}: $title")
@@ -93,6 +105,21 @@ object NoteExporter {
                 appendLine(item.text)
             }
         }
+        if (bullets.isNotEmpty()) {
+            appendLine()
+            appendLine(strings.editorBulletsHeader)
+            bullets.forEach { item -> appendLine("• ${item.text}") }
+        }
+        if (numbered.isNotEmpty()) {
+            appendLine()
+            appendLine(strings.editorNumberedHeader)
+            numbered.forEachIndexed { index, item -> appendLine("${index + 1}. ${item.text}") }
+        }
+        if (tableRows.isNotEmpty()) {
+            appendLine()
+            appendLine(strings.editorTableHeader)
+            tableRows.forEach { row -> appendLine(row.cells.joinToString(" | ")) }
+        }
     }.trimEnd()
 
     private fun markdown(
@@ -101,6 +128,9 @@ object NoteExporter {
         folder: String,
         updated: String,
         checklist: List<ChecklistItem>,
+        bullets: List<TextItem>,
+        numbered: List<TextItem>,
+        tableRows: List<TableRow>,
         strings: Strings,
     ): String = buildString {
         appendLine("# $title")
@@ -123,6 +153,42 @@ object NoteExporter {
                 appendLine(item.text)
             }
         }
+        if (bullets.isNotEmpty()) {
+            appendLine()
+            appendLine("## ${strings.editorBulletsHeader}")
+            appendLine()
+            bullets.forEach { item -> appendLine("- ${item.text}") }
+        }
+        if (numbered.isNotEmpty()) {
+            appendLine()
+            appendLine("## ${strings.editorNumberedHeader}")
+            appendLine()
+            numbered.forEachIndexed { index, item -> appendLine("${index + 1}. ${item.text}") }
+        }
+        if (tableRows.isNotEmpty()) {
+            val columns = tableRows.maxOf { it.cells.size }.coerceAtLeast(1)
+            fun cell(value: String) = value
+                .replace("|", "\\|")
+                .replace("\n", " ")
+                .trim()
+            appendLine()
+            appendLine("## ${strings.editorTableHeader}")
+            appendLine()
+            val header = tableRows.first()
+            appendLine(
+                (0 until columns).joinToString(" | ", prefix = "| ", postfix = " |") { index ->
+                    cell(header.cells.getOrElse(index) { "" })
+                },
+            )
+            appendLine((0 until columns).joinToString(" | ", prefix = "| ", postfix = " |") { "---" })
+            tableRows.drop(1).forEach { row ->
+                appendLine(
+                    (0 until columns).joinToString(" | ", prefix = "| ", postfix = " |") { index ->
+                        cell(row.cells.getOrElse(index) { "" })
+                    },
+                )
+            }
+        }
     }.trimEnd()
 
     private fun csv(
@@ -131,8 +197,16 @@ object NoteExporter {
         folder: String,
         updated: String,
         checklist: List<ChecklistItem>,
+        bullets: List<TextItem>,
+        numbered: List<TextItem>,
+        tableRows: List<TableRow>,
         strings: Strings,
     ): String {
+        if (tableRows.isNotEmpty()) {
+            return tableRows.joinToString("\r\n") { row ->
+                row.cells.joinToString(",") { csvEscape(it) }
+            }
+        }
         val rows = buildList {
             add(
                 listOf(
@@ -144,20 +218,14 @@ object NoteExporter {
                     strings.exportDoneLabel,
                 ),
             )
-            if (checklist.isEmpty()) {
+            val items = checklist.map { it.text to (if (it.isDone) "TRUE" else "FALSE") } +
+                bullets.map { it.text to "" } +
+                numbered.map { it.text to "" }
+            if (items.isEmpty()) {
                 add(listOf(title, note.body, folder, updated, "", ""))
             } else {
-                checklist.forEach { item ->
-                    add(
-                        listOf(
-                            title,
-                            note.body,
-                            folder,
-                            updated,
-                            item.text,
-                            if (item.isDone) "TRUE" else "FALSE",
-                        ),
-                    )
+                items.forEach { (text, done) ->
+                    add(listOf(title, note.body, folder, updated, text, done))
                 }
             }
         }
@@ -170,6 +238,9 @@ object NoteExporter {
         folder: String,
         updated: String,
         checklist: List<ChecklistItem>,
+        bullets: List<TextItem>,
+        numbered: List<TextItem>,
+        tableRows: List<TableRow>,
         strings: Strings,
     ): String {
         val isRtl = strings.isRtl
@@ -191,6 +262,53 @@ object NoteExporter {
               <thead><tr><th>${htmlEscape(strings.exportItemLabel)}</th><th>${htmlEscape(strings.exportDoneLabel)}</th></tr></thead>
               <tbody>
 $rows
+              </tbody>
+            </table>
+            """.trimIndent()
+        }
+        val bulletsHtml = if (bullets.isEmpty()) {
+            ""
+        } else {
+            val rows = bullets.joinToString("\n") { item -> "    <li>${htmlEscape(item.text)}</li>" }
+            """
+            <h2>${htmlEscape(strings.editorBulletsHeader)}</h2>
+            <ul>
+$rows
+            </ul>
+            """.trimIndent()
+        }
+        val numberedHtml = if (numbered.isEmpty()) {
+            ""
+        } else {
+            val rows = numbered.joinToString("\n") { item -> "    <li>${htmlEscape(item.text)}</li>" }
+            """
+            <h2>${htmlEscape(strings.editorNumberedHeader)}</h2>
+            <ol>
+$rows
+            </ol>
+            """.trimIndent()
+        }
+        val tableHtml = if (tableRows.isEmpty()) {
+            ""
+        } else {
+            val columns = tableRows.maxOf { it.cells.size }.coerceAtLeast(1)
+            fun rowHtml(row: TableRow, header: Boolean): String {
+                val tag = if (header) "th" else "td"
+                val cells = (0 until columns).joinToString("") { index ->
+                    "<$tag>${htmlEscape(row.cells.getOrElse(index) { "" })}</$tag>"
+                }
+                return "        <tr>$cells</tr>"
+            }
+            val head = rowHtml(tableRows.first(), header = true)
+            val bodyRows = tableRows.drop(1).joinToString("\n") { row -> rowHtml(row, header = false) }
+            """
+            <h2>${htmlEscape(strings.editorTableHeader)}</h2>
+            <table>
+              <thead>
+$head
+              </thead>
+              <tbody>
+$bodyRows
               </tbody>
             </table>
             """.trimIndent()
@@ -222,6 +340,9 @@ $rows
     <p class="meta"><span>${htmlEscape(strings.exportFolderLabel)}: ${htmlEscape(folder)}</span><span>${htmlEscape(strings.exportUpdatedLabel)}: ${htmlEscape(updated)}</span></p>
     <div class="body">$escapedBody</div>
     $checklistHtml
+    $bulletsHtml
+    $numberedHtml
+    $tableHtml
   </main>
 </body>
 </html>
@@ -233,6 +354,9 @@ $rows
         title: String,
         folder: String,
         checklist: List<ChecklistItem>,
+        bullets: List<TextItem>,
+        numbered: List<TextItem>,
+        tableRows: List<TableRow>,
     ): String {
         val root = buildJsonObject {
             put("title", title)
@@ -245,6 +369,23 @@ $rows
                     add(buildJsonObject {
                         put("text", item.text)
                         put("done", item.isDone)
+                    })
+                }
+            })
+            put("bullets", buildJsonArray {
+                bullets.forEach { item ->
+                    add(buildJsonObject { put("text", item.text) })
+                }
+            })
+            put("numbered", buildJsonArray {
+                numbered.forEach { item ->
+                    add(buildJsonObject { put("text", item.text) })
+                }
+            })
+            put("table", buildJsonArray {
+                tableRows.forEach { row ->
+                    add(buildJsonArray {
+                        row.cells.forEach { cell -> add(kotlinx.serialization.json.JsonPrimitive(cell)) }
                     })
                 }
             })

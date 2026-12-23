@@ -41,8 +41,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.papernotes.data.Folder
 import com.papernotes.data.Note
 import com.papernotes.data.NoteCollection
+import com.papernotes.data.settings.AppFont
 import com.papernotes.data.settings.AppLanguage
 import com.papernotes.data.settings.AppSettings
+import com.papernotes.data.settings.AppTheme
 import com.papernotes.data.settings.ThemeMode
 import com.papernotes.ui.components.ConfirmDialog
 import com.papernotes.ui.components.EditorPlaceholder
@@ -67,6 +69,8 @@ fun PaperNotesApp(
     viewModel: NotesViewModel = viewModel(),
     settings: AppSettings = AppSettings(),
     onThemeModeChange: (ThemeMode) -> Unit = {},
+    onThemeChange: (AppTheme) -> Unit = {},
+    onFontChange: (AppFont) -> Unit = {},
     onLanguageChange: (AppLanguage) -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -201,8 +205,8 @@ fun PaperNotesApp(
                             folders = state.data.folders,
                             showBackButton = true,
                             onBack = viewModel::closeNote,
-                            onSave = { title, body, checklist ->
-                                viewModel.saveNote(selected.id, title, body, checklist)
+                            onSave = { content ->
+                                viewModel.saveNote(selected.id, content)
                             },
                             onTogglePin = { pinned -> viewModel.setPinned(selected.id, pinned) },
                             onArchive = { viewModel.archive(selected.id) },
@@ -265,8 +269,8 @@ fun PaperNotesApp(
                                 folders = state.data.folders,
                                 showBackButton = false,
                                 onBack = viewModel::closeNote,
-                                onSave = { title, body, checklist ->
-                                    viewModel.saveNote(selected.id, title, body, checklist)
+                                onSave = { content ->
+                                    viewModel.saveNote(selected.id, content)
                                 },
                                 onTogglePin = { pinned -> viewModel.setPinned(selected.id, pinned) },
                                 onArchive = { viewModel.archive(selected.id) },
@@ -374,6 +378,8 @@ fun PaperNotesApp(
         SettingsDialog(
             settings = settings,
             onThemeModeChange = onThemeModeChange,
+            onThemeChange = onThemeChange,
+            onFontChange = onFontChange,
             onLanguageChange = onLanguageChange,
             onDismiss = { settingsOpen = false },
         )

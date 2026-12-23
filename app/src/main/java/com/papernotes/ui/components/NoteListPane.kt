@@ -35,12 +35,15 @@ import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.FormatListNumbered
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.RestoreFromTrash
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.TableChart
+import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Unarchive
 import androidx.compose.material3.Button
@@ -565,6 +568,33 @@ private fun NoteCard(
                     )
                 }
             }
+            val bulletCount = note.bullets.count { it.text.isNotBlank() }
+            val numberedCount = note.numbered.count { it.text.isNotBlank() }
+            val tableRows = note.tableRows.filter { row -> row.cells.any { it.isNotBlank() } }
+            if (bulletCount > 0) {
+                Spacer(Modifier.height(8.dp))
+                NoteSummaryRow(
+                    icon = Icons.AutoMirrored.Rounded.FormatListBulleted,
+                    text = strings.bulletsSummary(bulletCount),
+                )
+            }
+            if (numberedCount > 0) {
+                Spacer(Modifier.height(6.dp))
+                NoteSummaryRow(
+                    icon = Icons.Rounded.FormatListNumbered,
+                    text = strings.numberedSummary(numberedCount),
+                )
+            }
+            if (tableRows.isNotEmpty()) {
+                Spacer(Modifier.height(6.dp))
+                NoteSummaryRow(
+                    icon = Icons.Rounded.TableChart,
+                    text = strings.tableSummary(
+                        tableRows.size,
+                        tableRows.maxOf { it.cells.size }.coerceAtLeast(1),
+                    ),
+                )
+            }
 
             Spacer(Modifier.height(11.dp))
             Row(
@@ -609,6 +639,33 @@ private fun NoteCard(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun NoteSummaryRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    text: String,
+) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier.padding(end = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(14.dp),
+            tint = colors.secondary,
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

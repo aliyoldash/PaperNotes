@@ -26,7 +26,12 @@ object NotesLogic {
         return notes.filter { note ->
             note.title.contains(term, ignoreCase = true) ||
                 note.body.contains(term, ignoreCase = true) ||
-                note.checklist.any { it.text.contains(term, ignoreCase = true) }
+                note.checklist.any { it.text.contains(term, ignoreCase = true) } ||
+                note.bullets.any { it.text.contains(term, ignoreCase = true) } ||
+                note.numbered.any { it.text.contains(term, ignoreCase = true) } ||
+                note.tableRows.any { row ->
+                    row.cells.any { it.contains(term, ignoreCase = true) }
+                }
         }
     }
 

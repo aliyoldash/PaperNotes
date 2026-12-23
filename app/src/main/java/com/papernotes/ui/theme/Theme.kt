@@ -6,6 +6,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
+import com.papernotes.data.settings.AppFont
+import com.papernotes.data.settings.AppTheme
 import com.papernotes.data.settings.ThemeMode
 
 private val PaperShapes = Shapes(
@@ -27,12 +29,14 @@ fun ThemeMode.isDark(): Boolean = when (this) {
 @Composable
 fun PaperNotesTheme(
     themeMode: ThemeMode = ThemeMode.System,
+    theme: AppTheme = AppTheme.Default,
+    font: AppFont = AppFont.Default,
     content: @Composable () -> Unit,
 ) {
     val darkTheme = themeMode.isDark()
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkPaperColors else LightPaperColors,
-        typography = PaperTypography,
+        colorScheme = colorSchemeFor(theme, darkTheme),
+        typography = paperTypography(font),
         shapes = PaperShapes,
         content = content,
     )

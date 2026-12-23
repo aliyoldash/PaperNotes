@@ -100,6 +100,22 @@ object TurkishStrings : Strings {
     override val placeholderTitle = "Kaldığınız yerden devam edin"
     override val placeholderMessage = "Listeden bir sayfa seçin veya yeni bir şey başlatın."
     override val checklistTip = "İpucu: Kontrol listesi öğesinde Enter'a basarak sonrakini ekleyin."
+    override val addBlockLabel = "Blok ekle"
+    override val blockChecklist = "Kontrol listesi"
+    override val blockBullets = "Maddeler"
+    override val blockNumbered = "Numaralı"
+    override val blockTable = "Tablo"
+    override val editorBulletsHeader = "Madde listesi"
+    override val editorNumberedHeader = "Numaralı liste"
+    override val editorTableHeader = "Tablo"
+    override val tableAddRow = "Satır ekle"
+    override val tableAddColumn = "Sütun ekle"
+    override val tableRemoveRow = "Satırı kaldır"
+    override val tableHeaderRow = "Başlık"
+    override val tableTip = "İlk satır başlık satırıdır."
+    override fun tableSummary(rows: Int, columns: Int) = "$rows × $columns tablo"
+    override fun bulletsSummary(count: Int) = "$count madde"
+    override fun numberedSummary(count: Int) = "$count numaralı öğe"
 
     // Dates & relative time
     override val justNow = "Az önce"
@@ -154,6 +170,10 @@ object TurkishStrings : Strings {
     override val languageHint = "Değişiklikler hemen uygulanır."
     override val settingsStoredLocally = "Görünüm ve dil bu cihazda saklanır."
     override val done = "Bitti"
+    override val themePaletteSection = "Renk teması"
+    override val themePaletteHint = "Açık ve koyu görünüm için bir palet seçin."
+    override val fontSection = "Yazı tipi"
+    override val fontHint = "Uygulamanın tamamında kullanılır."
 
     // Snackbar messages
     override val msgNoteArchived = "Not arşivlendi"

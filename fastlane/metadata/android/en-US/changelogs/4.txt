@@ -1,0 +1,5 @@
+- Add bulleted lists, numbered lists and editable tables inside notes, with a compact "Add a block" bar.
+- Choose from five color themes (Paper, Gruvbox, Dracula, Nord, Solarized) that work in light and dark.
+- Pick a bundled font (Default, Inter, Lora, Poppins, JetBrains Mono) from Settings.
+- Search lists and tables, and include them in every share/export format; CSV tables open directly in spreadsheet apps.
+- New editor and Settings copy is available in all eight languages, including right-to-left Arabic and Uyghur.

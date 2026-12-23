@@ -71,9 +71,7 @@ fun ShareNoteDialog(
     val context = LocalContext.current
     var selectedFormat by remember(note.id) { mutableStateOf(NoteExportFormat.PlainText) }
     var shareFailed by remember(note.id) { mutableStateOf(false) }
-    val nothingToShare = note.title.isBlank() &&
-        note.body.isBlank() &&
-        note.checklist.none { it.text.isNotBlank() }
+    val nothingToShare = !note.toContent().cleaned().hasContent
 
     Dialog(
         onDismissRequest = onDismiss,

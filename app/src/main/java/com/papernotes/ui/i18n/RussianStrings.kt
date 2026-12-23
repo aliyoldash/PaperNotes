@@ -122,6 +122,22 @@ object RussianStrings : Strings {
     override val placeholderTitle = "Продолжите с того места, где остановились"
     override val placeholderMessage = "Выберите страницу из списка или начните новую."
     override val checklistTip = "Совет: нажмите Enter в пункте чек-листа, чтобы добавить следующий."
+    override val addBlockLabel = "Добавить блок"
+    override val blockChecklist = "Чек-лист"
+    override val blockBullets = "Маркеры"
+    override val blockNumbered = "Нумерация"
+    override val blockTable = "Таблица"
+    override val editorBulletsHeader = "Маркированный список"
+    override val editorNumberedHeader = "Нумерованный список"
+    override val editorTableHeader = "Таблица"
+    override val tableAddRow = "Строка"
+    override val tableAddColumn = "Столбец"
+    override val tableRemoveRow = "Удалить строку"
+    override val tableHeaderRow = "Заголовок"
+    override val tableTip = "Первая строка — заголовок таблицы."
+    override fun tableSummary(rows: Int, columns: Int) = "Таблица $rows × $columns"
+    override fun bulletsSummary(count: Int) = "Пунктов: $count"
+    override fun numberedSummary(count: Int) = "Нумерованных: $count"
 
     // Dates & relative time
     override val justNow = "Только что"
@@ -175,6 +191,10 @@ object RussianStrings : Strings {
     override val languageHint = "Изменения применяются сразу."
     override val settingsStoredLocally = "Оформление и язык сохраняются на этом устройстве."
     override val done = "Готово"
+    override val themePaletteSection = "Цветовая тема"
+    override val themePaletteHint = "Выберите палитру для светлого и тёмного режима."
+    override val fontSection = "Шрифт"
+    override val fontHint = "Применяется во всём приложении."
 
     // Snackbar messages
     override val msgNoteArchived = "Заметка в архиве"

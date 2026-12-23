@@ -34,7 +34,11 @@ class MainActivity : ComponentActivity() {
             val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
             val darkTheme = settings.themeMode.isDark()
 
-            PaperNotesTheme(themeMode = settings.themeMode) {
+            PaperNotesTheme(
+                themeMode = settings.themeMode,
+                theme = settings.theme,
+                font = settings.font,
+            ) {
                 CompositionLocalProvider(
                     LocalStrings provides stringsFor(settings.language),
                     LocalLayoutDirection provides if (settings.language.isRtl) {
@@ -47,6 +51,8 @@ class MainActivity : ComponentActivity() {
                     PaperNotesApp(
                         settings = settings,
                         onThemeModeChange = settingsViewModel::setThemeMode,
+                        onThemeChange = settingsViewModel::setTheme,
+                        onFontChange = settingsViewModel::setFont,
                         onLanguageChange = settingsViewModel::setLanguage,
                     )
                 }

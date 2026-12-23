@@ -12,6 +12,9 @@ class NotesLogicTest {
         title: String = "",
         body: String = "",
         checklist: List<ChecklistItem> = emptyList(),
+        bullets: List<TextItem> = emptyList(),
+        numbered: List<TextItem> = emptyList(),
+        tableRows: List<TableRow> = emptyList(),
         folderId: String? = null,
         pinned: Boolean = false,
         archived: Boolean = false,
@@ -23,6 +26,9 @@ class NotesLogicTest {
         title = title,
         body = body,
         checklist = checklist,
+        bullets = bullets,
+        numbered = numbered,
+        tableRows = tableRows,
         folderId = folderId,
         isPinned = pinned,
         isArchived = archived,
@@ -136,6 +142,75 @@ class NotesLogicTest {
 
         val byChecklist = NotesLogic.visibleNotes(dataWithBody, NoteCollection.All, "peaches", NoteSort.Updated)
         assertEquals(setOf("market", "extra"), byChecklist.map { it.id }.toSet())
+    }
+
+    @Test
+    fun `search matches bulleted list numbered list and table cells`() {
+        val structured = data.copy(
+            notes = data.notes + note(
+                id = "plan",
+                title = "Weekly plan",
+                bullets = listOf(TextItem("b1", "Buy CEDAR seeds")),
+                numbered = listOf(TextItem("n1", "Simmer the stock")),
+                tableRows = listOf(
+                    TableRow("r1", listOf("Day", "Focus")),
+                    TableRow("r2", listOf("Thursday", "Review")),
+                ),
+            ),
+        )
+
+        fun search(term: String) =
+            NotesLogic.visibleNotes(structured, NoteCollection.All, term, NoteSort.Updated)
+                .map { it.id }
+                .toSet()
+
+        assertEquals(setOf("plan"), search("cedar"))
+        assertEquals(setOf("plan"), search("SIMMER"))
+        assertEquals(setOf("plan"), search("thursday"))
+        assertEquals(setOf("plan"), search("focus"))
+        assertTrue(search("missing").isEmpty())
+    }
+
+    @Test
+    fun `note content cleans blank blocks and detects real content`() {
+        val draft = NoteContent(
+            title = " ",
+            checklist = listOf(ChecklistItem("c1", "  ")),
+            bullets = listOf(TextItem("b1", ""), TextItem("b2", "Keep me")),
+            numbered = listOf(TextItem("n1", "  ")),
+            tableRows = listOf(
+                TableRow("r1", listOf(" ", "")),
+                TableRow("r2", listOf("", "3")),
+            ),
+        )
+
+        val cleaned = draft.cleaned()
+        assertTrue(cleaned.checklist.isEmpty())
+        assertEquals(listOf("b2"), cleaned.bullets.map { it.id })
+        assertTrue(cleaned.numbered.isEmpty())
+        assertEquals(listOf("r2"), cleaned.tableRows.map { it.id })
+        assertTrue(cleaned.hasContent)
+        assertTrue(NoteContent(title = " ", body = "\n", bullets = listOf(TextItem("b", " "))).cleaned().hasContent.not())
+
+        val noteWithTable = Note(
+            id = "x",
+            tableRows = listOf(TableRow("r1", listOf("", "  ")), TableRow("r2", listOf("", "Note cell"))),
+            createdAt = 1L,
+            updatedAt = 1L,
+        )
+        assertEquals("Note cell", noteWithTable.preview)
+        assertFalse(noteWithTable.isEmpty)
+
+        val blankNote = Note(
+            id = "blank",
+            title = " ",
+            bullets = listOf(TextItem("b1", "  ")),
+            numbered = listOf(TextItem("n1", "")),
+            tableRows = listOf(TableRow("r1", listOf(" ", ""))),
+            createdAt = 1L,
+            updatedAt = 1L,
+        )
+        assertTrue(blankNote.isEmpty)
     }
 
     @Test

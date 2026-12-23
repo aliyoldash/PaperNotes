@@ -2,6 +2,8 @@ package com.papernotes.ui.export
 
 import com.papernotes.data.ChecklistItem
 import com.papernotes.data.Note
+import com.papernotes.data.TableRow
+import com.papernotes.data.TextItem
 import com.papernotes.data.settings.AppLanguage
 import com.papernotes.ui.i18n.ArabicStrings
 import com.papernotes.ui.i18n.EnglishStrings
@@ -147,6 +149,78 @@ class NoteExporterTest {
         assertTrue(first["done"]?.jsonPrimitive?.boolean == true)
         val second = items[1].jsonObject
         assertFalse(second["done"]?.jsonPrimitive?.boolean == true)
+    }
+
+    private val structuredNote = note.copy(
+        checklist = emptyList(),
+        bullets = listOf(TextItem("b1", "First bullet"), TextItem("b2", "Second bullet")),
+        numbered = listOf(TextItem("n1", "Wash"), TextItem("n2", "Slice")),
+        tableRows = listOf(
+            TableRow("r1", listOf("Item", "Qty", "Note")),
+            TableRow("r2", listOf("Peach, ripe", "3", "a \"b\"")),
+            TableRow("r3", listOf("Bread", "1", "<toast>")),
+        ),
+    )
+
+    @Test
+    fun `plain text renders bullets numbered list and table`() {
+        val output = export(NoteExportFormat.PlainText, structuredNote)
+        assertTrue(output.content.contains("Bulleted list"))
+        assertTrue(output.content.contains("• First bullet"))
+        assertTrue(output.content.contains("Numbered list"))
+        assertTrue(output.content.contains("1. Wash"))
+        assertTrue(output.content.contains("2. Slice"))
+        assertTrue(output.content.contains("Table"))
+        assertTrue(output.content.contains("Item | Qty | Note"))
+        assertTrue(output.content.contains("Peach, ripe | 3 | a \"b\""))
+    }
+
+    @Test
+    fun `markdown renders lists and a pipe table`() {
+        val output = export(NoteExportFormat.Markdown, structuredNote)
+        assertTrue(output.content.contains("## Bulleted list"))
+        assertTrue(output.content.contains("- First bullet"))
+        assertTrue(output.content.contains("## Numbered list"))
+        assertTrue(output.content.contains("2. Slice"))
+        assertTrue(output.content.contains("## Table"))
+        assertTrue(output.content.contains("| Item | Qty | Note |"))
+        assertTrue(output.content.contains("| --- | --- | --- |"))
+        assertTrue(output.content.contains("| Peach, ripe | 3 | a \"b\" |"))
+    }
+
+    @Test
+    fun `csv renders in-app table rows as a spreadsheet`() {
+        val output = export(NoteExportFormat.Csv, structuredNote)
+        val lines = output.content.split("\r\n")
+        assertEquals(3, lines.size)
+        assertEquals("Item,Qty,Note", lines[0])
+        assertEquals("\"Peach, ripe\",3,\"a \"\"b\"\"\"", lines[1])
+        assertEquals("Bread,1,<toast>", lines[2])
+    }
+
+    @Test
+    fun `html renders lists and escapes table cells`() {
+        val output = export(NoteExportFormat.Html, structuredNote)
+        assertTrue(output.content.contains("<ul>"))
+        assertTrue(output.content.contains("<li>First bullet</li>"))
+        assertTrue(output.content.contains("<ol>"))
+        assertTrue(output.content.contains("<li>Wash</li>"))
+        assertTrue(output.content.contains("<th>Item</th><th>Qty</th><th>Note</th>"))
+        assertTrue(output.content.contains("<td>&lt;toast&gt;</td>"))
+        assertFalse(output.content.contains("<toast>"))
+    }
+
+    @Test
+    fun `json includes bullets numbered items and table`() {
+        val output = export(NoteExportFormat.Json, structuredNote)
+        val root = Json.parseToJsonElement(output.content).jsonObject
+        assertEquals(2, root["bullets"]?.jsonArray?.size)
+        assertEquals("First bullet", root["bullets"]?.jsonArray?.first()?.jsonObject?.get("text")?.jsonPrimitive?.content)
+        assertEquals(2, root["numbered"]?.jsonArray?.size)
+        val table = root["table"]?.jsonArray ?: emptyList()
+        assertEquals(3, table.size)
+        assertEquals("Peach, ripe", table[1].jsonArray[0].jsonPrimitive.content)
+        assertEquals("<toast>", table[2].jsonArray[2].jsonPrimitive.content)
     }
 
     @Test

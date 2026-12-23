@@ -99,6 +99,22 @@ object JapaneseStrings : Strings {
     override val placeholderTitle = "前回の続きから"
     override val placeholderMessage = "一覧からページを選ぶか、新しく始めましょう。"
     override val checklistTip = "ヒント：チェックリスト項目で Enter を押すと次の項目を追加できます。"
+    override val addBlockLabel = "ブロックを追加"
+    override val blockChecklist = "チェックリスト"
+    override val blockBullets = "箇条書き"
+    override val blockNumbered = "番号付き"
+    override val blockTable = "表"
+    override val editorBulletsHeader = "箇条書き"
+    override val editorNumberedHeader = "番号付きリスト"
+    override val editorTableHeader = "表"
+    override val tableAddRow = "行を追加"
+    override val tableAddColumn = "列を追加"
+    override val tableRemoveRow = "行を削除"
+    override val tableHeaderRow = "見出し"
+    override val tableTip = "最初の行が見出し行です。"
+    override fun tableSummary(rows: Int, columns: Int) = "$rows × $columns の表"
+    override fun bulletsSummary(count: Int) = "箇条書き $count 件"
+    override fun numberedSummary(count: Int) = "番号付き $count 件"
 
     // Dates & relative time
     override val justNow = "たった今"
@@ -152,6 +168,10 @@ object JapaneseStrings : Strings {
     override val languageHint = "変更はすぐに反映されます。"
     override val settingsStoredLocally = "外観と言語はこの端末に保存されます。"
     override val done = "完了"
+    override val themePaletteSection = "カラーテーマ"
+    override val themePaletteHint = "ライトとダークの配色を選びます。"
+    override val fontSection = "フォント"
+    override val fontHint = "アプリ全体に適用されます。"
 
     // Snackbar messages
     override val msgNoteArchived = "ノートをアーカイブしました"

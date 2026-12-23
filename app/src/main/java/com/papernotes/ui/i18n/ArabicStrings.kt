@@ -102,6 +102,22 @@ object ArabicStrings : Strings {
     override val placeholderTitle = "أكمل من حيث توقفت"
     override val placeholderMessage = "اختر صفحة من القائمة، أو ابدأ شيئًا جديدًا."
     override val checklistTip = "تلميح: اضغط Enter في عنصر القائمة لإضافة العنصر التالي."
+    override val addBlockLabel = "إضافة كتلة"
+    override val blockChecklist = "قائمة مهام"
+    override val blockBullets = "نقاط"
+    override val blockNumbered = "مرقمة"
+    override val blockTable = "جدول"
+    override val editorBulletsHeader = "قائمة نقطية"
+    override val editorNumberedHeader = "قائمة مرقمة"
+    override val editorTableHeader = "جدول"
+    override val tableAddRow = "إضافة صف"
+    override val tableAddColumn = "إضافة عمود"
+    override val tableRemoveRow = "إزالة الصف"
+    override val tableHeaderRow = "العنوان"
+    override val tableTip = "الصف الأول هو صف العناوين."
+    override fun tableSummary(rows: Int, columns: Int) = "جدول $rows × $columns"
+    override fun bulletsSummary(count: Int) = "$count نقاط"
+    override fun numberedSummary(count: Int) = "$count عناصر مرقمة"
 
     // Dates & relative time
     override val justNow = "الآن"
@@ -155,6 +171,10 @@ object ArabicStrings : Strings {
     override val languageHint = "تُطبّق التغييرات فورًا."
     override val settingsStoredLocally = "يُحفظ المظهر واللغة على هذا الجهاز."
     override val done = "تم"
+    override val themePaletteSection = "سمة الألوان"
+    override val themePaletteHint = "اختر لوحة ألوان للمظهر الفاتح والداكن."
+    override val fontSection = "الخط"
+    override val fontHint = "يُستخدم في كل أنحاء التطبيق."
 
     // Snackbar messages
     override val msgNoteArchived = "تمت أرشفة الملاحظة"

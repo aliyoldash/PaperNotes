@@ -19,12 +19,22 @@ class SettingsRepository(private val storage: SettingsStorage) {
         update(_settings.value.copy(themeMode = mode))
     }
 
+    fun setTheme(theme: AppTheme) {
+        update(_settings.value.copy(theme = theme))
+    }
+
+    fun setFont(font: AppFont) {
+        update(_settings.value.copy(font = font))
+    }
+
     fun setLanguage(language: AppLanguage) {
         update(_settings.value.copy(language = language))
     }
 
     private fun read(): AppSettings = AppSettings(
         themeMode = ThemeMode.fromStorage(storage.getString(KEY_THEME)),
+        theme = AppTheme.fromStorage(storage.getString(KEY_THEME_PALETTE)),
+        font = AppFont.fromStorage(storage.getString(KEY_FONT)),
         language = AppLanguage.fromTag(storage.getString(KEY_LANGUAGE)),
     )
 
@@ -34,6 +44,12 @@ class SettingsRepository(private val storage: SettingsStorage) {
         if (next.themeMode != current.themeMode) {
             storage.putString(KEY_THEME, next.themeMode.storageKey)
         }
+        if (next.theme != current.theme) {
+            storage.putString(KEY_THEME_PALETTE, next.theme.storageKey)
+        }
+        if (next.font != current.font) {
+            storage.putString(KEY_FONT, next.font.storageKey)
+        }
         if (next.language != current.language) {
             storage.putString(KEY_LANGUAGE, next.language.tag)
         }
@@ -42,6 +58,8 @@ class SettingsRepository(private val storage: SettingsStorage) {
 
     companion object {
         const val KEY_THEME = "theme_mode"
+        const val KEY_THEME_PALETTE = "theme_palette"
+        const val KEY_FONT = "font_family"
         const val KEY_LANGUAGE = "language"
     }
 }

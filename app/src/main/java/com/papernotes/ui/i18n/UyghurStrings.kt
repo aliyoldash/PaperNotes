@@ -99,6 +99,22 @@ object UyghurStrings : Strings {
     override val placeholderTitle = "قالدۇرغان يېرىڭىزدىن داۋاملاشتۇرۇڭ"
     override val placeholderMessage = "تىزىملىكتىن بىر بەت تاللاڭ ياكى يېڭى نەرسە باشلاڭ."
     override val checklistTip = "كۆرسەتمە: تەكشۈرۈش تۈرىدە Enter نى بېسىپ كېيىنكىسىنى قوشۇڭ."
+    override val addBlockLabel = "بۆلەك قوشۇش"
+    override val blockChecklist = "تەكشۈرۈش تىزىملىكى"
+    override val blockBullets = "نۇقتىلار"
+    override val blockNumbered = "نومۇرلۇق"
+    override val blockTable = "جەدۋەل"
+    override val editorBulletsHeader = "نۇقتىلىق تىزىملىك"
+    override val editorNumberedHeader = "نومۇرلۇق تىزىملىك"
+    override val editorTableHeader = "جەدۋەل"
+    override val tableAddRow = "قۇر قوشۇش"
+    override val tableAddColumn = "ستون قوشۇش"
+    override val tableRemoveRow = "قۇرنى ئۆچۈرۈش"
+    override val tableHeaderRow = "ماۋزۇ"
+    override val tableTip = "بىرىنچى قۇر ماۋزۇ قۇرى."
+    override fun tableSummary(rows: Int, columns: Int) = "$rows × $columns جەدۋەل"
+    override fun bulletsSummary(count: Int) = "$count نۇقتا"
+    override fun numberedSummary(count: Int) = "$count نومۇرلۇق تۈر"
 
     // Dates & relative time
     override val justNow = "ھازىرلا"
@@ -152,6 +168,10 @@ object UyghurStrings : Strings {
     override val languageHint = "ئۆزگىرىشلەر دەرھال قوللىنىلىدۇ."
     override val settingsStoredLocally = "كۆرۈنۈش ۋە تىل بۇ ئۈسكۈنىدە ساقلىنىدۇ."
     override val done = "تامام"
+    override val themePaletteSection = "رەڭ تېمىسى"
+    override val themePaletteHint = "يورۇق ۋە قاراڭغۇ كۆرۈنۈش ئۈچۈن رەڭ تاختىسىنى تاللاڭ."
+    override val fontSection = "خەت نۇسخىسى"
+    override val fontHint = "پۈتۈن ئەپتە قوللىنىلىدۇ."
 
     // Snackbar messages
     override val msgNoteArchived = "ئەسكەرتىش ئارخىپلاندى"

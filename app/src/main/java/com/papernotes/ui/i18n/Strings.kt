@@ -106,6 +106,22 @@ interface Strings {
     val placeholderTitle: String
     val placeholderMessage: String
     val checklistTip: String
+    val addBlockLabel: String
+    val blockChecklist: String
+    val blockBullets: String
+    val blockNumbered: String
+    val blockTable: String
+    val editorBulletsHeader: String
+    val editorNumberedHeader: String
+    val editorTableHeader: String
+    val tableAddRow: String
+    val tableAddColumn: String
+    val tableRemoveRow: String
+    val tableHeaderRow: String
+    val tableTip: String
+    fun tableSummary(rows: Int, columns: Int): String
+    fun bulletsSummary(count: Int): String
+    fun numberedSummary(count: Int): String
 
     // Dates & relative time
     val justNow: String
@@ -153,6 +169,10 @@ interface Strings {
     val themeDark: String
     val languageSection: String
     val languageHint: String
+    val themePaletteSection: String
+    val themePaletteHint: String
+    val fontSection: String
+    val fontHint: String
     val settingsStoredLocally: String
     val done: String
 

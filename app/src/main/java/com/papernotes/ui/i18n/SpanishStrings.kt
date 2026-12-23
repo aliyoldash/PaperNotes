@@ -102,6 +102,22 @@ object SpanishStrings : Strings {
     override val placeholderTitle = "Retoma donde lo dejaste"
     override val placeholderMessage = "Elige una página de la lista o empieza algo nuevo."
     override val checklistTip = "Consejo: pulsa Enter en un elemento para añadir el siguiente."
+    override val addBlockLabel = "Añadir bloque"
+    override val blockChecklist = "Lista de comprobación"
+    override val blockBullets = "Viñetas"
+    override val blockNumbered = "Numerada"
+    override val blockTable = "Tabla"
+    override val editorBulletsHeader = "Lista con viñetas"
+    override val editorNumberedHeader = "Lista numerada"
+    override val editorTableHeader = "Tabla"
+    override val tableAddRow = "Fila"
+    override val tableAddColumn = "Columna"
+    override val tableRemoveRow = "Quitar fila"
+    override val tableHeaderRow = "Encabezado"
+    override val tableTip = "La primera fila es el encabezado."
+    override fun tableSummary(rows: Int, columns: Int) = "Tabla de $rows × $columns"
+    override fun bulletsSummary(count: Int) = "$count viñetas"
+    override fun numberedSummary(count: Int) = "$count elementos numerados"
 
     // Dates & relative time
     override val justNow = "Ahora mismo"
@@ -157,6 +173,10 @@ object SpanishStrings : Strings {
     override val languageHint = "Los cambios se aplican al instante."
     override val settingsStoredLocally = "La apariencia y el idioma se guardan en este dispositivo."
     override val done = "Listo"
+    override val themePaletteSection = "Tema de color"
+    override val themePaletteHint = "Elige una paleta para los modos claro y oscuro."
+    override val fontSection = "Fuente"
+    override val fontHint = "Se usa en toda la aplicación."
 
     // Snackbar messages
     override val msgNoteArchived = "Nota archivada"

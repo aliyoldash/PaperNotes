@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.papernotes.PaperNotesApplication
 import com.papernotes.data.Note
 import com.papernotes.data.NoteCollection
+import com.papernotes.data.NoteContent
 import com.papernotes.data.NoteSort
 import com.papernotes.data.NotesData
 import com.papernotes.data.NotesLogic
@@ -132,10 +133,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun saveNote(id: String, title: String, body: String, checklist: List<com.papernotes.data.ChecklistItem>) {
-        val hasContent = title.isNotBlank() || body.isNotBlank() ||
-            checklist.any { it.text.isNotBlank() }
-        if (hasContent) draftNoteIds.remove(id)
+    fun saveNote(id: String, content: NoteContent) {
+        val cleaned = content.cleaned()
+        if (cleaned.hasContent) draftNoteIds.remove(id)
         val now = System.currentTimeMillis()
         viewModelScope.launch {
             repository.mutate { data ->
@@ -143,15 +143,16 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                     notes = data.notes.map { note ->
                         if (note.id != id) {
                             note
-                        } else if (
-                            note.title == title && note.body == body && note.checklist == checklist
-                        ) {
+                        } else if (note.toContent().cleaned() == cleaned) {
                             note
                         } else {
                             note.copy(
-                                title = title,
-                                body = body,
-                                checklist = checklist,
+                                title = cleaned.title,
+                                body = cleaned.body,
+                                checklist = cleaned.checklist,
+                                bullets = cleaned.bullets,
+                                numbered = cleaned.numbered,
+                                tableRows = cleaned.tableRows,
                                 updatedAt = now,
                             )
                         }

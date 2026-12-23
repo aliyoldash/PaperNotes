@@ -17,6 +17,46 @@ enum class ThemeMode(val storageKey: String) {
     }
 }
 
+/** Bundled font choices; [Default] keeps the warm serif-heading/sans-body pairing. */
+enum class AppFont(
+    val storageKey: String,
+    val displayName: String,
+) {
+    Default("default", "Default"),
+    Inter("inter", "Inter"),
+    Lora("lora", "Lora"),
+    Poppins("poppins", "Poppins"),
+    JetBrainsMono("jetbrains_mono", "JetBrains Mono"),
+    ;
+
+    companion object {
+        val Default = AppFont.Default
+
+        fun fromStorage(value: String?): AppFont =
+            entries.firstOrNull { it.storageKey.equals(value, ignoreCase = true) } ?: Default
+    }
+}
+
+/** Color themes layered on top of the light/dark appearance mode. */
+enum class AppTheme(
+    val storageKey: String,
+    val displayName: String,
+) {
+    Paper("paper", "Paper"),
+    Gruvbox("gruvbox", "Gruvbox"),
+    Nord("nord", "Nord"),
+    Dracula("dracula", "Dracula"),
+    Solarized("solarized", "Solarized"),
+    ;
+
+    companion object {
+        val Default = Paper
+
+        fun fromStorage(value: String?): AppTheme =
+            entries.firstOrNull { it.storageKey.equals(value, ignoreCase = true) } ?: Default
+    }
+}
+
 /** Languages bundled with the app. Names are autonyms so they read the same in every locale. */
 enum class AppLanguage(val tag: String, val displayName: String) {
     English("en", "English"),
@@ -45,5 +85,7 @@ enum class AppLanguage(val tag: String, val displayName: String) {
 
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.Default,
+    val theme: AppTheme = AppTheme.Default,
+    val font: AppFont = AppFont.Default,
     val language: AppLanguage = AppLanguage.Default,
 )

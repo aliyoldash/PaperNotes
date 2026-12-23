@@ -4,13 +4,15 @@ Siz açıkça paylaşmadıkça her şey cihazınızda kalır. Uygulama İnternet
 
 Özellikler:
 - Notlar, klasörler, Arşiv ve Çöp Kutusu
-- Serbest metin gövdesi ve ilerleme göstergeli kontrol listeleri
-- Notları sabitleme; başlık, gövde ve kontrol listesi öğelerinde arama; dilediğiniz gibi sıralama
+- Serbest metin gövdesi, ilerleme göstergeli kontrol listeleri, madde işaretli listeler, numaralı listeler ve düzenlenebilir tablolar
+- Notları sabitleme; başlık, gövde, kontrol listeleri, listeler ve tablo hücrelerinde arama; dilediğiniz gibi sıralama
 - Yazarken otomatik kaydetme ve kayıt durumu göstergesi
 - Geri Al desteğiyle arşivleme, silme ve geri yükleme
 - Görünüm modları: sistemi izle, her zaman açık veya her zaman koyu
+- Beş renk teması: Kağıt, Gruvbox, Dracula, Nord ve Solarized
+- Paketlenmiş yazı tipi seçenekleri: Varsayılan, Inter, Lora, Poppins ve JetBrains Mono
 - İngilizce, Türkçe, العربية, ئۇيغۇرچە, 日本語, Русский, Français ve Español dillerinde, Ayarlar'dan anında değiştirilebilen arayüz; Arapça ve Uygurca sağdan sola düzen kullanır
-- Herhangi bir notu sistem paylaşım menüsüyle düz metin, Markdown, Google E-Tablolar veya Excel için CSV, HTML ya da JSON olarak paylaşma
+- Herhangi bir notu sistem paylaşım menüsüyle düz metin, Markdown, Google E-Tablolar veya Excel için CSV, HTML ya da JSON olarak paylaşma; listeler ve tablolar da dahil
 - Telefonlar, katlanabilir cihazlar ve tabletler için uyarlanabilir düzen
 - Başlamanıza yardımcı olan ilk kullanım örnek not defteri
 - Yerel Android yedekleme desteği

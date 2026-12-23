@@ -104,6 +104,28 @@ object EnglishStrings : Strings {
     override val placeholderTitle = "Pick up where you left off"
     override val placeholderMessage = "Choose a page from the list, or start something new."
     override val checklistTip = "Tip: press Enter on a checklist item to add the next one."
+    override val addBlockLabel = "Add a block"
+    override val blockChecklist = "Checklist"
+    override val blockBullets = "Bullets"
+    override val blockNumbered = "Numbered"
+    override val blockTable = "Table"
+    override val editorBulletsHeader = "Bulleted list"
+    override val editorNumberedHeader = "Numbered list"
+    override val editorTableHeader = "Table"
+    override val tableAddRow = "Row"
+    override val tableAddColumn = "Column"
+    override val tableRemoveRow = "Remove row"
+    override val tableHeaderRow = "Header"
+    override val tableTip = "The first row is the header row."
+    override fun tableSummary(rows: Int, columns: Int): String {
+        val rowText = if (rows == 1) "1 row" else "$rows rows"
+        val columnText = if (columns == 1) "1 column" else "$columns columns"
+        return "$rowText × $columnText"
+    }
+    override fun bulletsSummary(count: Int) =
+        "$count ${if (count == 1) "bullet" else "bullets"}"
+    override fun numberedSummary(count: Int) =
+        "$count numbered ${if (count == 1) "item" else "items"}"
 
     // Dates & relative time
     override val justNow = "Just now"
@@ -159,6 +181,10 @@ object EnglishStrings : Strings {
     override val languageHint = "Changes apply instantly."
     override val settingsStoredLocally = "Appearance and language are saved on this device."
     override val done = "Done"
+    override val themePaletteSection = "Color theme"
+    override val themePaletteHint = "Choose a palette for light and dark."
+    override val fontSection = "Font"
+    override val fontHint = "Used across the app."
 
     // Snackbar messages
     override val msgNoteArchived = "Note archived"

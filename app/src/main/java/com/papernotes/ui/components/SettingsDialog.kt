@@ -46,11 +46,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.papernotes.data.settings.AppFont
 import com.papernotes.data.settings.AppLanguage
 import com.papernotes.data.settings.AppSettings
+import com.papernotes.data.settings.AppTheme
 import com.papernotes.data.settings.ThemeMode
 import com.papernotes.ui.i18n.LocalStrings
 import com.papernotes.ui.i18n.themeModeLabel
+import com.papernotes.ui.theme.colorSchemeFor
+import com.papernotes.ui.theme.fontFamilyFor
+import com.papernotes.ui.theme.isDark
 
 /**
  * In-app settings sheet for appearance (System / Light / Dark) and language.
@@ -61,11 +66,14 @@ import com.papernotes.ui.i18n.themeModeLabel
 fun SettingsDialog(
     settings: AppSettings,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onThemeChange: (AppTheme) -> Unit,
+    onFontChange: (AppFont) -> Unit,
     onLanguageChange: (AppLanguage) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val strings = LocalStrings.current
+    val darkTheme = settings.themeMode.isDark()
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
@@ -151,6 +159,76 @@ fun SettingsDialog(
                             )
                         }
                     }
+
+                    Spacer(Modifier.height(18.dp))
+                    SettingsSectionLabel(strings.themePaletteSection)
+                    Spacer(Modifier.height(8.dp))
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        val themes = AppTheme.entries.toList()
+                        val rows = themes.chunked(3)
+                        rows.forEach { row ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                row.forEach { theme ->
+                                    ThemePresetOption(
+                                        theme = theme,
+                                        selected = settings.theme == theme,
+                                        darkTheme = darkTheme,
+                                        onClick = { onThemeChange(theme) },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                                repeat(3 - row.size) {
+                                    Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = strings.themePaletteHint,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
+
+                    Spacer(Modifier.height(18.dp))
+                    SettingsSectionLabel(strings.fontSection)
+                    Spacer(Modifier.height(8.dp))
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        val fonts = AppFont.entries.toList()
+                        fonts.chunked(2).forEach { row ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                row.forEach { font ->
+                                    FontOption(
+                                        font = font,
+                                        selected = settings.font == font,
+                                        onClick = { onFontChange(font) },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                                repeat(2 - row.size) {
+                                    Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = strings.fontHint,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
 
                     Spacer(Modifier.height(20.dp))
                     SettingsSectionLabel(strings.languageSection)
@@ -273,6 +351,101 @@ private fun SettingsOption(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ThemePresetOption(
+    theme: AppTheme,
+    selected: Boolean,
+    darkTheme: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val preview = colorSchemeFor(theme, darkTheme)
+    Surface(
+        onClick = onClick,
+        modifier = modifier
+            .height(78.dp)
+            .semantics { this.selected = selected },
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) colors.primaryContainer else colors.surfaceContainerLow,
+        contentColor = if (selected) colors.onPrimaryContainer else colors.onSurface,
+        border = BorderStroke(
+            width = if (selected) 1.5.dp else 1.dp,
+            color = if (selected) colors.primary else colors.outlineVariant.copy(alpha = 0.85f),
+        ),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(preview.background, preview.primary, preview.secondary).forEach { swatch ->
+                    Surface(
+                        modifier = Modifier.size(14.dp),
+                        shape = CircleShape,
+                        color = swatch,
+                        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.7f)),
+                    ) {}
+                }
+            }
+            Spacer(Modifier.height(7.dp))
+            Text(
+                text = theme.displayName,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FontOption(
+    font: AppFont,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        modifier = modifier
+            .height(64.dp)
+            .semantics { this.selected = selected },
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) colors.primaryContainer else colors.surfaceContainerLow,
+        contentColor = if (selected) colors.onPrimaryContainer else colors.onSurface,
+        border = BorderStroke(
+            width = if (selected) 1.5.dp else 1.dp,
+            color = if (selected) colors.primary else colors.outlineVariant.copy(alpha = 0.85f),
+        ),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Aa",
+                style = MaterialTheme.typography.titleLarge.copy(fontFamily = fontFamilyFor(font)),
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = font.displayName,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
             )
         }
     }

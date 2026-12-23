@@ -1,0 +1,5 @@
+- Notların içinde madde işaretli listeler, numaralı listeler ve düzenlenebilir tablolar; eklemek için kompakt bir "Blok ekle" çubuğu.
+- Açık ve koyu görünümde çalışan beş renk teması: Kağıt, Gruvbox, Dracula, Nord, Solarized.
+- Ayarlar'dan paketlenmiş bir yazı tipi seçin: Varsayılan, Inter, Lora, Poppins, JetBrains Mono.
+- Listelerde ve tablolarda arama yapın; tüm paylaşım/dışa aktarma biçimlerine dahil edin; CSV tabloları elektronik tablo uygulamalarında doğrudan açılır.
+- Yeni düzenleyici ve Ayarlar metinleri, sağdan sola Arapça ve Uygurca dahil sekiz dilde kullanılabilir.
