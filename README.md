@@ -242,7 +242,24 @@ A visual and interaction pass was also performed on an Android 15 (API 35) emula
 
 ## F-Droid
 
-This project is prepared for submission to F-Droid:
+Paper Notes is distributed through a personal F-Droid repository hosted on GitHub Pages:
+
+- **Repository URL:** `https://aliyoldash.github.io/fdroid-repo/repo/`
+- **Repository fingerprint (SHA-256):** `67:3C:DC:7D:08:38:95:0F:95:48:7F:D4:DB:7C:25:67:BF:07:3A:9F:C8:26:1D:DA:59:C8:0E:B7:1C:4F:06:AF`
+- The same signed release APK is also attached to every [GitHub Release](https://github.com/aliyoldash/PaperNotes/releases).
+
+### Installing via F-Droid
+
+1. Install the [F-Droid client](https://f-droid.org/) if you don't have it yet.
+2. In the F-Droid client, go to **Settings → Repositories**, tap **+**, and paste the repository URL above. Enter it **with the full `/repo/` path** — the client only auto-completes paths that end in `/fdroid/repo`, and this repo is served under `/repo/`.
+3. When prompted, check that the shown fingerprint matches the one above.
+4. Search for **Paper Notes** and install it. Future updates are delivered automatically through the repository.
+
+### Submission status for the main F-Droid repository
+
+A merge request to `fdroid/fdroiddata` (!63802) was closed without merging: the app is not yet ready per the [Inclusion Policy](https://f-droid.org/docs/Inclusion_Policy) quality requirements — most notably, apps must be actively developed in public for at least 6 months before inclusion. The inclusion MR can be reopened once that requirement is met; the metadata draft is kept at `fdroiddata/metadata/com.papernotes.yml` for reuse.
+
+This project is prepared for submission:
 
 - `LICENSE` — GNU General Public License v3.0 or later (`GPL-3.0-or-later`).
 - `fastlane/metadata/android/` — localized store metadata:
