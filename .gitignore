@@ -12,3 +12,6 @@
 local.properties
 /dist
 *.apk
+keystore.properties
+*.keystore
+*.jks
