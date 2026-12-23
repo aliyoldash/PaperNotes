@@ -1,6 +1,6 @@
 Kağıt Notlar, sıcak bir kağıt görünümü ve ayçiçeği sarısı vurgularla tasarlanmış, tamamen çevrimdışı çalışan sakin bir Android not defteridir.
 
-Her şey cihazınızda kalır. Uygulama İnternet izni istemez, reklam veya izleyici içermez ve notlarınızı hiçbir yere göndermez.
+Siz açıkça paylaşmadıkça her şey cihazınızda kalır. Uygulama İnternet izni istemez, reklam veya izleyici içermez ve notlarınızı kendiliğinden hiçbir yere göndermez.
 
 Özellikler:
 - Notlar, klasörler, Arşiv ve Çöp Kutusu
@@ -9,7 +9,8 @@ Her şey cihazınızda kalır. Uygulama İnternet izni istemez, reklam veya izle
 - Yazarken otomatik kaydetme ve kayıt durumu göstergesi
 - Geri Al desteğiyle arşivleme, silme ve geri yükleme
 - Görünüm modları: sistemi izle, her zaman açık veya her zaman koyu
-- Ayarlar'dan anında değiştirilebilen İngilizce ve Türkçe arayüz
+- İngilizce, Türkçe, العربية, ئۇيغۇرچە, 日本語, Русский, Français ve Español dillerinde, Ayarlar'dan anında değiştirilebilen arayüz; Arapça ve Uygurca sağdan sola düzen kullanır
+- Herhangi bir notu sistem paylaşım menüsüyle düz metin, Markdown, Google E-Tablolar veya Excel için CSV, HTML ya da JSON olarak paylaşma
 - Telefonlar, katlanabilir cihazlar ve tabletler için uyarlanabilir düzen
 - Başlamanıza yardımcı olan ilk kullanım örnek not defteri
 - Yerel Android yedekleme desteği

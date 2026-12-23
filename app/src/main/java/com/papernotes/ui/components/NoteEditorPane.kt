@@ -41,6 +41,7 @@ import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.RestoreFromTrash
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Unarchive
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -120,6 +121,7 @@ fun NoteEditorPane(
     onRestore: () -> Unit,
     onDeleteForever: () -> Unit,
     onMoveToFolder: (String?) -> Unit,
+    onShare: (Note) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -251,6 +253,17 @@ fun NoteEditorPane(
             onRestore = onRestore,
             onDeleteForever = onDeleteForever,
             onMoveToFolder = onMoveToFolder,
+            onShare = {
+                flushDraft()
+                onShare(
+                    note.copy(
+                        title = title,
+                        body = body,
+                        checklist = checklist.filter { it.text.isNotBlank() },
+                        updatedAt = System.currentTimeMillis(),
+                    ),
+                )
+            },
         )
 
         Box(
@@ -506,6 +519,7 @@ private fun EditorTopBar(
     onRestore: () -> Unit,
     onDeleteForever: () -> Unit,
     onMoveToFolder: (String?) -> Unit,
+    onShare: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val strings = LocalStrings.current
@@ -623,6 +637,14 @@ private fun EditorTopBar(
             }
         }
 
+        IconButton(onClick = onShare) {
+            Icon(
+                imageVector = Icons.Rounded.Share,
+                contentDescription = strings.shareNote,
+                tint = colors.onSurfaceVariant,
+            )
+        }
+
         Box {
             IconButton(onClick = { actionsOpen = true }) {
                 Icon(
@@ -636,6 +658,10 @@ private fun EditorTopBar(
                 onDismissRequest = { actionsOpen = false },
                 containerColor = colors.surfaceContainerHigh,
             ) {
+                EditorMenuItem(strings.shareNote, Icons.Rounded.Share) {
+                    actionsOpen = false
+                    onShare()
+                }
                 if (readOnly) {
                     EditorMenuItem(strings.restore, Icons.Rounded.RestoreFromTrash) {
                         actionsOpen = false

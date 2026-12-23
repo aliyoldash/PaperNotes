@@ -1,0 +1,3 @@
+- Share any note as plain text, Markdown, a spreadsheet-ready CSV for Google Sheets or Excel, a styled HTML page, or JSON.
+- New interface languages: العربية, ئۇيغۇرچە, 日本語, Русский, Français and Español, with right-to-left layouts for Arabic and Uyghur.
+- Choose from eight languages instantly in Settings; appearance and language stay saved on your device.

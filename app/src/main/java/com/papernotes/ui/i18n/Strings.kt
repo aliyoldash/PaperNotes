@@ -168,6 +168,32 @@ interface Strings {
     fun msgFolderExists(name: String): String
     val msgFolderCreated: String
     fun msgFolderDeleted(name: String): String
+
+    // Share & export
+    val shareNote: String
+    val shareDialogTitle: String
+    val shareDialogSubtitle: String
+    val shareFormatPlainText: String
+    val shareFormatPlainTextDetail: String
+    val shareFormatMarkdown: String
+    val shareFormatMarkdownDetail: String
+    val shareFormatCsv: String
+    val shareFormatCsvDetail: String
+    val shareFormatHtml: String
+    val shareFormatHtmlDetail: String
+    val shareFormatJson: String
+    val shareFormatJsonDetail: String
+    val msgNothingToShare: String
+    val msgShareFailed: String
+    val exportUpdatedLabel: String
+    val exportFolderLabel: String
+    val exportTitleLabel: String
+    val exportBodyLabel: String
+    val exportItemLabel: String
+    val exportDoneLabel: String
+
+    val isRtl: Boolean
+        get() = locale.language in setOf("ar", "ug")
 }
 
 val LocalStrings = staticCompositionLocalOf<Strings> { EnglishStrings }
@@ -175,4 +201,10 @@ val LocalStrings = staticCompositionLocalOf<Strings> { EnglishStrings }
 fun stringsFor(language: AppLanguage): Strings = when (language) {
     AppLanguage.English -> EnglishStrings
     AppLanguage.Turkish -> TurkishStrings
+    AppLanguage.Arabic -> ArabicStrings
+    AppLanguage.Uyghur -> UyghurStrings
+    AppLanguage.Japanese -> JapaneseStrings
+    AppLanguage.Russian -> RussianStrings
+    AppLanguage.French -> FrenchStrings
+    AppLanguage.Spanish -> SpanishStrings
 }

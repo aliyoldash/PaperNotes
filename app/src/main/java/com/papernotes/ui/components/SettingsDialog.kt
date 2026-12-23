@@ -155,18 +155,25 @@ fun SettingsDialog(
                     Spacer(Modifier.height(20.dp))
                     SettingsSectionLabel(strings.languageSection)
                     Spacer(Modifier.height(8.dp))
-                    Row(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        AppLanguage.entries.forEach { language ->
-                            SettingsOption(
-                                label = language.displayName,
-                                icon = Icons.Rounded.Translate,
-                                selected = settings.language == language,
-                                onClick = { onLanguageChange(language) },
-                                modifier = Modifier.weight(1f),
-                            )
+                        AppLanguage.entries.toList().chunked(4).forEach { row ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                row.forEach { language ->
+                                    SettingsOption(
+                                        label = language.displayName,
+                                        icon = Icons.Rounded.Translate,
+                                        selected = settings.language == language,
+                                        onClick = { onLanguageChange(language) },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                            }
                         }
                     }
                     Spacer(Modifier.height(8.dp))

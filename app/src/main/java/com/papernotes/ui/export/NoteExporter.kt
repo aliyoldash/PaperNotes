@@ -1,0 +1,289 @@
+package com.papernotes.ui.export
+
+import com.papernotes.data.ChecklistItem
+import com.papernotes.data.Note
+import com.papernotes.ui.i18n.Strings
+import com.papernotes.ui.util.formatExportDateTime
+import java.time.Instant
+import java.time.ZoneId
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+/** Formats a note can be exported and shared in. */
+enum class NoteExportFormat(
+    val extension: String,
+    val mimeType: String,
+) {
+    PlainText("txt", "text/plain"),
+    Markdown("md", "text/markdown"),
+    Csv("csv", "text/csv"),
+    Html("html", "text/html"),
+    Json("json", "application/json"),
+}
+
+/** A rendered note ready to be written to a file or handed to the Android share sheet. */
+data class ExportedNote(
+    val format: NoteExportFormat,
+    val fileName: String,
+    val subject: String,
+    val content: String,
+) {
+    val mimeType: String
+        get() = format.mimeType
+}
+
+/**
+ * Pure, Java-only export renderers. Keeping them free of Android classes lets
+ * the exact output (including spreadsheet escaping and escaping for HTML/JSON)
+ * be covered by fast JVM tests.
+ */
+object NoteExporter {
+
+    private val prettyJson = Json { prettyPrint = true }
+
+    fun export(
+        note: Note,
+        folderName: String?,
+        format: NoteExportFormat,
+        strings: Strings,
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): ExportedNote {
+        val title = note.title.ifBlank { strings.untitledNote }
+        val folder = folderName ?: strings.allNotes
+        val checklist = note.checklist.filter { it.text.isNotBlank() }
+        val updated = formatExportDateTime(note.updatedAt, strings, zone)
+        val content = when (format) {
+            NoteExportFormat.PlainText -> plainText(note, title, folder, updated, checklist, strings)
+            NoteExportFormat.Markdown -> markdown(note, title, folder, updated, checklist, strings)
+            NoteExportFormat.Csv -> csv(note, title, folder, updated, checklist, strings)
+            NoteExportFormat.Html -> html(note, title, folder, updated, checklist, strings)
+            NoteExportFormat.Json -> json(note, title, folder, checklist)
+        }
+        return ExportedNote(
+            format = format,
+            fileName = fileName(title, format),
+            subject = title,
+            content = content,
+        )
+    }
+
+    private fun plainText(
+        note: Note,
+        title: String,
+        folder: String,
+        updated: String,
+        checklist: List<ChecklistItem>,
+        strings: Strings,
+    ): String = buildString {
+        appendLine("${strings.exportTitleLabel}: $title")
+        appendLine("${strings.exportFolderLabel}: $folder")
+        appendLine("${strings.exportUpdatedLabel}: $updated")
+        val body = note.body.trim()
+        if (body.isNotEmpty()) {
+            appendLine()
+            appendLine(body)
+        }
+        if (checklist.isNotEmpty()) {
+            appendLine()
+            appendLine(strings.editorChecklistHeader)
+            checklist.forEach { item ->
+                append(if (item.isDone) "[x] " else "[ ] ")
+                appendLine(item.text)
+            }
+        }
+    }.trimEnd()
+
+    private fun markdown(
+        note: Note,
+        title: String,
+        folder: String,
+        updated: String,
+        checklist: List<ChecklistItem>,
+        strings: Strings,
+    ): String = buildString {
+        appendLine("# $title")
+        appendLine()
+        appendLine("**${strings.exportFolderLabel}:** $folder  ")
+        appendLine("**${strings.exportUpdatedLabel}:** $updated")
+        val body = note.body.trim()
+        if (body.isNotEmpty()) {
+            appendLine()
+            appendLine(body)
+        }
+        if (checklist.isNotEmpty()) {
+            appendLine()
+            appendLine("## ${strings.editorChecklistHeader}")
+            appendLine()
+            checklist.forEach { item ->
+                append("- [")
+                append(if (item.isDone) "x" else " ")
+                append("] ")
+                appendLine(item.text)
+            }
+        }
+    }.trimEnd()
+
+    private fun csv(
+        note: Note,
+        title: String,
+        folder: String,
+        updated: String,
+        checklist: List<ChecklistItem>,
+        strings: Strings,
+    ): String {
+        val rows = buildList {
+            add(
+                listOf(
+                    strings.exportTitleLabel,
+                    strings.exportBodyLabel,
+                    strings.exportFolderLabel,
+                    strings.exportUpdatedLabel,
+                    strings.exportItemLabel,
+                    strings.exportDoneLabel,
+                ),
+            )
+            if (checklist.isEmpty()) {
+                add(listOf(title, note.body, folder, updated, "", ""))
+            } else {
+                checklist.forEach { item ->
+                    add(
+                        listOf(
+                            title,
+                            note.body,
+                            folder,
+                            updated,
+                            item.text,
+                            if (item.isDone) "TRUE" else "FALSE",
+                        ),
+                    )
+                }
+            }
+        }
+        return rows.joinToString("\r\n") { row -> row.joinToString(",") { csvEscape(it) } }
+    }
+
+    private fun html(
+        note: Note,
+        title: String,
+        folder: String,
+        updated: String,
+        checklist: List<ChecklistItem>,
+        strings: Strings,
+    ): String {
+        val isRtl = strings.isRtl
+        val language = strings.locale.toLanguageTag()
+        val direction = if (isRtl) "rtl" else "ltr"
+        val align = if (isRtl) "right" else "left"
+        val escapedTitle = htmlEscape(title)
+        val escapedBody = htmlEscape(note.body.trim()).replace("\n", "<br>\n")
+        val checklistHtml = if (checklist.isEmpty()) {
+            ""
+        } else {
+            val rows = checklist.joinToString("\n") { item ->
+                val mark = if (item.isDone) "&#10003;" else "&#9744;"
+                "        <tr><td>${htmlEscape(item.text)}</td><td class=\"done\">$mark</td></tr>"
+            }
+            """
+            <h2>${htmlEscape(strings.editorChecklistHeader)}</h2>
+            <table>
+              <thead><tr><th>${htmlEscape(strings.exportItemLabel)}</th><th>${htmlEscape(strings.exportDoneLabel)}</th></tr></thead>
+              <tbody>
+$rows
+              </tbody>
+            </table>
+            """.trimIndent()
+        }
+        return """
+<!DOCTYPE html>
+<html lang="$language" dir="$direction">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$escapedTitle</title>
+  <style>
+    body { font-family: Georgia, "Times New Roman", serif; color: #2c261c; background: #fffcf5; margin: 0; padding: 32px; line-height: 1.6; text-align: $align; }
+    main { max-width: 720px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: 2rem; }
+    h2 { margin: 28px 0 10px; font-size: 1.25rem; }
+    .meta { color: #6e6453; font-size: 0.9rem; margin: 0 0 22px; }
+    .meta span { margin-inline-end: 16px; }
+    .body { white-space: normal; font-size: 1.05rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { border: 1px solid #e4d9c5; padding: 8px 10px; text-align: $align; }
+    th { background: #f7f1e5; }
+    td.done { width: 72px; text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>$escapedTitle</h1>
+    <p class="meta"><span>${htmlEscape(strings.exportFolderLabel)}: ${htmlEscape(folder)}</span><span>${htmlEscape(strings.exportUpdatedLabel)}: ${htmlEscape(updated)}</span></p>
+    <div class="body">$escapedBody</div>
+    $checklistHtml
+  </main>
+</body>
+</html>
+        """.trimIndent()
+    }
+
+    private fun json(
+        note: Note,
+        title: String,
+        folder: String,
+        checklist: List<ChecklistItem>,
+    ): String {
+        val root = buildJsonObject {
+            put("title", title)
+            put("body", note.body)
+            put("folder", folder)
+            put("updatedAt", Instant.ofEpochMilli(note.updatedAt).toString())
+            put("updatedAtMillis", note.updatedAt)
+            put("checklist", buildJsonArray {
+                checklist.forEach { item ->
+                    add(buildJsonObject {
+                        put("text", item.text)
+                        put("done", item.isDone)
+                    })
+                }
+            })
+        }
+        return prettyJson.encodeToString(
+            kotlinx.serialization.json.JsonObject.serializer(),
+            root,
+        )
+    }
+
+    internal fun csvEscape(value: String): String =
+        if (value.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) {
+            "\"" + value.replace("\"", "\"\"") + "\""
+        } else {
+            value
+        }
+
+    internal fun htmlEscape(value: String): String = buildString(value.length) {
+        value.forEach { ch ->
+            when (ch) {
+                '&' -> append("&amp;")
+                '<' -> append("&lt;")
+                '>' -> append("&gt;")
+                '"' -> append("&quot;")
+                '\'' -> append("&#39;")
+                else -> append(ch)
+            }
+        }
+    }
+
+    internal fun fileName(title: String, format: NoteExportFormat): String {
+        val cleaned = title
+            .replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+            .trim('.')
+            .take(60)
+            .trim()
+            .ifBlank { "note" }
+        return "$cleaned.${format.extension}"
+    }
+}

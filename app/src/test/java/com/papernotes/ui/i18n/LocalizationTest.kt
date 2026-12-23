@@ -20,8 +20,20 @@ class LocalizationTest {
     fun `stringsFor returns the catalog for each language`() {
         assertSame(EnglishStrings, stringsFor(AppLanguage.English))
         assertSame(TurkishStrings, stringsFor(AppLanguage.Turkish))
+        assertSame(ArabicStrings, stringsFor(AppLanguage.Arabic))
+        assertSame(UyghurStrings, stringsFor(AppLanguage.Uyghur))
+        assertSame(JapaneseStrings, stringsFor(AppLanguage.Japanese))
+        assertSame(RussianStrings, stringsFor(AppLanguage.Russian))
+        assertSame(FrenchStrings, stringsFor(AppLanguage.French))
+        assertSame(SpanishStrings, stringsFor(AppLanguage.Spanish))
         assertEquals("en", EnglishStrings.locale.language)
         assertEquals("tr", TurkishStrings.locale.language)
+        assertEquals("ar", ArabicStrings.locale.language)
+        assertEquals("ug", UyghurStrings.locale.language)
+        assertEquals("ja", JapaneseStrings.locale.language)
+        assertEquals("ru", RussianStrings.locale.language)
+        assertEquals("fr", FrenchStrings.locale.language)
+        assertEquals("es", SpanishStrings.locale.language)
     }
 
     /** Every static property plus parameterized helpers with sample arguments. */
@@ -164,6 +176,27 @@ class LocalizationTest {
         "msgFolderExists" to s.msgFolderExists("Work"),
         "msgFolderCreated" to s.msgFolderCreated,
         "msgFolderDeleted" to s.msgFolderDeleted("Work"),
+        "shareNote" to s.shareNote,
+        "shareDialogTitle" to s.shareDialogTitle,
+        "shareDialogSubtitle" to s.shareDialogSubtitle,
+        "shareFormatPlainText" to s.shareFormatPlainText,
+        "shareFormatPlainTextDetail" to s.shareFormatPlainTextDetail,
+        "shareFormatMarkdown" to s.shareFormatMarkdown,
+        "shareFormatMarkdownDetail" to s.shareFormatMarkdownDetail,
+        "shareFormatCsv" to s.shareFormatCsv,
+        "shareFormatCsvDetail" to s.shareFormatCsvDetail,
+        "shareFormatHtml" to s.shareFormatHtml,
+        "shareFormatHtmlDetail" to s.shareFormatHtmlDetail,
+        "shareFormatJson" to s.shareFormatJson,
+        "shareFormatJsonDetail" to s.shareFormatJsonDetail,
+        "msgNothingToShare" to s.msgNothingToShare,
+        "msgShareFailed" to s.msgShareFailed,
+        "exportUpdatedLabel" to s.exportUpdatedLabel,
+        "exportFolderLabel" to s.exportFolderLabel,
+        "exportTitleLabel" to s.exportTitleLabel,
+        "exportBodyLabel" to s.exportBodyLabel,
+        "exportItemLabel" to s.exportItemLabel,
+        "exportDoneLabel" to s.exportDoneLabel,
     )
 
     @Test
@@ -181,9 +214,12 @@ class LocalizationTest {
         val tr = allStrings(TurkishStrings).toMap()
         assertEquals(en.keys, tr.keys)
         val untranslated = en.keys.filter { key ->
-            key != "appName" && en[key] == tr[key]
+            key != "appName" &&
+                key != "shareFormatMarkdown" &&
+                key != "shareFormatJson" &&
+                en[key] == tr[key]
         }
-        // Brand only may legitimately match; nothing else should fall back to English copy.
+        // Brand and standard format names may legitimately match; nothing else should fall back to English copy.
         assertTrue("Entries left in English: $untranslated", untranslated.isEmpty())
     }
 
@@ -300,6 +336,53 @@ class LocalizationTest {
         )
         assertEquals("\"Work\" deleted", NotesMessage.FolderDeleted("Work").resolve(EnglishStrings))
         assertEquals("\"Work\" silindi", NotesMessage.FolderDeleted("Work").resolve(TurkishStrings))
+    }
+
+    @Test
+    fun `every bundled catalog translates the core interface`() {
+        val en = allStrings(EnglishStrings).toMap()
+        val coreKeys = listOf(
+            "settings",
+            "allNotes",
+            "searchNotes",
+            "newNote",
+            "settingsTitle",
+            "appearanceSection",
+            "languageSection",
+            "themeSystem",
+            "themeLight",
+            "themeDark",
+            "shareNote",
+            "shareFormatCsv",
+        )
+        AppLanguage.entries.filter { it != AppLanguage.English }.forEach { language ->
+            val catalog = allStrings(stringsFor(language)).toMap()
+            assertEquals("Key set mismatch for ${language.tag}", en.keys, catalog.keys)
+            val untranslated = coreKeys.filter { key -> catalog[key] == en[key] }
+            assertTrue(
+                "${language.tag} left core entries in English: $untranslated",
+                untranslated.isEmpty(),
+            )
+        }
+    }
+
+    @Test
+    fun `right-to-left languages are marked correctly`() {
+        assertTrue(ArabicStrings.isRtl)
+        assertTrue(UyghurStrings.isRtl)
+        assertTrue(AppLanguage.Arabic.isRtl)
+        assertTrue(AppLanguage.Uyghur.isRtl)
+        listOf(
+            AppLanguage.English,
+            AppLanguage.Turkish,
+            AppLanguage.Japanese,
+            AppLanguage.Russian,
+            AppLanguage.French,
+            AppLanguage.Spanish,
+        ).forEach { language ->
+            assertFalse(language.tag, language.isRtl)
+            assertFalse(language.tag, stringsFor(language).isRtl)
+        }
     }
 
     @Test

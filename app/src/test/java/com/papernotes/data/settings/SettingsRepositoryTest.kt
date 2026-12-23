@@ -54,6 +54,11 @@ class SettingsRepositoryTest {
         assertEquals(AppLanguage.English, AppLanguage.fromTag("de"))
         assertEquals(Locale.forLanguageTag("en"), AppLanguage.English.locale)
         assertEquals(Locale.forLanguageTag("tr"), AppLanguage.Turkish.locale)
+        AppLanguage.entries.forEach { language ->
+            assertEquals(language, AppLanguage.fromTag(language.tag))
+            assertEquals(language, AppLanguage.fromTag(language.tag.uppercase(Locale.ROOT)))
+            assertEquals("8 languages should have unique tags", AppLanguage.entries.size, AppLanguage.entries.map { it.tag }.toSet().size)
+        }
     }
 
     @Test

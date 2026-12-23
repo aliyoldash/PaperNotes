@@ -13,6 +13,8 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -33,7 +35,14 @@ class MainActivity : ComponentActivity() {
             val darkTheme = settings.themeMode.isDark()
 
             PaperNotesTheme(themeMode = settings.themeMode) {
-                CompositionLocalProvider(LocalStrings provides stringsFor(settings.language)) {
+                CompositionLocalProvider(
+                    LocalStrings provides stringsFor(settings.language),
+                    LocalLayoutDirection provides if (settings.language.isRtl) {
+                        LayoutDirection.Rtl
+                    } else {
+                        LayoutDirection.Ltr
+                    },
+                ) {
                     SystemBarAppearance(darkTheme = darkTheme)
                     PaperNotesApp(
                         settings = settings,

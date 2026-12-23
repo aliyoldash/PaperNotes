@@ -1,0 +1,3 @@
+- Herhangi bir notu düz metin, Markdown, Google E-Tablolar veya Excel için CSV, biçimlendirilmiş HTML sayfası ya da JSON olarak paylaşın.
+- Yeni arayüz dilleri: العربية, ئۇيغۇرچە, 日本語, Русский, Français ve Español; Arapça ve Uygurca için sağdan sola düzen.
+- Ayarlar'dan sekiz dili anında seçin; görünüm ve dil cihazınızda kayıtlı kalır.

@@ -21,10 +21,19 @@ enum class ThemeMode(val storageKey: String) {
 enum class AppLanguage(val tag: String, val displayName: String) {
     English("en", "English"),
     Turkish("tr", "Türkçe"),
+    Arabic("ar", "العربية"),
+    Uyghur("ug", "ئۇيغۇرچە"),
+    Japanese("ja", "日本語"),
+    Russian("ru", "Русский"),
+    French("fr", "Français"),
+    Spanish("es", "Español"),
     ;
 
     val locale: Locale
         get() = Locale.forLanguageTag(tag)
+
+    val isRtl: Boolean
+        get() = tag == "ar" || tag == "ug"
 
     companion object {
         val Default = English

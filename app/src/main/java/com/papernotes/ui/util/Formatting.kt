@@ -40,9 +40,19 @@ fun formatTrashedLine(
     zone: ZoneId = ZoneId.systemDefault(),
 ): String = strings.deletedLine(formatDateTime(epochMillis, strings, zone))
 
-private fun formatDateTime(epochMillis: Long, strings: Strings, zone: ZoneId): String =
+fun formatDateTime(
+    epochMillis: Long,
+    strings: Strings = EnglishStrings,
+    zone: ZoneId = ZoneId.systemDefault(),
+): String =
     formatter(strings.dateTimePattern, strings)
         .format(Instant.ofEpochMilli(epochMillis).atZone(zone))
+
+fun formatExportDateTime(
+    epochMillis: Long,
+    strings: Strings,
+    zone: ZoneId = ZoneId.systemDefault(),
+): String = formatDateTime(epochMillis, strings, zone)
 
 private fun formatter(pattern: String, strings: Strings): DateTimeFormatter =
     DateTimeFormatter.ofPattern(pattern, strings.locale)

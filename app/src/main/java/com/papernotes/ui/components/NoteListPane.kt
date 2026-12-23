@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.RestoreFromTrash
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Unarchive
 import androidx.compose.material3.Button
@@ -94,6 +95,7 @@ fun NoteListPane(
     onPin: (Note, Boolean) -> Unit,
     onRestore: (Note) -> Unit,
     onDeleteForever: (Note) -> Unit,
+    onShare: (Note) -> Unit,
     onEmptyTrash: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -215,6 +217,7 @@ fun NoteListPane(
                                 onPin = { pinnedNow -> onPin(note, pinnedNow) },
                                 onRestore = { onRestore(note) },
                                 onDeleteForever = { onDeleteForever(note) },
+                                onShare = { onShare(note) },
                             )
                         }
                         if (rest.isNotEmpty()) {
@@ -237,6 +240,7 @@ fun NoteListPane(
                             onPin = { pinnedNow -> onPin(note, pinnedNow) },
                             onRestore = { onRestore(note) },
                             onDeleteForever = { onDeleteForever(note) },
+                            onShare = { onShare(note) },
                         )
                     }
                 }
@@ -422,6 +426,7 @@ private fun NoteCard(
     onPin: (Boolean) -> Unit,
     onRestore: () -> Unit,
     onDeleteForever: () -> Unit,
+    onShare: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val strings = LocalStrings.current
@@ -480,6 +485,10 @@ private fun NoteCard(
                         onDismissRequest = { menuOpen = false },
                         containerColor = colors.surfaceContainerHigh,
                     ) {
+                        NoteMenuItem(strings.shareNote, Icons.Rounded.Share) {
+                            menuOpen = false
+                            onShare()
+                        }
                         if (isTrash) {
                             NoteMenuItem(strings.restore, Icons.Rounded.RestoreFromTrash) {
                                 menuOpen = false

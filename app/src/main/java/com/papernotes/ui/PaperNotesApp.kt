@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.papernotes.data.Folder
+import com.papernotes.data.Note
 import com.papernotes.data.NoteCollection
 import com.papernotes.data.settings.AppLanguage
 import com.papernotes.data.settings.AppSettings
@@ -51,6 +52,7 @@ import com.papernotes.ui.components.NoteEditorPane
 import com.papernotes.ui.components.NoteListPane
 import com.papernotes.ui.components.OnboardingDialog
 import com.papernotes.ui.components.SettingsDialog
+import com.papernotes.ui.components.ShareNoteDialog
 import com.papernotes.ui.i18n.LocalStrings
 import com.papernotes.ui.i18n.resolve
 import kotlinx.coroutines.launch
@@ -80,6 +82,7 @@ fun PaperNotesApp(
     var folderPendingDelete by remember { mutableStateOf<Folder?>(null) }
     var confirmEmptyTrash by remember { mutableStateOf(false) }
     var settingsOpen by remember { mutableStateOf(false) }
+    var shareTarget by remember { mutableStateOf<Note?>(null) }
 
     // Surface action results (archive, trash, restore, folder changes) as snackbars with undo.
     androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -208,6 +211,7 @@ fun PaperNotesApp(
                             onRestore = { viewModel.restoreFromTrash(selected.id) },
                             onDeleteForever = { viewModel.deleteForever(selected.id) },
                             onMoveToFolder = { folderId -> viewModel.moveToFolder(selected.id, folderId) },
+                            onShare = { note -> shareTarget = note },
                         )
                     } else {
                         NoteListPane(
@@ -224,6 +228,7 @@ fun PaperNotesApp(
                             onPin = { note, pinned -> viewModel.setPinned(note.id, pinned) },
                             onRestore = { viewModel.restoreFromTrash(it.id) },
                             onDeleteForever = { viewModel.deleteForever(it.id) },
+                            onShare = { note -> shareTarget = note },
                             onEmptyTrash = { confirmEmptyTrash = true },
                         )
                     }
@@ -247,6 +252,7 @@ fun PaperNotesApp(
                             onPin = { note, pinned -> viewModel.setPinned(note.id, pinned) },
                             onRestore = { viewModel.restoreFromTrash(it.id) },
                             onDeleteForever = { viewModel.deleteForever(it.id) },
+                            onShare = { note -> shareTarget = note },
                             onEmptyTrash = { confirmEmptyTrash = true },
                         )
                     }
@@ -271,6 +277,7 @@ fun PaperNotesApp(
                                 onMoveToFolder = { folderId ->
                                     viewModel.moveToFolder(selected.id, folderId)
                                 },
+                                onShare = { note -> shareTarget = note },
                             )
                         } else {
                             EditorPlaceholder(
@@ -369,6 +376,14 @@ fun PaperNotesApp(
             onThemeModeChange = onThemeModeChange,
             onLanguageChange = onLanguageChange,
             onDismiss = { settingsOpen = false },
+        )
+    }
+
+    shareTarget?.let { note ->
+        ShareNoteDialog(
+            note = note,
+            folderName = state.data.folderName(note.folderId),
+            onDismiss = { shareTarget = null },
         )
     }
 }
