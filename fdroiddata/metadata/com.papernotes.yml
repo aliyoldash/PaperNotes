@@ -11,13 +11,13 @@ RepoType: git
 Repo: https://YOUR_HOST/YOUR_USER/PaperNotes.git
 
 Builds:
-  - versionName: '1.2.0'
-    versionCode: 3
-    commit: 7ea8b8cbb556283ae9fa8137536fc93e8e4f9509
+  - versionName: '1.3.0'
+    versionCode: 4
+    commit: 980741e4f17446bdafa2122b848f73a04f9af39e
     gradle:
       - yes
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
-CurrentVersion: '1.2.0'
-CurrentVersionCode: 3
+CurrentVersion: '1.3.0'
+CurrentVersionCode: 4
