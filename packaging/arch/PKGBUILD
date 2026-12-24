@@ -11,7 +11,7 @@ provides=("papernotes=$pkgver")
 conflicts=('papernotes')
 options=('!strip' '!debug')
 source=("PaperNotes-${pkgver}-linux-x64.tar.gz::https://github.com/aliyoldash/PaperNotes/releases/download/v${pkgver}/PaperNotes-${pkgver}-linux-x64.tar.gz")
-sha256sums=('fdc5976b01b987d9967d85de55510ec9087013c37828bbd0bc7bb130d3f02083')
+sha256sums=('33cbb3de50e7887a0bd9dfd68886c2013899154fe2a167962dcf47aea8275ad2')
 
 package() {
     install -d "$pkgdir/opt/papernotes"
