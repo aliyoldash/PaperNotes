@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.tag }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -47,6 +49,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.tag }}
       - uses: actions/download-artifact@v4
         with:
           name: desktop-linux
@@ -81,6 +85,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.tag }}
       - uses: actions/download-artifact@v4
         with:
           name: desktop-linux
@@ -116,6 +122,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.tag }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -141,12 +149,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-latest
+          - runner: macos-15
             arch: arm64
           - runner: macos-15-intel
             arch: x64
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.tag }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
