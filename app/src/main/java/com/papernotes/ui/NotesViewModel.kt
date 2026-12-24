@@ -1,15 +1,14 @@
 package com.papernotes.ui
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.papernotes.PaperNotesApplication
 import com.papernotes.data.Note
 import com.papernotes.data.NoteCollection
 import com.papernotes.data.NoteContent
 import com.papernotes.data.NoteSort
 import com.papernotes.data.NotesData
 import com.papernotes.data.NotesLogic
+import com.papernotes.data.NotesRepository
 import com.papernotes.ui.i18n.NotesMessage
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,9 +45,7 @@ sealed interface NotesEvent {
     ) : NotesEvent
 }
 
-class NotesViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val repository = (application as PaperNotesApplication).repository
+class NotesViewModel(private val repository: NotesRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(NotesUiState(data = repository.data.value))
     val uiState = _uiState.asStateFlow()

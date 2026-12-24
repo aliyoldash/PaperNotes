@@ -10,16 +10,19 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.core.view.WindowCompat
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.papernotes.ui.NotesViewModel
 import com.papernotes.ui.PaperNotesApp
 import com.papernotes.ui.SettingsViewModel
+import com.papernotes.ui.export.LocalNoteSharing
+import com.papernotes.ui.export.shareExportedNote
 import com.papernotes.ui.i18n.LocalStrings
 import com.papernotes.ui.i18n.stringsFor
 import com.papernotes.ui.theme.PaperNotesTheme
@@ -30,8 +33,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val settingsViewModel: SettingsViewModel = viewModel()
-            val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
+            val app = application as PaperNotesApplication
+            val settingsViewModel: SettingsViewModel = viewModel {
+                SettingsViewModel(app.settingsRepository)
+            }
+            val notesViewModel: NotesViewModel = viewModel {
+                NotesViewModel(app.repository)
+            }
+            val settings by settingsViewModel.settings.collectAsState()
             val darkTheme = settings.themeMode.isDark()
 
             PaperNotesTheme(
@@ -46,9 +55,13 @@ class MainActivity : ComponentActivity() {
                     } else {
                         LayoutDirection.Ltr
                     },
+                    LocalNoteSharing provides { exported ->
+                        shareExportedNote(this@MainActivity, exported)
+                    },
                 ) {
                     SystemBarAppearance(darkTheme = darkTheme)
                     PaperNotesApp(
+                        viewModel = notesViewModel,
                         settings = settings,
                         onThemeModeChange = settingsViewModel::setThemeMode,
                         onThemeChange = settingsViewModel::setTheme,

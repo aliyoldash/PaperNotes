@@ -172,7 +172,7 @@ Undo is implemented by capturing the affected note(s) before a mutation and re-a
 Requirements:
 
 - JDK 17 or newer (JDK 21 was used for the reference build)
-- Android SDK Platform 35 and Build-Tools 35.0.0
+- Android SDK Platform 36 and Build-Tools 36.0.0
 - An `ANDROID_HOME` environment variable, or `sdk.dir=/path/to/sdk` in `local.properties`
 
 ```bash
@@ -207,6 +207,44 @@ If the previously installed copy was signed with a different key (another comput
 
 On this machine the toolchain lives outside the repository: JDK 21 at `~/.local/opt/jdk-21.0.13.1+2`, the Android SDK at `~/Android/Sdk`, and `local.properties` points Gradle at that SDK. `local.properties` is machine-specific and ignored by git. If `java` is not on your `PATH`, set `JAVA_HOME` as shown above.
 
+## Desktop builds (Windows, macOS, Linux)
+
+The same shared Compose UI also runs as a desktop JVM app through Compose Multiplatform 1.7.3. The `desktop` module reuses the pure-Kotlin data layer and Compose screens from `app/src/main/java` and supplies only the platform edges:
+
+- **Storage:** `NotesStore` writes `notes.json` with a `notes.backup.json` fallback in the user data directory; `DesktopSettingsStorage` writes `settings.properties` in the same directory (kept separate from notes). Linux uses `~/.local/share/papernotes` (Flatpak sandbox: `~/.var/app/com.papernotes.PaperNotes/data/papernotes`), macOS `~/Library/Application Support/PaperNotes`, Windows `%APPDATA%\PaperNotes`.
+- **Export/share:** the share dialog offers Plain text, Markdown, CSV, HTML, and JSON, then writes the selected format through the native save dialog; clipboard copy still works.
+- **Navigation:** narrow windows support back navigation with `Esc` or `Alt+Left`.
+- **Fonts and theme:** Inter, Lora, Poppins, and JetBrains Mono are bundled as static desktop font files; all five palettes, light/dark/system mode, all eight languages, RTL, lists, checklists, numbered lists, and tables work offline with no network permissions.
+
+Run the desktop app locally on Linux/macOS/Windows:
+
+```bash
+export JAVA_HOME=/home/bars/.local/opt/jdk-21.0.13.1+2   # JDK 17+ works too
+./gradlew :desktop:run -PdesktopOnly
+```
+
+`-PdesktopOnly` skips configuring the Android app, so a machine without the Android SDK can build desktop targets. Packaging commands (run on the matching host OS):
+
+| Host | Command | Output |
+| --- | --- | --- |
+| Linux | `./gradlew :desktop:packageDeb :desktop:packageRpm :desktop:createDistributable -PdesktopOnly` | `desktop/build/compose/binaries/main/{deb,rpm,app}/` |
+| Linux extra | `./packaging/linux/stage-release.sh` | `dist/PaperNotes-1.3.1-linux-x64.tar.gz` |
+| Linux AppImage | `./packaging/appimage/build-appimage.sh` | `dist/PaperNotes-1.3.1-linux-x64.AppImage` |
+| Arch Linux | `(cd packaging/arch && makepkg -si)` | `papernotes-bin-1.3.1-1-x86_64.pkg.tar.zst` |
+| Windows | `./gradlew :desktop:createDistributable :desktop:packageMsi -PdesktopOnly` | `app/`, `msi/` |
+| macOS | `./gradlew :desktop:packageDmg :desktop:createDistributable -PdesktopOnly` | `dmg/`, `app/` |
+
+Linux package formats:
+
+- **AppImage** (`PaperNotes-1.3.1-linux-x64.AppImage`): single portable file with the bundled runtime; `chmod +x` and run. `packaging/appimage/build-appimage.sh` assembles the AppDir and downloads `appimagetool` on first use.
+- **Arch Linux** (`PaperNotes-1.3.1-linux-x64.pkg.tar.zst`): built from `packaging/arch/PKGBUILD` as the `papernotes-bin` package; install with `sudo pacman -U PaperNotes-1.3.1-linux-x64.pkg.tar.zst`. It installs the app image under `/opt/papernotes`, symlinks `/usr/bin/papernotes`, and adds the `.desktop` entry, AppStream metainfo, hicolor icons, and license. `makepkg -si` in `packaging/arch` downloads the exact release tarball named in the PKGBUILD and verifies its SHA-256.
+- **Flatpak** (`PaperNotes-1.3.1-linux-x64.flatpak`): app ID `com.papernotes.PaperNotes`, runtime `org.gnome.Platform//51` from Flathub. Install with `flatpak install --user flathub org.gnome.Platform//51`, then `flatpak install --user ./PaperNotes-1.3.1-linux-x64.flatpak`; run with `flatpak run com.papernotes.PaperNotes`. Sandbox permissions: X11 + Wayland, shared IPC, DRI device, and `home` filesystem access for the GTK save dialog — no network permission. Notes stay in `~/.var/app/com.papernotes.PaperNotes/data/papernotes`. Manifest: `packaging/flatpak/com.papernotes.PaperNotes.yml`.
+- **Portable tarball** (`PaperNotes-1.3.1-linux-x64.tar.gz`): contains `PaperNotes/` (bin + bundled runtime), `share/` desktop metadata/icons/AppStream data, and `LICENSE`; it is also the input archive for the Arch and Flatpak packages.
+
+Packaged desktop downloads (`.deb`, `.pkg.tar.zst`, `.rpm`, `.tar.gz`, `.AppImage`, `.flatpak`, `.msi`, `.zip`, `.dmg`, and architecture-specific macOS archives) are attached to the [GitHub Release for v1.3.1](https://github.com/aliyoldash/PaperNotes/releases/tag/v1.3.1). The `.github/workflows/desktop.yml` workflow builds them on Ubuntu, Arch Linux (Docker), Flatpak, Windows, and macOS runners (arm64 and Intel) and uploads them plus `SHA256SUMS.txt` whenever a `v*` tag is pushed, or on manual dispatch with a release tag.
+
+The desktop packages are built without commercial code-signing certificates: Windows SmartScreen and macOS Gatekeeper will warn about an unidentified developer until the maintainer adds their own signing credentials. On macOS, right-click → **Open** (or `xattr -dr com.apple.quarantine /Applications/PaperNotes.app`) allows a first launch. Desktop builds use the same GPL-3.0-or-later license as Android; iOS is not built yet and would need a Mac with Xcode, a paid Apple Developer account, and a licensing decision because GPLv3 is incompatible with the App Store terms.
+
 ## Tests
 
 JVM unit tests cover the codec, note logic, settings persistence, localization catalogs, export renderers, and localized formatting:
@@ -222,6 +260,15 @@ export JAVA_HOME=/home/bars/.local/opt/jdk-21.0.13.1+2
 - `LocalizationTest` (12 tests) — `stringsFor()` mapping for all eight catalogs, no blank entries in any catalog including the new block/table/theme/font keys, Turkish translation coverage, key settings/navigation labels differing per language, core translations in every non-English language, natural pluralization, parameterized copy, theme labels, localized collection titles/subtitles, `NotesMessage` resolution, RTL flags for Arabic/Uyghur, and locale tags.
 - `NoteExporterTest` (15 tests) — plain text metadata and checklist state, Markdown headings/tasks, RFC-style CSV quoting and spreadsheet rows (including notes without checklists), HTML escaping and checklist table, structured bullets/numbered lists/tables in plain text, Markdown, CSV, HTML, and JSON, Arabic RTL HTML, valid JSON booleans, localized labels and dates in Turkish, every language exporting every format with matching HTML direction, and filename sanitization.
 - `FormattingTest` (3 tests) — English relative times and edited/deleted lines, Turkish relative times (including 24-hour clock and Turkish month names), and localized date-time lines using a fixed UTC zone.
+- `DesktopNotesStoreTest` (3 tests) and `DesktopSettingsStorageTest` (2 tests) — desktop file-store round-tripping, backup recovery from a corrupted store, settings persistence across reopen, and fallback for a corrupted properties file.
+
+Desktop tests run the shared suite plus the desktop-specific tests on the JVM:
+
+```bash
+./gradlew :desktop:test -PdesktopOnly
+```
+
+Result on Linux with JDK 21: **67 tests**, 0 failures, 0 errors (62 shared + 5 desktop storage tests); `:desktop:run` and `:desktop:createDistributable` were also exercised and the packaged binary launched from `desktop/build/compose/binaries/main/app/PaperNotes/bin/PaperNotes` using `~/.local/share/papernotes`. The AppImage was built with `packaging/appimage/build-appimage.sh` and launched successfully, and the Arch package was built with `makepkg` (`papernotes-bin 1.3.1-1-x86_64.pkg.tar.zst`) with its desktop entry, metainfo, icons, license, and `/opt/papernotes` payload inspected. Flatpak packaging is built by the CI workflow using `org.gnome.Platform//51` and exported as a single-file bundle.
 
 ### Verification for this change
 
@@ -306,8 +353,9 @@ Bundled fonts: **Inter** (© The Inter Project Authors), **Lora** (© The Lora P
 ## Technical details
 
 - Package: `com.papernotes`
-- Version: 1.3.1 (versionCode 5)
-- min SDK 26 (Android 8.0), target/compile SDK 36 (Android 16)
+- Version: 1.3.1 (versionCode 5); desktop packages use the same version
+- Android: min SDK 26 (Android 8.0), target/compile SDK 36 (Android 16)
+- Desktop: Compose Multiplatform 1.7.3 on JVM 17+, shared UI/data sources, Linux/Windows/macOS packaging via the Compose Gradle plugin
 - Kotlin 2.0.21, Android Gradle Plugin 8.9.1, Gradle 8.11.1
 - Jetpack Compose BOM 2024.10.01, Material 3, Material Icons Extended
 - `kotlinx.serialization-json` 1.7.3, Kotlin Coroutines 1.9.0
@@ -323,3 +371,5 @@ Bundled fonts: **Inter** (© The Inter Project Authors), **Lora** (© The Lora P
 - Home-screen widget or Quick Settings tile for a new note
 - Instrumented Compose UI tests on an emulator (including pixel-level checks for all eight languages, both text directions, and both themes)
 - Additional language catalogs implementing the `Strings` interface
+- iOS build (requires a Mac with Xcode, an Apple Developer account, and a license decision)
+- Code-signed Windows and macOS desktop installers

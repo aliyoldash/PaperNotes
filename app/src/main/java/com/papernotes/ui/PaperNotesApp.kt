@@ -1,6 +1,5 @@
 package com.papernotes.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,6 +24,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,8 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.papernotes.data.Folder
 import com.papernotes.data.Note
 import com.papernotes.data.NoteCollection
@@ -66,14 +64,14 @@ private sealed interface FolderDialogTarget {
 
 @Composable
 fun PaperNotesApp(
-    viewModel: NotesViewModel = viewModel(),
+    viewModel: NotesViewModel,
     settings: AppSettings = AppSettings(),
     onThemeModeChange: (ThemeMode) -> Unit = {},
     onThemeChange: (AppTheme) -> Unit = {},
     onFontChange: (AppFont) -> Unit = {},
     onLanguageChange: (AppLanguage) -> Unit = {},
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val state by viewModel.uiState.collectAsState()
     val colors = MaterialTheme.colorScheme
     val strings = LocalStrings.current
     val currentStrings by rememberUpdatedState(strings)
@@ -318,14 +316,14 @@ fun PaperNotesApp(
         }
 
         // Back closes the open note / clears search on phones, and closes the drawer.
-        BackHandler(enabled = compact && state.selectedNoteId != null) {
+        AppBackHandler(enabled = compact && state.selectedNoteId != null) {
             viewModel.closeNote()
         }
-        BackHandler(enabled = compact && state.selectedNoteId == null && state.query.isNotEmpty()) {
+        AppBackHandler(enabled = compact && state.selectedNoteId == null && state.query.isNotEmpty()) {
             focusManager.clearFocus()
             viewModel.clearSearch()
         }
-        BackHandler(enabled = drawerState.isOpen && !expanded) {
+        AppBackHandler(enabled = drawerState.isOpen && !expanded) {
             scope.launch { drawerState.close() }
         }
     }

@@ -21,4 +21,8 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "PaperNotes"
-include(":app")
+include(":desktop")
+// Desktop builds can run on machines without the Android SDK when -PdesktopOnly is set.
+if (!gradle.startParameter.projectProperties.containsKey("desktopOnly")) {
+    include(":app")
+}

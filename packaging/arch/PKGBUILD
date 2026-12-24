@@ -1,0 +1,31 @@
+# Maintainer: Paper Notes contributors
+pkgname=papernotes-bin
+pkgver=1.3.1
+pkgrel=1
+pkgdesc="Offline notebook with lists, tables, themes and fonts"
+arch=('x86_64')
+url="https://github.com/aliyoldash/PaperNotes"
+license=('GPL-3.0-or-later')
+depends=('gtk3' 'alsa-lib' 'libxtst' 'libxrender' 'libxi' 'libxrandr' 'libxcursor' 'libglvnd' 'fontconfig' 'freetype2' 'harfbuzz')
+provides=("papernotes=$pkgver")
+conflicts=('papernotes')
+options=('!strip' '!debug')
+source=("PaperNotes-${pkgver}-linux-x64.tar.gz::https://github.com/aliyoldash/PaperNotes/releases/download/v${pkgver}/PaperNotes-${pkgver}-linux-x64.tar.gz")
+sha256sums=('fdc5976b01b987d9967d85de55510ec9087013c37828bbd0bc7bb130d3f02083')
+
+package() {
+    install -d "$pkgdir/opt/papernotes"
+    cp -a "$srcdir/PaperNotes/." "$pkgdir/opt/papernotes/"
+    install -d "$pkgdir/usr/bin"
+    ln -s /opt/papernotes/bin/PaperNotes "$pkgdir/usr/bin/papernotes"
+
+    install -Dm644 "$srcdir/share/applications/com.papernotes.PaperNotes.desktop" \
+        "$pkgdir/usr/share/applications/com.papernotes.PaperNotes.desktop"
+    install -Dm644 "$srcdir/share/metainfo/com.papernotes.PaperNotes.metainfo.xml" \
+        "$pkgdir/usr/share/metainfo/com.papernotes.PaperNotes.metainfo.xml"
+    for size in 32 48 64 128 256 512; do
+        install -Dm644 "$srcdir/share/icons/hicolor/${size}x${size}/apps/com.papernotes.PaperNotes.png" \
+            "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/com.papernotes.PaperNotes.png"
+    done
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

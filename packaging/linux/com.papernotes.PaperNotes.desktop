@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Paper Notes
+GenericName=Note Taking
+Comment=Offline notebook with lists, tables, themes and fonts
+Exec=papernotes %U
+Icon=com.papernotes.PaperNotes
+Terminal=false
+Categories=Office;TextTools;
+Keywords=notes;notebook;checklist;todo;markdown;offline;
+StartupWMClass=com-papernotes-desktop-DesktopMainKt

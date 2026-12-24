@@ -43,16 +43,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.papernotes.data.Note
+import com.papernotes.ui.export.LocalNoteSharing
 import com.papernotes.ui.export.NoteExportFormat
 import com.papernotes.ui.export.NoteExporter
-import com.papernotes.ui.export.shareExportedNote
 import com.papernotes.ui.i18n.LocalStrings
 
 /**
@@ -68,7 +67,7 @@ fun ShareNoteDialog(
 ) {
     val colors = MaterialTheme.colorScheme
     val strings = LocalStrings.current
-    val context = LocalContext.current
+    val shareNote = LocalNoteSharing.current
     var selectedFormat by remember(note.id) { mutableStateOf(NoteExportFormat.PlainText) }
     var shareFailed by remember(note.id) { mutableStateOf(false) }
     val nothingToShare = !note.toContent().cleaned().hasContent
@@ -192,7 +191,7 @@ fun ShareNoteDialog(
                                     format = selectedFormat,
                                     strings = strings,
                                 )
-                                if (shareExportedNote(context, exported)) {
+                                if (shareNote(exported)) {
                                     onDismiss()
                                 } else {
                                     shareFailed = true
