@@ -262,7 +262,13 @@ Linux package formats:
 
 Packaged desktop downloads (`.deb`, `.pkg.tar.zst`, `.rpm`, `.tar.gz`, `.AppImage`, `.flatpak`, `.msi`, `.zip`, `.dmg`, and architecture-specific macOS archives) are attached to the [GitHub Release for v1.3.2](https://github.com/aliyoldash/PaperNotes/releases/tag/v1.3.2). The `.github/workflows/desktop.yml` workflow builds them on Ubuntu, Arch Linux (Docker), Flatpak, Windows, and macOS runners (arm64 and Intel) and uploads them plus `SHA256SUMS.txt` whenever a `v*` tag is pushed, or on manual dispatch with a release tag.
 
-The desktop packages are built without commercial code-signing certificates: Windows SmartScreen and macOS Gatekeeper will warn about an unidentified developer until the maintainer adds their own signing credentials. On macOS, right-click → **Open** (or `xattr -dr com.apple.quarantine /Applications/PaperNotes.app`) allows a first launch. Desktop builds use the same GPL-3.0-or-later license as Android; iOS is not built yet and would need a Mac with Xcode, a paid Apple Developer account, and a licensing decision because GPLv3 is incompatible with the App Store terms.
+The desktop packages are built without commercial code-signing or Apple notarization certificates: Windows SmartScreen and macOS Gatekeeper will block an unidentified developer until the maintainer adds their own signing credentials. On macOS, the DMG/ZIP itself is valid (arm64 app is ad-hoc signed), but a first launch requires approval:
+
+1. Open the app once and dismiss the warning (**Bitti** / **Done**, not **Move to Trash**).
+2. Open **System Settings → Privacy & Security**, scroll to **Security**, click **Open Anyway** next to PaperNotes, and confirm with Touch ID/password. (On macOS 15 and newer, right-click → Open is no longer offered for quarantined unsigned apps.)
+3. Alternatively run `xattr -dr com.apple.quarantine /Applications/PaperNotes.app` in Terminal and then open the app.
+
+For a normal double-click launch with no warning, macOS builds must be signed with an Apple Developer ID and notarized via `notarytool`; this requires a paid Apple Developer account. Desktop builds use the same GPL-3.0-or-later license as Android; iOS is not built yet and would need a Mac with Xcode, a paid Apple Developer account, and a licensing decision because GPLv3 is incompatible with the App Store terms.
 
 ## Tests
 
