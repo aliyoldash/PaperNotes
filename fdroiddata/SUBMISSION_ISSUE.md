@@ -12,7 +12,7 @@ Suggested title: **New app: Paper Notes (com.papernotes)**
 - **Category:** Note
 - **Source code:** https://github.com/aliyoldash/PaperNotes
 - **Issue tracker:** https://github.com/aliyoldash/PaperNotes/issues
-- **Release tag:** `v1.3.2` (commit `__RELEASE_COMMIT__`)
+- **Release tag:** `v1.3.2` (commit `90a8e75ded2f47594b0366ad7ea9bd45ae6808ec`)
 
 ### Description
 

@@ -13,7 +13,7 @@ Repo: https://github.com/aliyoldash/PaperNotes.git
 Builds:
   - versionName: '1.3.2'
     versionCode: 6
-    commit: faccbb0855ba459a4e6bb024b30cf0fb4de590c0
+    commit: 90a8e75ded2f47594b0366ad7ea9bd45ae6808ec
     gradle:
       - yes
 
