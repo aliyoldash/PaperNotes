@@ -1,0 +1,2 @@
+- Updated for Android 16 (API 36) to meet current Android requirements.
+- No changes to notes, lists, tables, themes, fonts or saved data.

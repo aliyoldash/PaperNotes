@@ -190,18 +190,18 @@ app/build/outputs/apk/debug/app-debug.apk
 A copy with a friendly, versioned name is also kept at:
 
 ```
-dist/PaperNotes-1.3.0-debug.apk
+dist/PaperNotes-1.3.1-debug.apk
 ```
 
 Install it on a connected device or emulator with:
 
 ```bash
-adb install -r dist/PaperNotes-1.3.0-debug.apk
+adb install -r dist/PaperNotes-1.3.1-debug.apk
 ```
 
 ### Updating an existing install
 
-This build is **version 1.3.0 (versionCode 4)**, package `com.papernotes`. Android does not auto-update apps that were installed from a local APK; only store-distributed apps receive automatic updates. To update an existing sideloaded copy, install the new APK over the old one (tap the APK on the device, or use `adb install -r` above). Because the package name and signing key match, Android treats it as an update and keeps all notes.
+This build is **version 1.3.1 (versionCode 5)**, package `com.papernotes`. Android does not auto-update apps that were installed from a local APK; only store-distributed apps receive automatic updates. To update an existing sideloaded copy, install the new APK over the old one (tap the APK on the device, or use `adb install -r` above). Because the package name and signing key match, Android treats it as an update and keeps all notes.
 
 If the previously installed copy was signed with a different key (another computer's debug keystore, or a release key), Android will reject the update with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. In that case the old app must be uninstalled first, which removes its local data; export/back up anything important beforehand. The debug APK here is signed with the standard Android debug key from this machine (`~/.android/debug.keystore`).
 
@@ -231,7 +231,7 @@ Run on this machine with JDK 21:
 ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
 ```
 
-Result: `BUILD SUCCESSFUL`. All **62 unit tests** passed (0 failures, 0 errors, 0 skipped), Android lint completed with 0 errors, and `app/build/outputs/apk/debug/app-debug.apk` was produced and copied to `dist/PaperNotes-1.3.0-debug.apk`.
+Result: `BUILD SUCCESSFUL`. All **62 unit tests** passed (0 failures, 0 errors, 0 skipped), Android lint completed with 0 errors, and `app/build/outputs/apk/debug/app-debug.apk` was produced and copied to `dist/PaperNotes-1.3.1-debug.apk`.
 
 A visual and interaction pass was also performed on an Android 15 (API 35) emulator:
 
@@ -263,18 +263,18 @@ This project is prepared for submission:
 
 - `LICENSE` — GNU General Public License v3.0 or later (`GPL-3.0-or-later`).
 - `fastlane/metadata/android/` — localized store metadata:
-  - `en-US/` and `tr-TR/`: title, short description, full description, and the `1.3.0` (`4.txt`) changelog
+  - `en-US/` and `tr-TR/`: title, short description, full description, the `1.3.1` (`5.txt`) changelog, store icon, feature graphic, and screenshots
   - `en-US/images/icon.png` — 512×512 store icon
   - `en-US/images/phoneScreenshots/` and `tenInchScreenshots/` — screenshots
 - `fdroiddata/metadata/com.papernotes.yml` — ready-to-use F-Droid build metadata draft for the `fdroiddata` repository.
-- The release source commit is tagged `v1.3.0` and includes `fastlane/` metadata so F-Droid can read it directly from the tagged revision.
+- The release source commit is tagged `v1.3.1` and includes `fastlane/` metadata so F-Droid can read it directly from the tagged revision.
 
 F-Droid builds the app from source with `gradle assembleRelease` (the Gradle task for `gradle: [yes]`), signs it with the F-Droid signing key, and publishes it. The locally built release APK (`app/build/outputs/apk/release/app-release-unsigned.apk`) is unsigned and is not needed for submission.
 
 F-Droid only builds from a public, unauthenticated source repository. The project is published at:
 
 - Source code: https://github.com/aliyoldash/PaperNotes
-- Releases/tags: https://github.com/aliyoldash/PaperNotes/tags (current release: `v1.3.0`)
+- Releases/tags: https://github.com/aliyoldash/PaperNotes/tags (current release: `v1.3.1`)
 
 To submit:
 
@@ -283,6 +283,15 @@ To submit:
 3. Open a merge request titled `New App: com.papernotes`. Alternatively, open a submission issue at `https://gitlab.com/fdroid/rfp/issues` with the public repository URL.
 
 No anti-features apply: the app has no ads, tracking, network access, non-free dependencies, or non-free assets. The bundled fonts are third-party Free Software under the SIL Open Font License 1.1; their license texts are included under `licenses/fonts/` and do not restrict the app's GPL-3.0-or-later licensing.
+
+## Google Play
+
+Play Store yayını hazırlandı (henüz Play Console'a yüklenmedi):
+
+- **Yükleme paketi:** `dist/PaperNotes-1.3.1-release.aab` (versionCode 5, targetSdk 36, imzalı)
+- **Gizlilik politikası:** https://aliyoldash.github.io/PaperNotes/privacy-policy.html
+- **Kontrol listesi:** `docs/play-store/PLAY_CHECKLIST.md` — hesap, imzalama, listeleme, veri güvenliği, içerik derecelendirmesi ve 12 testçi/14 gün üretim şartı
+- Yeni kişisel hesaplar için üretimden önce **12 testçiyle 14 gün kapalı test** zorunludur.
 
 ## License
 
@@ -297,9 +306,9 @@ Bundled fonts: **Inter** (© The Inter Project Authors), **Lora** (© The Lora P
 ## Technical details
 
 - Package: `com.papernotes`
-- Version: 1.3.0 (versionCode 4)
-- min SDK 26 (Android 8.0), target/compile SDK 35
-- Kotlin 2.0.21, Android Gradle Plugin 8.7.3, Gradle 8.9
+- Version: 1.3.1 (versionCode 5)
+- min SDK 26 (Android 8.0), target/compile SDK 36 (Android 16)
+- Kotlin 2.0.21, Android Gradle Plugin 8.9.1, Gradle 8.11.1
 - Jetpack Compose BOM 2024.10.01, Material 3, Material Icons Extended
 - `kotlinx.serialization-json` 1.7.3, Kotlin Coroutines 1.9.0
 - Bundled local fonts: Inter, Lora, Poppins, JetBrains Mono (SIL OFL 1.1); no downloadable fonts or runtime network access

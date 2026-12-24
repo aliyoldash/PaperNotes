@@ -1,0 +1,2 @@
+- Android 16 (API 36) uyumluluğu için güncellendi; güncel Android gereksinimlerini karşılar.
+- Notlarda, listelerde, tablolarda, temalarda, yazı tiplerinde ve kayıtlı verilerde değişiklik yok.
