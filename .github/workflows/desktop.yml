@@ -1,0 +1,193 @@
+name: Desktop builds
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach the desktop builds to"
+        required: true
+        default: "v1.3.1"
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install packaging tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq rpm fakeroot
+      - name: Build Linux packages
+        run: |
+          ./gradlew :desktop:test :desktop:createDistributable :desktop:packageDeb :desktop:packageRpm -PdesktopOnly --no-daemon
+          VERSION=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          mkdir -p out
+          cp desktop/build/compose/binaries/main/deb/*.deb "out/PaperNotes-${VERSION}-linux-x64.deb"
+          cp desktop/build/compose/binaries/main/rpm/*.rpm "out/PaperNotes-${VERSION}-linux-x64.rpm"
+          ./packaging/linux/stage-release.sh out
+          ./packaging/appimage/build-appimage.sh out
+          ls -lh out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-linux
+          path: out/*
+
+  arch:
+    needs: linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-linux
+          path: linux-out
+      - name: Build Arch package
+        run: |
+          VERSION=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
+          TARBALL=$(find linux-out -maxdepth 1 -name 'PaperNotes-*-linux-x64.tar.gz' | head -1)
+          test -n "$TARBALL"
+          SHA=$(sha256sum "$TARBALL" | awk '{print $1}')
+          rm -rf arch-build out
+          mkdir -p arch-build out
+          cp packaging/arch/PKGBUILD arch-build/PKGBUILD
+          cp "$TARBALL" "arch-build/PaperNotes-${VERSION}-linux-x64.tar.gz"
+          sed -i 's|^source=.*|source=("PaperNotes-${pkgver}-linux-x64.tar.gz")|' arch-build/PKGBUILD
+          sed -i "s|^sha256sums=.*|sha256sums=('$SHA')|" arch-build/PKGBUILD
+          docker run --rm -v "$PWD/arch-build:/build" archlinux:base-devel bash -lc '
+            set -euo pipefail
+            useradd -u "$(stat -c %u /build)" -m -s /bin/bash builder
+            chown builder:builder /build
+            su builder -c "cd /build && makepkg -f --nodeps --noconfirm"
+          '
+          cp arch-build/papernotes-bin-*.pkg.tar.zst "out/PaperNotes-${VERSION}-linux-x64.pkg.tar.zst"
+          ls -lh out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-arch
+          path: out/*
+
+  flatpak:
+    needs: linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-linux
+          path: linux-out
+      - name: Install Flatpak tooling and native runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq flatpak flatpak-builder
+          flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub org.gnome.Platform//51 org.gnome.Sdk//51
+      - name: Build Flatpak bundle
+        run: |
+          VERSION=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
+          TARBALL=$(find linux-out -maxdepth 1 -name 'PaperNotes-*-linux-x64.tar.gz' | head -1)
+          test -n "$TARBALL"
+          rm -rf flatpak-build flatpak-repo flatpak-state out
+          mkdir -p flatpak-build out
+          cp packaging/flatpak/com.papernotes.PaperNotes.yml flatpak-build/manifest.yml
+          cp "$TARBALL" "flatpak-build/PaperNotes-${VERSION}-linux-x64.tar.gz"
+          sed -i -E "s|^([[:space:]]+)url:.*|\1path: PaperNotes-${VERSION}-linux-x64.tar.gz|; /^[[:space:]]+sha256:/d" flatpak-build/manifest.yml
+          flatpak-builder --user --force-clean --disable-rofiles-fuse \
+            --repo=flatpak-repo --state-dir=flatpak-state \
+            flatpak-build/build flatpak-build/manifest.yml
+          flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
+            flatpak-repo "out/PaperNotes-${VERSION}-linux-x64.flatpak" com.papernotes.PaperNotes
+          ls -lh out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-flatpak
+          path: out/*
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Windows packages
+        shell: pwsh
+        run: |
+          ./gradlew.bat :desktop:test :desktop:createDistributable :desktop:packageMsi -PdesktopOnly --no-daemon
+          $version = (Select-String -Path app/build.gradle.kts -Pattern 'versionName = "([^"]+)"').Matches[0].Groups[1].Value
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Copy-Item desktop/build/compose/binaries/main/msi/*.msi "out/PaperNotes-$version-windows-x64.msi"
+          Compress-Archive -Path desktop/build/compose/binaries/main/app/PaperNotes -DestinationPath "out/PaperNotes-$version-windows-x64.zip" -Force
+          Get-ChildItem out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-windows
+          path: out/*
+
+  macos:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build macOS packages
+        run: |
+          ./gradlew :desktop:test :desktop:packageDmg :desktop:createDistributable -PdesktopOnly --no-daemon
+          VERSION=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
+          mkdir -p out
+          cp desktop/build/compose/binaries/main/dmg/*.dmg "out/PaperNotes-${VERSION}-macos-${{ matrix.arch }}.dmg"
+          ditto -c -k --sequesterRsrc --keepParent desktop/build/compose/binaries/main/app/PaperNotes.app "out/PaperNotes-${VERSION}-macos-${{ matrix.arch }}.zip"
+          ls -lh out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-macos-${{ matrix.arch }}
+          path: out/*
+
+  release:
+    needs:
+      - linux
+      - arch
+      - flatpak
+      - windows
+      - macos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Upload to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.tag }}
+        run: |
+          ls -lh artifacts
+          (cd artifacts && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
+              --title "Paper Notes ${TAG#v}" \
+              --notes "Paper Notes ${TAG#v} desktop builds for Windows, macOS and Linux."
+          fi
+          gh release upload "$TAG" artifacts/* -R "$GITHUB_REPOSITORY" --clobber
