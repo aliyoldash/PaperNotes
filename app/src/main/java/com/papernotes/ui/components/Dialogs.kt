@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.papernotes.data.NoteTemplate
 import com.papernotes.ui.i18n.LocalStrings
 import kotlinx.coroutines.delay
 
@@ -269,6 +270,77 @@ fun FolderNameDialog(
                 Text(confirmLabel, fontWeight = FontWeight.Bold)
             }
         },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                colors = ButtonDefaults.textButtonColors(contentColor = colors.onSurfaceVariant),
+            ) {
+                Text(strings.cancel)
+            }
+        },
+    )
+}
+
+@Composable
+fun NewNoteTemplateDialog(
+    onDismiss: () -> Unit,
+    onSelect: (NoteTemplate) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val strings = LocalStrings.current
+    val options = listOf(
+        NoteTemplate.Blank to strings.templateBlank,
+        NoteTemplate.Meeting to strings.templateMeeting,
+        NoteTemplate.Shopping to strings.templateShopping,
+        NoteTemplate.Journal to strings.templateJournal,
+        NoteTemplate.Project to strings.templateProject,
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = colors.surfaceContainerHigh,
+        shape = RoundedCornerShape(24.dp),
+        title = {
+            Column {
+                Text(
+                    text = strings.templateDialogTitle,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = colors.onSurface,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = strings.templateDialogSubtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                options.forEach { (template, label) ->
+                    Surface(
+                        onClick = { onSelect(template) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        color = colors.surface,
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            colors.outlineVariant.copy(alpha = 0.8f),
+                        ),
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = colors.onSurface,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {},
         dismissButton = {
             TextButton(
                 onClick = onDismiss,

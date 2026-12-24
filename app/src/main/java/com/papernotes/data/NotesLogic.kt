@@ -31,7 +31,8 @@ object NotesLogic {
                 note.numbered.any { it.text.contains(term, ignoreCase = true) } ||
                 note.tableRows.any { row ->
                     row.cells.any { it.contains(term, ignoreCase = true) }
-                }
+                } ||
+                note.tags.any { it.contains(term, ignoreCase = true) }
         }
     }
 
@@ -45,6 +46,9 @@ object NotesLogic {
             NoteSort.Created -> notes.sortedByDescending { it.createdAt }
             NoteSort.Title -> notes.sortedWith(
                 compareBy(String.CASE_INSENSITIVE_ORDER) { it.displayTitle },
+            )
+            NoteSort.Manual -> notes.sortedWith(
+                compareBy<Note> { it.sortOrder }.thenBy { it.createdAt },
             )
         }
         return if (pinnedFirst) {
@@ -73,12 +77,85 @@ object NotesLogic {
         folderId: String?,
         now: Long = System.currentTimeMillis(),
         id: String = UUID.randomUUID().toString(),
+        sortOrder: Long = 0L,
     ): Note = Note(
         id = id,
         folderId = folderId,
         createdAt = now,
         updatedAt = now,
+        sortOrder = sortOrder,
     )
+
+    fun nextSortOrder(notes: List<Note>): Long =
+        (notes.maxOfOrNull { it.sortOrder } ?: 0L) + 1L
+
+    /**
+     * Reindexes one ordered subset (for example the notes of the current
+     * collection) without disturbing notes outside it. Every note gets a unique
+     * global sort order, so moving notes between folders cannot collide.
+     */
+    fun reindexManualOrder(notes: List<Note>, orderedIds: List<String>): List<Note> {
+        val global = notes.sortedWith(
+            compareBy<Note> { it.sortOrder }.thenBy { it.createdAt }.thenBy { it.id },
+        )
+        val byId = global.associateBy { it.id }
+        val ordered = orderedIds.mapNotNull { byId[it] }.distinctBy { it.id }
+        val orderedSet = ordered.map { it.id }.toSet()
+        val slots = global.indices.filter { global[it].id in orderedSet }
+        if (ordered.size != slots.size) return notes
+        val merged = global.toMutableList()
+        slots.forEachIndexed { index, slot -> merged[slot] = ordered[index] }
+        val orders = merged.withIndex().associate { (index, note) -> note.id to index.toLong() }
+        return notes.map { note -> note.copy(sortOrder = orders.getValue(note.id)) }
+    }
+
+    fun allTags(notes: List<Note>): List<Pair<String, Int>> {
+        val counts = linkedMapOf<String, Int>()
+        val displayNames = mutableMapOf<String, String>()
+        notes.filter { !it.isTrashed && !it.isArchived }.forEach { note ->
+            note.tags.forEach { raw ->
+                val tag = raw.trim()
+                if (tag.isNotEmpty()) {
+                    val key = tag.lowercase()
+                    displayNames.putIfAbsent(key, tag)
+                    counts[key] = (counts[key] ?: 0) + 1
+                }
+            }
+        }
+        return counts.map { (key, count) -> displayNames.getValue(key) to count }
+    }
+
+    /** Merge notes/folders from a JSON backup into the existing notebook. */
+    fun mergeBackup(existing: NotesData, imported: NotesData): NotesData {
+        val folders = existing.folders.toMutableList()
+        val folderMap = mutableMapOf<String, String>()
+        imported.folders.forEach { folder ->
+            val match = folders.firstOrNull { it.name.equals(folder.name, ignoreCase = true) }
+            if (match != null) {
+                folderMap[folder.id] = match.id
+            } else {
+                folders += folder
+                folderMap[folder.id] = folder.id
+            }
+        }
+        val existingIds = existing.notes.map { it.id }.toMutableSet()
+        val newNotes = imported.notes.map { note ->
+            val mappedId = if (note.id in existingIds) {
+                UUID.randomUUID().toString()
+            } else {
+                note.id
+            }
+            existingIds += mappedId
+            note.copy(
+                id = mappedId,
+                folderId = note.folderId?.let { folderMap[it] ?: it },
+            )
+        }
+        return existing.copy(
+            notes = existing.notes + newNotes,
+            folders = folders,
+        )
+    }
 
     fun createFolder(
         name: String,

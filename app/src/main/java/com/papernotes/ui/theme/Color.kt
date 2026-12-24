@@ -440,6 +440,62 @@ val DarkSolarizedColors: ColorScheme = themeScheme(
     onErrorContainer = Color(0xFFFFDAD8),
 )
 
+val LightEverforestColors: ColorScheme = themeScheme(
+    dark = false,
+    primary = Color(0xFF8DA101),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFE3EAB8),
+    onPrimaryContainer = Color(0xFF2D3600),
+    secondary = Color(0xFF35A77C),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFD3EFE3),
+    onSecondaryContainer = Color(0xFF073B27),
+    tertiary = Color(0xFFDFA000),
+    onTertiary = Color(0xFF3A2600),
+    tertiaryContainer = Color(0xFFF8E5B8),
+    onTertiaryContainer = Color(0xFF3D2900),
+    background = Color(0xFFFDF6E3),
+    surface = Color(0xFFFFFBEF),
+    onBackground = Color(0xFF5C6A72),
+    onSurface = Color(0xFF5C6A72),
+    surfaceVariant = Color(0xFFF4F0D9),
+    onSurfaceVariant = Color(0xFF829181),
+    outline = Color(0xFFA6B0A0),
+    outlineVariant = Color(0xFFDDD8C4),
+    error = Color(0xFFF85552),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFADAD7),
+    onErrorContainer = Color(0xFF5B1412),
+)
+
+val DarkEverforestColors: ColorScheme = themeScheme(
+    dark = true,
+    primary = Color(0xFFA7C080),
+    onPrimary = Color(0xFF1E2A15),
+    primaryContainer = Color(0xFF3A4A2A),
+    onPrimaryContainer = Color(0xFFD8E8C4),
+    secondary = Color(0xFF83C092),
+    onSecondary = Color(0xFF132A1E),
+    secondaryContainer = Color(0xFF2A4334),
+    onSecondaryContainer = Color(0xFFCDEBD8),
+    tertiary = Color(0xFFDBBC7F),
+    onTertiary = Color(0xFF33260F),
+    tertiaryContainer = Color(0xFF514125),
+    onTertiaryContainer = Color(0xFFF3E2BD),
+    background = Color(0xFF2D353B),
+    surface = Color(0xFF343F44),
+    onBackground = Color(0xFFD3C6AA),
+    onSurface = Color(0xFFD3C6AA),
+    surfaceVariant = Color(0xFF3D484D),
+    onSurfaceVariant = Color(0xFF9DA9A0),
+    outline = Color(0xFF7A8478),
+    outlineVariant = Color(0xFF475258),
+    error = Color(0xFFE67E80),
+    onError = Color(0xFF3A1010),
+    errorContainer = Color(0xFF5C2020),
+    onErrorContainer = Color(0xFFFFDADA),
+)
+
 /** Resolves the selected theme preset in the chosen light/dark appearance. */
 fun colorSchemeFor(theme: AppTheme, darkTheme: Boolean): ColorScheme = when (theme) {
     AppTheme.Paper -> if (darkTheme) DarkPaperColors else LightPaperColors
@@ -447,4 +503,5 @@ fun colorSchemeFor(theme: AppTheme, darkTheme: Boolean): ColorScheme = when (the
     AppTheme.Nord -> if (darkTheme) DarkNordColors else LightNordColors
     AppTheme.Dracula -> if (darkTheme) DarkDraculaColors else LightDraculaColors
     AppTheme.Solarized -> if (darkTheme) DarkSolarizedColors else LightSolarizedColors
+    AppTheme.Everforest -> if (darkTheme) DarkEverforestColors else LightEverforestColors
 }

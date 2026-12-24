@@ -1,1 +1,1 @@
-Listeler, tablolar, temalar ve yazı tipleriyle çevrimdışı defter
+Listeler, tablolar, etiketler, anımsatıcılar ve temalarla çevrimdışı defter

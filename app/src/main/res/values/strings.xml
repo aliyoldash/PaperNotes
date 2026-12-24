@@ -1,3 +1,16 @@
 <resources>
     <string name="app_name">Paper Notes</string>
+    <string name="reminder_channel_name">Note reminders</string>
+    <string name="reminder_channel_description">Local reminders for notes</string>
+    <string name="reminder_notification_text">Note reminder</string>
+    <string name="widget_description">Latest note and a quick new-note button</string>
+    <string name="widget_untitled">Untitled note</string>
+    <string name="widget_no_notes">No notes yet</string>
+    <string name="widget_empty_hint">Tap + to start writing</string>
+    <string name="widget_new_note">New note</string>
+    <string name="quick_tile_new_note">New note</string>
+    <plurals name="widget_notes_count">
+        <item quantity="one">%d note</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
 </resources>

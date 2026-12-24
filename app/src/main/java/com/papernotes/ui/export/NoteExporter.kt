@@ -5,6 +5,7 @@ import com.papernotes.data.Note
 import com.papernotes.data.TableRow
 import com.papernotes.data.TextItem
 import com.papernotes.ui.i18n.Strings
+import com.papernotes.ui.util.Markdown
 import com.papernotes.ui.util.formatExportDateTime
 import java.time.Instant
 import java.time.ZoneId
@@ -92,6 +93,9 @@ object NoteExporter {
         appendLine("${strings.exportTitleLabel}: $title")
         appendLine("${strings.exportFolderLabel}: $folder")
         appendLine("${strings.exportUpdatedLabel}: $updated")
+        if (note.tags.isNotEmpty()) {
+            appendLine("${strings.tagsSection}: ${note.tags.joinToString(", ")}")
+        }
         val body = note.body.trim()
         if (body.isNotEmpty()) {
             appendLine()
@@ -120,6 +124,14 @@ object NoteExporter {
             appendLine(strings.editorTableHeader)
             tableRows.forEach { row -> appendLine(row.cells.joinToString(" | ")) }
         }
+        if (note.images.isNotEmpty()) {
+            appendLine()
+            appendLine(strings.imagesHeader)
+            note.images.forEach { image ->
+                val caption = image.caption.ifBlank { strings.imageSummary(1) }
+                appendLine("[$caption]")
+            }
+        }
     }.trimEnd()
 
     private fun markdown(
@@ -137,6 +149,9 @@ object NoteExporter {
         appendLine()
         appendLine("**${strings.exportFolderLabel}:** $folder  ")
         appendLine("**${strings.exportUpdatedLabel}:** $updated")
+        if (note.tags.isNotEmpty()) {
+            appendLine("**${strings.tagsSection}:** ${note.tags.joinToString(", ")}")
+        }
         val body = note.body.trim()
         if (body.isNotEmpty()) {
             appendLine()
@@ -189,6 +204,15 @@ object NoteExporter {
                 )
             }
         }
+        if (note.images.isNotEmpty()) {
+            appendLine()
+            appendLine("## ${strings.imagesHeader}")
+            appendLine()
+            note.images.forEach { image ->
+                val caption = image.caption.ifBlank { strings.imageSummary(1) }.replace("]", "\\]")
+                appendLine("![$caption](data:${image.mime};base64,${image.dataBase64})")
+            }
+        }
     }.trimEnd()
 
     private fun csv(
@@ -203,8 +227,22 @@ object NoteExporter {
         strings: Strings,
     ): String {
         if (tableRows.isNotEmpty()) {
-            return tableRows.joinToString("\r\n") { row ->
+            val table = tableRows.joinToString("\r\n") { row ->
                 row.cells.joinToString(",") { csvEscape(it) }
+            }
+            val extras = buildList {
+                if (note.tags.isNotEmpty()) add(listOf(strings.tagsSection, note.tags.joinToString(", ")))
+                note.images.forEach { image ->
+                    val caption = image.caption.ifBlank { strings.imageSummary(1) }
+                    add(listOf(strings.imagesHeader, caption))
+                }
+            }
+            return if (extras.isEmpty()) {
+                table
+            } else {
+                table + "\r\n" + extras.joinToString("\r\n") { row ->
+                    row.joinToString(",") { csvEscape(it) }
+                }
             }
         }
         val rows = buildList {
@@ -220,7 +258,13 @@ object NoteExporter {
             )
             val items = checklist.map { it.text to (if (it.isDone) "TRUE" else "FALSE") } +
                 bullets.map { it.text to "" } +
-                numbered.map { it.text to "" }
+                numbered.map { it.text to "" } +
+                (if (note.tags.isEmpty()) emptyList() else listOf(
+                    "(${strings.tagsSection}) ${note.tags.joinToString(", ")}" to "",
+                )) +
+                note.images.map {
+                    "[${strings.imagesHeader}] ${it.caption}" to ""
+                }
             if (items.isEmpty()) {
                 add(listOf(title, note.body, folder, updated, "", ""))
             } else {
@@ -248,7 +292,7 @@ object NoteExporter {
         val direction = if (isRtl) "rtl" else "ltr"
         val align = if (isRtl) "right" else "left"
         val escapedTitle = htmlEscape(title)
-        val escapedBody = htmlEscape(note.body.trim()).replace("\n", "<br>\n")
+        val escapedBody = Markdown.toHtml(note.body.trim()) { htmlEscape(it) }
         val checklistHtml = if (checklist.isEmpty()) {
             ""
         } else {
@@ -313,6 +357,23 @@ $bodyRows
             </table>
             """.trimIndent()
         }
+        val tagsHtml = if (note.tags.isEmpty()) {
+            ""
+        } else {
+            val chips = note.tags.joinToString(" ") { tag ->
+                "<span class=\"tag\">${htmlEscape(tag)}</span>"
+            }
+            "<p class=\"tags\">${htmlEscape(strings.tagsSection)}: $chips</p>"
+        }
+        val imagesHtml = if (note.images.isEmpty()) {
+            ""
+        } else {
+            val figures = note.images.joinToString("\n") { image ->
+                val caption = htmlEscape(image.caption.ifBlank { strings.imageSummary(1) })
+                "<figure><img src=\"data:${htmlEscape(image.mime)};base64,${htmlEscape(image.dataBase64)}\" alt=\"$caption\"><figcaption>$caption</figcaption></figure>"
+            }
+            "<h2>${htmlEscape(strings.imagesHeader)}</h2>\n$figures"
+        }
         return """
 <!DOCTYPE html>
 <html lang="$language" dir="$direction">
@@ -332,6 +393,13 @@ $bodyRows
     th, td { border: 1px solid #e4d9c5; padding: 8px 10px; text-align: $align; }
     th { background: #f7f1e5; }
     td.done { width: 72px; text-align: center; }
+    .tags { color: #6e6453; font-size: 0.9rem; }
+    .tag { display: inline-block; background: #f7f1e5; border-radius: 999px; padding: 1px 8px; margin-inline-end: 4px; }
+    figure { margin: 18px 0; }
+    figure img { max-width: 100%; border-radius: 10px; }
+    figcaption { color: #6e6453; font-size: 0.85rem; margin-top: 4px; }
+    .body h1 { font-size: 1.6rem; }
+    .body h2 { font-size: 1.3rem; }
   </style>
 </head>
 <body>
@@ -339,6 +407,8 @@ $bodyRows
     <h1>$escapedTitle</h1>
     <p class="meta"><span>${htmlEscape(strings.exportFolderLabel)}: ${htmlEscape(folder)}</span><span>${htmlEscape(strings.exportUpdatedLabel)}: ${htmlEscape(updated)}</span></p>
     <div class="body">$escapedBody</div>
+    $tagsHtml
+    $imagesHtml
     $checklistHtml
     $bulletsHtml
     $numberedHtml
@@ -386,6 +456,20 @@ $bodyRows
                 tableRows.forEach { row ->
                     add(buildJsonArray {
                         row.cells.forEach { cell -> add(kotlinx.serialization.json.JsonPrimitive(cell)) }
+                    })
+                }
+            })
+            put("tags", buildJsonArray {
+                note.tags.forEach { tag -> add(kotlinx.serialization.json.JsonPrimitive(tag)) }
+            })
+            put("images", buildJsonArray {
+                note.images.forEach { image ->
+                    add(buildJsonObject {
+                        put("id", image.id)
+                        put("mime", image.mime)
+                        put("caption", image.caption)
+                        put("createdAt", image.createdAt)
+                        put("dataBase64", image.dataBase64)
                     })
                 }
             })

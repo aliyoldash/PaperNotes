@@ -27,6 +27,10 @@ class SettingsRepository(private val storage: SettingsStorage) {
         update(_settings.value.copy(font = font))
     }
 
+    fun setTextScale(scale: AppTextScale) {
+        update(_settings.value.copy(textScale = scale))
+    }
+
     fun setLanguage(language: AppLanguage) {
         update(_settings.value.copy(language = language))
     }
@@ -35,6 +39,7 @@ class SettingsRepository(private val storage: SettingsStorage) {
         themeMode = ThemeMode.fromStorage(storage.getString(KEY_THEME)),
         theme = AppTheme.fromStorage(storage.getString(KEY_THEME_PALETTE)),
         font = AppFont.fromStorage(storage.getString(KEY_FONT)),
+        textScale = AppTextScale.fromStorage(storage.getString(KEY_TEXT_SCALE)),
         language = AppLanguage.fromTag(storage.getString(KEY_LANGUAGE)),
     )
 
@@ -50,6 +55,9 @@ class SettingsRepository(private val storage: SettingsStorage) {
         if (next.font != current.font) {
             storage.putString(KEY_FONT, next.font.storageKey)
         }
+        if (next.textScale != current.textScale) {
+            storage.putString(KEY_TEXT_SCALE, next.textScale.storageKey)
+        }
         if (next.language != current.language) {
             storage.putString(KEY_LANGUAGE, next.language.tag)
         }
@@ -60,6 +68,7 @@ class SettingsRepository(private val storage: SettingsStorage) {
         const val KEY_THEME = "theme_mode"
         const val KEY_THEME_PALETTE = "theme_palette"
         const val KEY_FONT = "font_family"
+        const val KEY_TEXT_SCALE = "text_scale"
         const val KEY_LANGUAGE = "language"
     }
 }

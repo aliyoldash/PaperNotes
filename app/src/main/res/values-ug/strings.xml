@@ -1,3 +1,16 @@
 <resources>
     <string name="app_name">قەغەز خاتىرىسى</string>
+    <string name="reminder_channel_name">خاتىرە ئەسكەرتىشلىرى</string>
+    <string name="reminder_channel_description">خاتىرىلەر ئۈچۈن يەرلىك ئەسكەرتىشلەر</string>
+    <string name="reminder_notification_text">خاتىرە ئەسكەرتىشى</string>
+    <string name="widget_description">ئەڭ يېڭى خاتىرە ۋە تېز يېڭى خاتىرە كۇنۇپكىسى</string>
+    <string name="widget_untitled">ماۋزۇسىز خاتىرە</string>
+    <string name="widget_no_notes">تېخى خاتىرە يوق</string>
+    <string name="widget_empty_hint">يېزىشنى باشلاش ئۈچۈن + نى بېسىڭ</string>
+    <string name="widget_new_note">يېڭى خاتىرە</string>
+    <string name="quick_tile_new_note">يېڭى خاتىرە</string>
+    <plurals name="widget_notes_count">
+        <item quantity="one">%d خاتىرە</item>
+        <item quantity="other">%d خاتىرە</item>
+    </plurals>
 </resources>

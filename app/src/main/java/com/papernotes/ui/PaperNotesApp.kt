@@ -24,6 +24,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +43,7 @@ import com.papernotes.data.NoteCollection
 import com.papernotes.data.settings.AppFont
 import com.papernotes.data.settings.AppLanguage
 import com.papernotes.data.settings.AppSettings
+import com.papernotes.data.settings.AppTextScale
 import com.papernotes.data.settings.AppTheme
 import com.papernotes.data.settings.ThemeMode
 import com.papernotes.ui.components.ConfirmDialog
@@ -50,11 +52,14 @@ import com.papernotes.ui.components.FolderNameDialog
 import com.papernotes.ui.components.FolderSidebar
 import com.papernotes.ui.components.NoteEditorPane
 import com.papernotes.ui.components.NoteListPane
+import com.papernotes.ui.components.NewNoteTemplateDialog
 import com.papernotes.ui.components.OnboardingDialog
 import com.papernotes.ui.components.SettingsDialog
 import com.papernotes.ui.components.ShareNoteDialog
+import com.papernotes.ui.backup.LocalBackupSupport
 import com.papernotes.ui.i18n.LocalStrings
 import com.papernotes.ui.i18n.resolve
+import com.papernotes.ui.reminders.LocalReminderScheduler
 import kotlinx.coroutines.launch
 
 private sealed interface FolderDialogTarget {
@@ -70,6 +75,8 @@ fun PaperNotesApp(
     onThemeChange: (AppTheme) -> Unit = {},
     onFontChange: (AppFont) -> Unit = {},
     onLanguageChange: (AppLanguage) -> Unit = {},
+    onTextScaleChange: (AppTextScale) -> Unit = {},
+    searchFocusController: SearchFocusController? = null,
 ) {
     val state by viewModel.uiState.collectAsState()
     val colors = MaterialTheme.colorScheme
@@ -79,12 +86,39 @@ fun PaperNotesApp(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val focusManager = LocalFocusManager.current
+    val reminderScheduler = LocalReminderScheduler.current
+    val backupSupport = LocalBackupSupport.current
+    val fallbackSearchRequests = remember { kotlinx.coroutines.flow.MutableStateFlow(0) }
+    val searchRequest by (searchFocusController?.requests ?: fallbackSearchRequests).collectAsState()
+    val scheduledReminderIds = remember { mutableSetOf<String>() }
+
+    LaunchedEffect(
+        reminderScheduler,
+        state.data.notes.map { Triple(it.id, it.title.ifBlank { strings.untitledNote }, it.reminderAt) },
+    ) {
+        val scheduler = reminderScheduler ?: return@LaunchedEffect
+        val now = System.currentTimeMillis()
+        val active = mutableSetOf<String>()
+        state.data.notes.forEach { note ->
+            val at = note.reminderAt
+            if (at != null && !note.isTrashed && at > now) {
+                scheduler.schedule(note.id, note.title.ifBlank { strings.untitledNote }, at)
+                active += note.id
+            } else {
+                scheduler.cancel(note.id)
+            }
+        }
+        (scheduledReminderIds - active).forEach { scheduler.cancel(it) }
+        scheduledReminderIds.clear()
+        scheduledReminderIds += active
+    }
 
     var folderDialog by remember { mutableStateOf<FolderDialogTarget?>(null) }
     var folderPendingDelete by remember { mutableStateOf<Folder?>(null) }
     var confirmEmptyTrash by remember { mutableStateOf(false) }
     var settingsOpen by remember { mutableStateOf(false) }
     var shareTarget by remember { mutableStateOf<Note?>(null) }
+    var templateDialogOpen by remember { mutableStateOf(false) }
 
     // Surface action results (archive, trash, restore, folder changes) as snackbars with undo.
     androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -119,6 +153,9 @@ fun PaperNotesApp(
     val newNote: () -> Unit = {
         focusManager.clearFocus()
         viewModel.addNote()
+    }
+    val duplicateNote: (Note) -> Unit = { note ->
+        viewModel.duplicateNote(note.id, strings.copySuffix)
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize().background(colors.background)) {
@@ -214,6 +251,10 @@ fun PaperNotesApp(
                             onDeleteForever = { viewModel.deleteForever(selected.id) },
                             onMoveToFolder = { folderId -> viewModel.moveToFolder(selected.id, folderId) },
                             onShare = { note -> shareTarget = note },
+                            onSetReminder = { at -> viewModel.setReminder(selected.id, at) },
+                            onDuplicate = { draft ->
+                                viewModel.duplicateNote(selected.id, strings.copySuffix, draft)
+                            },
                         )
                     } else {
                         NoteListPane(
@@ -232,6 +273,11 @@ fun PaperNotesApp(
                             onDeleteForever = { viewModel.deleteForever(it.id) },
                             onShare = { note -> shareTarget = note },
                             onEmptyTrash = { confirmEmptyTrash = true },
+                            onSelectTag = { viewModel.selectTag(it) },
+                            onDuplicate = duplicateNote,
+                            onMoveNote = { note, up -> viewModel.moveNote(note.id, up) },
+                            onOpenTemplates = { templateDialogOpen = true },
+                            searchFocusRequest = searchRequest,
                         )
                     }
                 } else {
@@ -256,6 +302,11 @@ fun PaperNotesApp(
                             onDeleteForever = { viewModel.deleteForever(it.id) },
                             onShare = { note -> shareTarget = note },
                             onEmptyTrash = { confirmEmptyTrash = true },
+                            onSelectTag = { viewModel.selectTag(it) },
+                            onDuplicate = duplicateNote,
+                            onMoveNote = { note, up -> viewModel.moveNote(note.id, up) },
+                            onOpenTemplates = { templateDialogOpen = true },
+                            searchFocusRequest = searchRequest,
                         )
                     }
                     VerticalDivider(color = colors.outlineVariant.copy(alpha = 0.6f))
@@ -280,11 +331,14 @@ fun PaperNotesApp(
                                     viewModel.moveToFolder(selected.id, folderId)
                                 },
                                 onShare = { note -> shareTarget = note },
+                                onSetReminder = { at -> viewModel.setReminder(selected.id, at) },
+                                onDuplicate = { draft ->
+                                viewModel.duplicateNote(selected.id, strings.copySuffix, draft)
+                            },
                             )
                         } else {
                             EditorPlaceholder(
-                                onNewNote = newNote,
-                                showHint = !expanded,
+                                showHint = true,
                             )
                         }
                     }
@@ -379,7 +433,34 @@ fun PaperNotesApp(
             onThemeChange = onThemeChange,
             onFontChange = onFontChange,
             onLanguageChange = onLanguageChange,
+            onTextScaleChange = onTextScaleChange,
+            onExportBackup = {
+                backupSupport?.exportBackup(
+                    json = viewModel.exportBackupJson(),
+                    suggestedName = "papernotes-backup-${System.currentTimeMillis()}.json",
+                    onError = viewModel::reportBackupExportFailure,
+                )
+            },
+            onImportBackup = {
+                backupSupport?.importBackup(
+                    onLoaded = { raw ->
+                        if (raw != null) viewModel.importBackup(raw)
+                    },
+                    onError = viewModel::reportBackupFailure,
+                )
+            },
             onDismiss = { settingsOpen = false },
+        )
+    }
+
+    if (templateDialogOpen) {
+        NewNoteTemplateDialog(
+            onDismiss = { templateDialogOpen = false },
+            onSelect = { template ->
+                templateDialogOpen = false
+                focusManager.clearFocus()
+                viewModel.addNote(template)
+            },
         )
     }
 

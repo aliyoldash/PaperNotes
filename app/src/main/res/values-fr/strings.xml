@@ -1,3 +1,17 @@
 <resources>
     <string name="app_name">Notes papier</string>
+    <string name="reminder_channel_name">Rappels de notes</string>
+    <string name="reminder_channel_description">Rappels locaux pour les notes</string>
+    <string name="reminder_notification_text">Rappel de note</string>
+    <string name="widget_description">Dernière note et bouton rapide pour une nouvelle note</string>
+    <string name="widget_untitled">Note sans titre</string>
+    <string name="widget_no_notes">Aucune note pour le moment</string>
+    <string name="widget_empty_hint">Appuyez sur + pour commencer à écrire</string>
+    <string name="widget_new_note">Nouvelle note</string>
+    <string name="quick_tile_new_note">Nouvelle note</string>
+    <plurals name="widget_notes_count">
+        <item quantity="one">%d note</item>
+        <item quantity="many">%d de notes</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
 </resources>

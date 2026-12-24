@@ -1,3 +1,18 @@
 <resources>
     <string name="app_name">Бумажные заметки</string>
+    <string name="reminder_channel_name">Напоминания о заметках</string>
+    <string name="reminder_channel_description">Локальные напоминания для заметок</string>
+    <string name="reminder_notification_text">Напоминание о заметке</string>
+    <string name="widget_description">Последняя заметка и быстрая кнопка новой заметки</string>
+    <string name="widget_untitled">Заметка без названия</string>
+    <string name="widget_no_notes">Заметок пока нет</string>
+    <string name="widget_empty_hint">Нажмите +, чтобы начать писать</string>
+    <string name="widget_new_note">Новая заметка</string>
+    <string name="quick_tile_new_note">Новая заметка</string>
+    <plurals name="widget_notes_count">
+        <item quantity="one">%d заметка</item>
+        <item quantity="few">%d заметки</item>
+        <item quantity="many">%d заметок</item>
+        <item quantity="other">%d заметки</item>
+    </plurals>
 </resources>

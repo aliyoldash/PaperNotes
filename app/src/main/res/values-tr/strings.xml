@@ -1,3 +1,16 @@
 <resources>
     <string name="app_name">Kağıt Notlar</string>
+    <string name="reminder_channel_name">Not hatırlatıcıları</string>
+    <string name="reminder_channel_description">Notlar için yerel hatırlatıcılar</string>
+    <string name="reminder_notification_text">Not hatırlatıcısı</string>
+    <string name="widget_description">Son not ve hızlı yeni not düğmesi</string>
+    <string name="widget_untitled">Başlıksız not</string>
+    <string name="widget_no_notes">Henüz not yok</string>
+    <string name="widget_empty_hint">Yazmaya başlamak için + simgesine dokunun</string>
+    <string name="widget_new_note">Yeni not</string>
+    <string name="quick_tile_new_note">Yeni not</string>
+    <plurals name="widget_notes_count">
+        <item quantity="one">%d not</item>
+        <item quantity="other">%d not</item>
+    </plurals>
 </resources>

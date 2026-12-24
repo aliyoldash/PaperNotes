@@ -220,6 +220,64 @@ class LocalizationTest {
         "exportBodyLabel" to s.exportBodyLabel,
         "exportItemLabel" to s.exportItemLabel,
         "exportDoneLabel" to s.exportDoneLabel,
+        "tagsSection" to s.tagsSection,
+        "tagSubtitle(1)" to s.tagSubtitle(1),
+        "tagSubtitle(3)" to s.tagSubtitle(3),
+        "sortByManual" to s.sortByManual,
+        "templateDialogTitle" to s.templateDialogTitle,
+        "templateDialogSubtitle" to s.templateDialogSubtitle,
+        "templateBlank" to s.templateBlank,
+        "templateMeeting" to s.templateMeeting,
+        "templateShopping" to s.templateShopping,
+        "templateJournal" to s.templateJournal,
+        "templateProject" to s.templateProject,
+        "duplicateNote" to s.duplicateNote,
+        "copySuffix" to s.copySuffix,
+        "moveUp" to s.moveUp,
+        "moveDown" to s.moveDown,
+        "reorderDrag" to s.reorderDrag,
+        "formatHeading" to s.formatHeading,
+        "formatBold" to s.formatBold,
+        "formatItalic" to s.formatItalic,
+        "formatStrike" to s.formatStrike,
+        "undoAction" to s.undoAction,
+        "redoAction" to s.redoAction,
+        "addImage" to s.addImage,
+        "imagesHeader" to s.imagesHeader,
+        "imageCaptionHint" to s.imageCaptionHint,
+        "removeImage" to s.removeImage,
+        "imagePreviewUnavailable" to s.imagePreviewUnavailable,
+        "imageSummary(1)" to s.imageSummary(1),
+        "imageSummary(4)" to s.imageSummary(4),
+        "addTag" to s.addTag,
+        "tagNameLabel" to s.tagNameLabel,
+        "removeTag" to s.removeTag,
+        "reminder" to s.reminder,
+        "setReminder" to s.setReminder,
+        "clearReminder" to s.clearReminder,
+        "reminderInOneHour" to s.reminderInOneHour,
+        "reminderInThreeHours" to s.reminderInThreeHours,
+        "reminderTomorrow" to s.reminderTomorrow,
+        "reminderNextWeek" to s.reminderNextWeek,
+        "placeholderShortcut" to s.placeholderShortcut,
+        "tableRemoveColumn" to s.tableRemoveColumn,
+        "tableColumnLabel(0)" to s.tableColumnLabel(0),
+        "textSizeSection" to s.textSizeSection,
+        "textSizeSmall" to s.textSizeSmall,
+        "textSizeDefault" to s.textSizeDefault,
+        "textSizeLarge" to s.textSizeLarge,
+        "textSizeExtraLarge" to s.textSizeExtraLarge,
+        "textSizeHint" to s.textSizeHint,
+        "backupSection" to s.backupSection,
+        "exportBackup" to s.exportBackup,
+        "importBackup" to s.importBackup,
+        "backupHint" to s.backupHint,
+        "msgNoteDuplicated" to s.msgNoteDuplicated,
+        "msgReminderSet" to s.msgReminderSet,
+        "msgReminderCleared" to s.msgReminderCleared,
+        "msgBackupImported" to s.msgBackupImported,
+        "msgBackupFailed" to s.msgBackupFailed,
+        "msgBackupExportFailed" to s.msgBackupExportFailed,
     )
 
     @Test
@@ -359,6 +417,18 @@ class LocalizationTest {
         )
         assertEquals("\"Work\" deleted", NotesMessage.FolderDeleted("Work").resolve(EnglishStrings))
         assertEquals("\"Work\" silindi", NotesMessage.FolderDeleted("Work").resolve(TurkishStrings))
+        assertEquals("Note duplicated", NotesMessage.NoteDuplicated.resolve(EnglishStrings))
+        assertEquals("Not çoğaltıldı", NotesMessage.NoteDuplicated.resolve(TurkishStrings))
+        assertEquals("Reminder set", NotesMessage.ReminderSet.resolve(EnglishStrings))
+        assertEquals("Hatırlatıcı kuruldu", NotesMessage.ReminderSet.resolve(TurkishStrings))
+        assertEquals("Reminder cleared", NotesMessage.ReminderCleared.resolve(EnglishStrings))
+        assertEquals("Hatırlatıcı kaldırıldı", NotesMessage.ReminderCleared.resolve(TurkishStrings))
+        assertEquals("Backup imported", NotesMessage.BackupImported.resolve(EnglishStrings))
+        assertEquals("Yedek içe aktarıldı", NotesMessage.BackupImported.resolve(TurkishStrings))
+        assertEquals("Could not import backup", NotesMessage.BackupFailed.resolve(EnglishStrings))
+        assertEquals("Yedek içe aktarılamadı", NotesMessage.BackupFailed.resolve(TurkishStrings))
+        assertEquals("Could not export backup", NotesMessage.BackupExportFailed.resolve(EnglishStrings))
+        assertEquals("Yedek dışa aktarılamadı", NotesMessage.BackupExportFailed.resolve(TurkishStrings))
     }
 
     @Test
@@ -381,11 +451,20 @@ class LocalizationTest {
             "addBlockLabel",
             "shareNote",
             "shareFormatCsv",
+            "tagsSection",
+            "templateDialogTitle",
+            "imagesHeader",
+            "reminder",
+            "textSizeSection",
+            "backupSection",
+            "duplicateNote",
         )
         AppLanguage.entries.filter { it != AppLanguage.English }.forEach { language ->
             val catalog = allStrings(stringsFor(language)).toMap()
             assertEquals("Key set mismatch for ${language.tag}", en.keys, catalog.keys)
-            val untranslated = coreKeys.filter { key -> catalog[key] == en[key] }
+            val untranslated = coreKeys.filter { key ->
+                catalog[key] == en[key] && !(language == AppLanguage.French && key == "imagesHeader")
+            }
             assertTrue(
                 "${language.tag} left core entries in English: $untranslated",
                 untranslated.isEmpty(),

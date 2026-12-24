@@ -1,3 +1,16 @@
 <resources>
     <string name="app_name">ペーパーノート</string>
+    <string name="reminder_channel_name">メモのリマインダー</string>
+    <string name="reminder_channel_description">メモのローカルリマインダー</string>
+    <string name="reminder_notification_text">メモのリマインダー</string>
+    <string name="widget_description">最新のメモと新規メモのクイックボタン</string>
+    <string name="widget_untitled">無題のメモ</string>
+    <string name="widget_no_notes">メモはまだありません</string>
+    <string name="widget_empty_hint">+ をタップして書き始めましょう</string>
+    <string name="widget_new_note">新規メモ</string>
+    <string name="quick_tile_new_note">新規メモ</string>
+    <plurals name="widget_notes_count">
+        <item quantity="one">%d 件のメモ</item>
+        <item quantity="other">%d 件のメモ</item>
+    </plurals>
 </resources>

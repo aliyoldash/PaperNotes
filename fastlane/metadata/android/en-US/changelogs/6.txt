@@ -1,0 +1,6 @@
+Version 1.3.2
+- Tags and tag filters, starter note templates, duplicate note, and manual drag/up-down ordering.
+- Light Markdown formatting bar (heading, bold, italic, strike) with undo/redo shortcuts, editable table column removal, and inline images with captions.
+- Local note reminders, text-size selector, sixth Everforest theme, and whole-notebook JSON backup export/import.
+- Home-screen widget showing the latest note, Quick Settings new-note tile, and desktop parity for images, reminders, backups, and text size.
+- No network permission or trackers added; all notes stay on your device.

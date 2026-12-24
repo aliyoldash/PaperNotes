@@ -47,12 +47,27 @@ enum class AppTheme(
     Nord("nord", "Nord"),
     Dracula("dracula", "Dracula"),
     Solarized("solarized", "Solarized"),
+    Everforest("everforest", "Everforest"),
     ;
 
     companion object {
         val Default = Paper
 
         fun fromStorage(value: String?): AppTheme =
+            entries.firstOrNull { it.storageKey.equals(value, ignoreCase = true) } ?: Default
+    }
+}
+
+/** User-selectable text scale applied to the whole interface. */
+enum class AppTextScale(val storageKey: String, val scale: Float) {
+    Small("small", 0.88f),
+    Default("default", 1.0f),
+    Large("large", 1.14f),
+    ExtraLarge("extra_large", 1.28f),
+    ;
+
+    companion object {
+        fun fromStorage(value: String?): AppTextScale =
             entries.firstOrNull { it.storageKey.equals(value, ignoreCase = true) } ?: Default
     }
 }
@@ -87,5 +102,6 @@ data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.Default,
     val theme: AppTheme = AppTheme.Default,
     val font: AppFont = AppFont.Default,
+    val textScale: AppTextScale = AppTextScale.Default,
     val language: AppLanguage = AppLanguage.Default,
 )

@@ -9,7 +9,7 @@ on:
       tag:
         description: "Release tag to attach the desktop builds to"
         required: true
-        default: "v1.3.1"
+        default: "v1.3.2"
 
 permissions:
   contents: write

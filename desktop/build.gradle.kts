@@ -7,7 +7,7 @@ val appVersion: String = Regex("versionName\\s*=\\s*\"([^\"]+)\"")
     .find(project.file("../app/build.gradle.kts").readText())
     ?.groupValues
     ?.get(1)
-    ?: "1.3.1"
+    ?: "1.3.2"
 
 plugins {
     id("org.jetbrains.kotlin.jvm")
@@ -35,6 +35,9 @@ sourceSets {
             srcDir("../app/src/main/java")
             exclude(
                 "com/papernotes/MainActivity.kt",
+                "com/papernotes/AndroidPlatformHooks.kt",
+                "com/papernotes/NotesWidgetProvider.kt",
+                "com/papernotes/NoteQuickTileService.kt",
                 "com/papernotes/PaperNotesApplication.kt",
                 "com/papernotes/data/NotesStore.kt",
                 "com/papernotes/data/settings/SharedPreferencesSettingsStorage.kt",
@@ -72,7 +75,7 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "PaperNotes"
             packageVersion = appVersion
-            description = "Offline notebook with lists, tables, themes and fonts"
+            description = "Offline notebook with lists, tables, tags, reminders, themes and fonts"
             vendor = "Paper Notes contributors"
             copyright = "© 2026 Paper Notes contributors"
             linux {

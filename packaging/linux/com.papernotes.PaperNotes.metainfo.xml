@@ -2,15 +2,17 @@
 <component type="desktop-application">
   <id>com.papernotes.PaperNotes</id>
   <name>Paper Notes</name>
-  <summary>Offline notebook with lists, tables, themes and fonts</summary>
+  <summary>Offline notebook with lists, tables, tags, reminders, themes and fonts</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <description>
     <p>Paper Notes is a quiet, offline notebook for checklists, bulleted and numbered lists, tables, and free-form notes. Everything stays on your device: the app requests no network access.</p>
     <ul>
-      <li>Folders, pinned notes, archive, trash with undo</li>
+      <li>Folders, pinned notes, archive, trash with undo, tags, templates, manual ordering and duplicate</li>
+      <li>Light Markdown formatting, inline images, table column editing, and local note reminders</li>
+      <li>Full notebook JSON backup export and import through the native file picker</li>
       <li>Checklists, bullets, numbered lists, and editable tables</li>
-      <li>Five color themes, light/dark/system appearances, and five bundled font choices</li>
+      <li>Six color themes including Everforest, light/dark/system appearances, text-size scaling, and five bundled font choices</li>
       <li>Eight languages including right-to-left Arabic and Uyghur</li>
       <li>Export as plain text, Markdown, CSV, HTML, or JSON</li>
     </ul>
@@ -22,7 +24,7 @@
     <binary>papernotes</binary>
   </provides>
   <releases>
-    <release version="1.3.1" date="2026-12-24"/>
+    <release version="1.3.2" date="2026-12-24"/>
   </releases>
   <content_rating type="oars-1.1"/>
 </component>

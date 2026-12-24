@@ -26,6 +26,18 @@ class NotesCodecTest {
                         TableRow("r1", listOf("Name", "Qty")),
                         TableRow("r2", listOf("Peaches", "3")),
                     ),
+                    images = listOf(
+                        NoteImage(
+                            id = "img1",
+                            dataBase64 = "aGVsbG8=",
+                            mime = "image/jpeg",
+                            caption = "Peaches on the counter",
+                            createdAt = 1_500L,
+                        ),
+                    ),
+                    tags = listOf("shopping", "home"),
+                    reminderAt = 9_000L,
+                    sortOrder = 7L,
                     folderId = "f1",
                     isPinned = true,
                     isArchived = false,
@@ -74,6 +86,10 @@ class NotesCodecTest {
         assertTrue(note.bullets.isEmpty())
         assertTrue(note.numbered.isEmpty())
         assertTrue(note.tableRows.isEmpty())
+        assertTrue(note.images.isEmpty())
+        assertTrue(note.tags.isEmpty())
+        assertNull(note.reminderAt)
+        assertEquals(0L, note.sortOrder)
         assertNull(note.folderId)
         assertEquals(NotesData.CURRENT_VERSION, decoded.version)
         assertEquals(false, decoded.onboardingSeen)

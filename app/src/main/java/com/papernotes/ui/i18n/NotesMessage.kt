@@ -17,6 +17,12 @@ sealed interface NotesMessage {
     data class FolderExists(val name: String) : NotesMessage
     data object FolderCreated : NotesMessage
     data class FolderDeleted(val name: String) : NotesMessage
+    data object NoteDuplicated : NotesMessage
+    data object ReminderSet : NotesMessage
+    data object ReminderCleared : NotesMessage
+    data object BackupImported : NotesMessage
+    data object BackupFailed : NotesMessage
+    data object BackupExportFailed : NotesMessage
 }
 
 fun NotesMessage.resolve(strings: Strings): String = when (this) {
@@ -31,4 +37,10 @@ fun NotesMessage.resolve(strings: Strings): String = when (this) {
     is NotesMessage.FolderExists -> strings.msgFolderExists(name)
     NotesMessage.FolderCreated -> strings.msgFolderCreated
     is NotesMessage.FolderDeleted -> strings.msgFolderDeleted(name)
+    NotesMessage.NoteDuplicated -> strings.msgNoteDuplicated
+    NotesMessage.ReminderSet -> strings.msgReminderSet
+    NotesMessage.ReminderCleared -> strings.msgReminderCleared
+    NotesMessage.BackupImported -> strings.msgBackupImported
+    NotesMessage.BackupFailed -> strings.msgBackupFailed
+    NotesMessage.BackupExportFailed -> strings.msgBackupExportFailed
 }

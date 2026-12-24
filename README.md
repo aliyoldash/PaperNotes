@@ -1,23 +1,28 @@
 # Paper Notes
 
-A complete native Android notes app built with **Kotlin + Jetpack Compose + Material 3**, designed around a warm ivory-paper aesthetic with a sunflower-yellow accent. It feels a little like opening a well-kept paper notebook: serif headings, soft cards, a calm palette, curated color themes, selectable bundled fonts, and everything saved locally on the device.
+A complete offline notes app for **Android and desktop (Linux, Windows, macOS)** built with **Kotlin + Jetpack Compose + Material 3**, designed around a warm ivory-paper aesthetic with a sunflower-yellow accent. Tags, images, reminders, templates, six color themes, and local JSON backup round out a calm notebook that works the same on every platform. It feels a little like opening a well-kept paper notebook: serif headings, soft cards, a calm palette, curated color themes, selectable bundled fonts, and everything saved locally on the device.
 
-No network permission is requested, and the app never sends anything on its own. If you choose to share a note, Android’s share sheet lets you pick the destination app.
+No network permission is requested, and the app never sends anything on its own. If you choose to share a note, the platform share/save dialog lets you pick the destination app.
 
 ## Highlights
 
-- **Appearance, color themes & fonts** — choose **System / Light / Dark** appearance, one of five **color themes** (**Paper**, **Gruvbox**, **Dracula**, **Nord**, **Solarized**), and a bundled **font** (**Default**, **Inter**, **Lora**, **Poppins**, **JetBrains Mono**) from **Settings** in the sidebar. Every choice is saved locally, applies to every screen, dialog, editor block, and system bar icon immediately, and never touches saved notes. System appearance follows the device's light/dark setting.
+- **Appearance, color themes, text size & fonts** — choose **System / Light / Dark** appearance, one of six **color themes** (**Paper**, **Gruvbox**, **Dracula**, **Nord**, **Solarized**, **Everforest**), a **text size** (**Small**, **Default**, **Large**, **Extra large**), and a bundled **font** (**Default**, **Inter**, **Lora**, **Poppins**, **JetBrains Mono**) from **Settings** in the sidebar. Every choice is saved locally, applies to every screen, dialog, editor block, and system bar icon immediately, and never touches saved notes. System appearance follows the device's light/dark setting.
 - **Eight languages — English, Türkçe, العربية, ئۇيغۇرچە, 日本語, Русский, Français, Español** — switch language from the same Settings grid. Navigation, settings, empty states, buttons, editor labels, dialogs, onboarding, relative dates, and snackbar messages (including Undo) update immediately without restarting the app or losing unsaved editor state. Arabic and Uyghur switch the whole interface and exported HTML to right-to-left layout.
-- **Notes list & search** — search across titles, bodies, checklists, bulleted/numbered lists, and table cells; pinned notes float to the top; sort by date edited, date created, or title. Note cards show checklist progress and summary badges for bulleted lists, numbered lists, and tables.
+- **Notes list, tags, search & sorting** — search across titles, bodies, checklists, bulleted/numbered lists, table cells, and tags; filter with tag chips; pinned notes float to the top; sort by date edited, date created, title, or **Manual** order. In Manual sort, drag handles and **Move up / Move down** reorder cards. Note cards show checklist progress, tags, image counts, and summary badges for bulleted lists, numbered lists, and tables.
+- **Templates & duplicate** — create from **Blank**, **Meeting**, **Shopping**, **Journal**, or **Project** templates from the list header, pre-filling the current folder. Duplicate any note (with an Undo action) including its images and tags.
 - **Folders, Archive & Trash** — an "All Notes" library, user-created folders (create, rename, delete), an Archive, and a Trash with restore, delete forever, and "Empty Trash". Deleting a folder moves its notes to All Notes.
-- **Note editing** — title, free-form body, checklist, bulleted list, numbered list, and an editable table in the same note. Add blocks from the compact **Add a block** bar (**Checklist / Bullets / Numbered / Table**). Checklists have tappable checkboxes, per-item delete, progress bar, **Enter to add the next item**, and **Backspace on an empty item to remove it**; completed items get a strike-through. Bulleted and numbered lists use the same Enter/Backspace flow. Tables start with an editable header row and three columns; add rows or columns, remove rows, and edit cells inline (the first row is styled as the header).
-- **Share & export in five formats** — share the current draft or any note card from its Share action. Pick **Plain text**, **Markdown**, **CSV**, **HTML** (a styled standalone page), or **JSON**, then choose an app in the Android share sheet. Checklists, bulleted lists, numbered lists, and tables are included in every format: lists render as native lists, Markdown uses `-` / `1.` items and pipe tables, HTML renders `<ul>`, `<ol>`, and a styled `<table>`, and JSON includes structured `checklist`, `bullets`, `numbered`, and `table` arrays. For a note with a table, CSV writes the table rows directly (first row as header) so spreadsheet apps open it as a grid; checklist-only and body-only notes keep the original CSV layout with title, body, folder, updated time, item, and done columns. All formats are attached as proper cache files via `FileProvider`, so spreadsheet and document apps open them directly.
+- **Note editing** — title, free-form body, checklist, bulleted list, numbered list, editable table, tags, images, and reminder in the same note. Add blocks from the compact **Add a block** bar (**Checklist / Bullets / Numbered / Table / Image**). The formatting bar toggles **heading**, **bold**, **italic**, and **strikethrough** with live Markdown styling and toolbar **Undo / Redo** (plus desktop `Ctrl+Z`, `Ctrl+Shift+Z`, `Ctrl+Y`). Checklists have tappable checkboxes, per-item delete, progress bar, **Enter to add the next item**, and **Backspace on an empty item to remove it**; completed items get a strike-through. Bulleted and numbered lists support Enter/Backspace and reordering. Tables start with an editable header row and three columns; add rows or columns, remove rows and columns, reorder rows, and edit cells inline (the first row is styled as the header).
+- **Inline images** — pick a PNG/JPEG/WebP/GIF/BMP from the native file picker; large images are resized to 1600 px and stored inline as compressed JPEG base64 inside the note, with an optional caption. Images render offline on Android and desktop, travel with backups, and are included in Markdown (`![caption](data:...)`), HTML (`<figure><img>`), JSON (`images` array), and captions in text/CSV exports.
+- **Tags & local reminders** — add tags in the editor; tags appear on cards and in the tag filter bar, and are searchable. Set a reminder (in 1 hour, 3 hours, tomorrow at 9:00, or in 1 week) or clear it. Android schedules local `AlarmManager` notifications (requesting notification permission) and restores them after reboot/update; desktop schedules a local timer and shows a tray notification or beep while the app is open. No cloud or network service is involved.
+- **Share & export in five formats** — share the current draft or any note card from its Share action. Pick **Plain text**, **Markdown**, **CSV**, **HTML** (a styled standalone page), or **JSON**, then choose an app in the share sheet or save via the desktop save dialog. Checklists, bulleted lists, numbered lists, tables, tags, and image captions/data are included as appropriate: lists render as native lists, Markdown uses `-` / `1.` items, pipe tables and embedded data-URI images, HTML renders `<ul>`, `<ol>`, `<table>`, `<figure>` and a styled page, and JSON includes structured `checklist`, `bullets`, `numbered`, `table`, `tags`, and `images` arrays. For a note with a table, CSV writes the table rows directly (first row as header) followed by tag/image rows; checklist-only and body-only notes keep the original CSV layout with title, body, folder, updated time, item, and done columns. All Android formats attach as proper cache files via `FileProvider`.
+- **Whole-notebook backup & restore** — Settings has **Export backup** and **Import backup** buttons using the native Android document picker or desktop file dialog. Backups are a single JSON file of notes, folders, images, tags, reminders, archive/trash state, and appearance-independent notebook data. Importing merges notes and folders into the current notebook, matching folders by name and de-duplicating colliding note IDs so existing notes are never overwritten.
+- **Local Android extras** — a home-screen widget shows the latest active note, its preview, a note count, and a **+** shortcut for a new note; a Quick Settings tile opens a blank note immediately. Reminder notifications open the relevant note when tapped.
 - **Create & autosave** — new notes focus the title and open the keyboard; edits autosave ~0.5 s after typing pauses, and flush on back, note switch, and app backgrounding. A small status indicator shows *Saving… / Saved on device* (localized).
-- **Archive / delete with Undo** — archive, trash, restore, delete forever, empty trash, and folder deletion surface snackbars with an Undo action where practical. Snackbar messages are resolved from structured message IDs, so they appear in the currently selected language.
+- **Archive / delete with Undo** — archive, trash, restore, delete forever, empty trash, duplicate, and folder deletion surface snackbars with an Undo action where practical. Snackbar messages are resolved from structured message IDs, so they appear in the currently selected language.
 - **Onboarding & sample content** — first launch shows a short welcome dialog and a realistic starter notebook (welcome checklist, market list, journal entry, launch plan, reading list) across four folders. Sample note/folder content is user data and stays as written; all chrome around it is localized.
 - **Thoughtful empty states** — hand-drawn Canvas illustration and context-specific copy for an empty library, empty folder, empty Archive/Trash, and no search results.
 - **Adaptive layouts** — one pane on phones, list + editor on medium widths, and a three-pane folder rail + list + editor on expanded widths (≥ 1000 dp).
-- **Paper details** — warm ivory surfaces, serif display type, hairline borders, rounded cards, edge-to-edge system bars, a matching warm dark theme, five curated light/dark palettes, selectable bundled OFL fonts, and a custom adaptive launcher icon. Settings use option cards, palette swatches, and live font previews that follow the same visual language; the eight language names are shown as autonyms.
+- **Paper details** — warm ivory surfaces, serif display type, hairline borders, rounded cards, edge-to-edge system bars, a matching warm dark theme, six curated light/dark palettes, four text sizes, selectable bundled OFL fonts, a home-screen widget, and a custom adaptive launcher icon. Settings use option cards, palette swatches, and live font previews that follow the same visual language; the eight language names are shown as autonyms.
 
 ## Screenshots
 
@@ -56,10 +61,12 @@ Captured from the debug build on an Android 15 (API 35) emulator at 1080×2400, 
 | Area | What you can do |
 | --- | --- |
 | Sidebar | Switch between All Notes, folders, Archive, Trash. Create a folder with the folder-plus button. Rename or delete a folder from its ••• menu. Open **Settings** from the row above the "Saved on this device" footer. |
-| Settings | Pick **Appearance**: System, Light, or Dark. Pick a **Color theme** from the swatch grid: Paper, Gruvbox, Dracula, Nord, or Solarized. Pick a **Font** from the preview grid: Default, Inter, Lora, Poppins, or JetBrains Mono. Pick one of **eight languages** from the 2×4 grid: English, Türkçe, العربية, ئۇيغۇرچە, 日本語, Русский, Français, or Español. Changes apply immediately, including RTL layout for Arabic and Uyghur, and are persisted locally; the app's own copy, dates, and exported HTML re-render in the selected language. |
-| Note list | Tap a card to open it. Cards show checklist progress and summary badges for bulleted lists, numbered lists, and tables. Use the card's ••• menu to share, pin/unpin, archive/unarchive, move to Trash, restore, or delete forever. Search filters the current collection across titles, bodies, checklists, lists, and tables. |
-| Editor | Edit title and body; add checklist, bulleted list, numbered list, or table blocks from the **Add a block** bar. In lists, Enter adds the next item and Backspace on an empty item removes it. In tables, edit cells inline, add rows or columns, and remove rows. Share the current draft (including unsaved edits) from the Share icon or ••• menu, pin from the top bar, move to a folder via the folder chip, archive or trash from •••. Trashed notes open read-only with Restore / Delete forever, and share/export includes the read-only content. |
-| Share dialog | Pick **Plain text**, **Markdown**, **CSV** (table rows directly when a table is present; otherwise spreadsheet rows with title, body, folder, updated time, item and done columns), **HTML** (styled page with escaped content, lists/tables, and language direction), or **JSON** (including lists and tables), then open the Android share sheet. Empty notes are not shared; if the share sheet cannot open, a localized error is shown. |
+| Settings | Pick **Appearance** (System, Light, Dark), a **Color theme** (Paper, Gruvbox, Dracula, Nord, Solarized, Everforest), a **Text size** (Small, Default, Large, Extra large), a **Font** (Default, Inter, Lora, Poppins, JetBrains Mono), one of **eight languages**, or use **Export backup / Import backup** for the whole notebook JSON. Changes apply immediately, including text scaling and RTL layout for Arabic and Uyghur, and are persisted locally; the app's own copy, dates, and exported HTML re-render in the selected language. |
+| Note list | Tap a card to open it. Cards show checklist progress, tags, image counts, and summary badges for bulleted lists, numbered lists, and tables. Use the header icon to create from a template, tag chips to filter, and the sort menu for Edited / Created / Title / Manual. In Manual order drag the handle or use **Move up / Move down**; the card ••• menu also offers share, duplicate, pin/unpin, archive/unarchive, move to Trash, restore, or delete forever. Search filters titles, bodies, checklists, lists, tables, and tags. |
+| Editor | Edit title, body, checklist, bulleted/numbered lists, table, tags, images, and reminders. The formatting bar adds heading/bold/italic/strike and undo/redo; **Add a block** adds checklist, bullets, numbered, table, or image blocks. Enter/Backspace flows work in list items; tables support adding/removing columns and rows plus row reordering; images can be added, captioned, or removed. Share the current draft (including unsaved edits) from the Share icon or ••• menu, duplicate from •••, pin from the top bar, move to a folder via the folder chip, archive or trash from •••. Trashed notes open read-only with Restore / Delete forever. |
+| Share dialog | Pick **Plain text**, **Markdown** (with pipe tables and embedded images), **CSV** (table rows directly when a table is present; otherwise spreadsheet rows with title, body, folder, updated time, item and done columns; tags and image captions appended), **HTML** (styled page with escaped content, lists/tables, images, tags, and language direction), or **JSON** (including lists, tables, tags, and base64 images), then share or save. Empty notes are not shared; if sharing fails, a localized error is shown. |
+| Backup | In Settings, **Export backup** writes a JSON snapshot through the native document picker/file dialog; **Import backup** reads a backup and merges its notes/folders into the local notebook. |
+| Android extras | Pin the Paper Notes widget to see the latest active note and add a new one with **+**; add the Quick Settings tile to jump straight to a blank note. Reminder notifications open the referenced note. |
 | Trash | The header trash icon empties the trash after a confirmation dialog. |
 | Back | On phones, Back closes the note, then clears an active search, then exits. The folder drawer closes on Back. Settings/dialogs dismiss on Back. |
 
@@ -69,8 +76,8 @@ Closing a brand-new note that was left completely blank (no title, body, checkli
 
 - **Light palette (Paper)** — ivory background `#F7F1E5`, paper-white surfaces `#FFFCF5`, ink `#2C261C`, soft ink `#6E6453`, hairline `#E4D9C5`, sunflower `#E9B91F` with dark `#3A2C00` text on yellow for contrast.
 - **Dark palette (Paper)** — warm charcoal paper `#1C1812` with the same sunflower accent.
-- **Color themes** — **Paper** is the default; **Gruvbox**, **Dracula**, **Nord**, and **Solarized** each define complete light and dark color schemes, so a chosen theme works with System, Light, and Dark appearance. Surfaces are derived with Material 3 tonal roles, and all palettes live in `ui/theme/Color.kt`.
-- **Typography** — by default, system serif for titles and headings and system sans for body and controls. Settings can switch the whole app to bundled **Inter** (variable sans), **Lora** (variable serif), **Poppins** (static sans), or **JetBrains Mono** (variable monospace). Font families are resolved in `ui/theme/Type.kt`; font files are in `app/src/main/res/font/` and their SIL Open Font License texts are in `licenses/fonts/`.
+- **Color themes** — **Paper** is the default; **Gruvbox**, **Dracula**, **Nord**, **Solarized**, and **Everforest** each define complete light and dark color schemes, so a chosen theme works with System, Light, and Dark appearance. Surfaces are derived with Material 3 tonal roles, and all palettes live in `ui/theme/Color.kt`.
+- **Typography** — by default, system serif for titles and headings and system sans for body and controls. Settings can switch the whole app to bundled **Inter** (variable sans), **Lora** (variable serif), **Poppins** (static sans), or **JetBrains Mono** (variable monospace), and scale text globally with **Small / Default / Large / Extra large**. Font families are resolved in `ui/theme/Type.kt`; font files are in `app/src/main/res/font/` and their SIL Open Font License texts are in `licenses/fonts/`. Light Markdown formatting in the editor is rendered live without changing the stored text or cursor offsets.
 - **Illustration** — `PaperSheetsIllustration` and `BrandMark` are drawn with Compose `Canvas`; no bitmap assets are required.
 
 All colors, typography, and shapes are defined in `app/src/main/java/com/papernotes/ui/theme/`.
@@ -79,34 +86,44 @@ All colors, typography, and shapes are defined in `app/src/main/java/com/paperno
 
 ```
 app/src/main/java/com/papernotes/
-├── MainActivity.kt               Edge-to-edge host; wires settings → theme, strings, layout direction, system bars
+├── MainActivity.kt               Edge-to-edge host; wires settings → theme, strings, text scale, hooks, widget/tile/reminder intents
+├── AndroidPlatformHooks.kt       Android image picker/resizer, JSON backup document picker, AlarmManager reminders, boot reschedule
+├── NotesWidgetProvider.kt        Home-screen widget: latest note, count, quick new-note button
+├── NoteQuickTileService.kt       Quick Settings tile that opens a blank note
 ├── PaperNotesApplication.kt      Owns the notes repository and settings repository singletons
 ├── data/
-│   ├── Models.kt                 @Serializable Note (body, checklist, bullets, numbered, tableRows), ChecklistItem, TextItem, TableRow, NoteContent, Folder, NotesData, collections
+│   ├── Models.kt                 @Serializable Note (body, checklist, bullets, numbered, tableRows, images, tags, reminderAt, sortOrder), NoteImage, ChecklistItem, TextItem, TableRow, NoteContent, Folder, NotesData, collections
 │   ├── NotesCodec.kt             kotlinx.serialization JSON encode/decode (forgiving, versioned)
-│   ├── NotesStore.kt             SharedPreferences store for notes with a previous-payload backup
+│   ├── NotesStore.kt             SharedPreferences store with previous-payload backup; updates widget after save
 │   ├── NotesRepository.kt        StateFlow<NotesData> + serialized writes on Dispatchers.IO
-│   ├── NotesLogic.kt             Pure filtering, search (titles, bodies, checklists, lists, tables), sorting, factories, checklist toggling
+│   ├── NotesLogic.kt             Pure filtering, tag search/counts, sorting (incl. Manual), backup merge, factories, checklist toggling
+│   ├── NoteTemplates.kt          Blank/Meeting/Shopping/Journal/Project templates and NotesBackup encode/decode
 │   ├── SampleData.kt             First-run starter notebook
 │   └── settings/
-│       ├── AppSettings.kt        ThemeMode (System/Light/Dark), AppTheme (Paper/Gruvbox/Dracula/Nord/Solarized), AppFont (Default/Inter/Lora/Poppins/JetBrainsMono), AppLanguage (8 languages), AppSettings
+│       ├── AppSettings.kt        ThemeMode (System/Light/Dark), AppTheme (Paper/Gruvbox/Dracula/Nord/Solarized/Everforest), AppFont, AppTextScale (Small/Default/Large/Extra large), AppLanguage (8 languages), AppSettings
 │       ├── SettingsStorage.kt    SettingsStorage boundary + SharedPreferences implementation
 │       └── SettingsRepository.kt StateFlow<AppSettings>, tolerant loading, changed-key-only writes
 └── ui/
     ├── NotesViewModel.kt         Single UI state, actions, undo events, draft-note handling
     ├── SettingsViewModel.kt      Exposes AppSettings and theme/font/language setters to Compose
-    ├── PaperNotesApp.kt          Adaptive shell, drawer, snackbar host, dialogs, back handling
+    ├── PaperNotesApp.kt          Adaptive shell, drawer, snackbar host, reminder scheduling effect, backup/template dialogs, back handling
     ├── components/
     │   ├── FolderSidebar.kt      Library / folders / archive / trash navigation + Settings entry
-    │   ├── NoteListPane.kt       Header, search, sort, note cards with rich-block badges, empty states, FAB
-    │   ├── NoteEditorPane.kt     Autosaving NoteContent editor: checklist/bullet/numbered rows, editable table, add-block bar, top bar, placeholder
-    │   ├── Dialogs.kt            Onboarding, folder name prompt, confirmation dialog
-    │   ├── SettingsDialog.kt     Appearance cards, color theme swatches, font previews, and eight-language grid
+    │   ├── NoteListPane.kt       Header, templates, search, tag chips, sort incl. Manual, cards with tags/images/rich badges, drag/up-down reorder, FAB
+    │   ├── NoteEditorPane.kt     Autosaving editor: formatting bar + Markdown styling, undo/redo, lists/tables (column removal, row reorder), inline images, tags, reminders, add-block bar
+    │   ├── Reorder.kt            Compact drag handle reused by cards, list rows, and table rows
+    │   ├── MarkdownVisualTransformation.kt Live formatting of headings/bold/italic/strike with identity offsets
+    │   ├── Dialogs.kt            Onboarding, folder prompts, template picker, confirmations
+    │   ├── SettingsDialog.kt     Appearance cards, six theme swatches, font previews, text size, backup buttons, eight-language grid
     │   ├── ShareNoteDialog.kt    Format picker (text, Markdown, CSV, HTML, JSON) + share action
     │   └── PaperIllustrations.kt Canvas artwork and brand mark
     ├── export/
-    │   ├── NoteExporter.kt       Pure JVM-testable renderers, CSV/HTML escaping, filenames
+    │   ├── NoteExporter.kt       Pure JVM-testable renderers incl. tags/images/Markdown HTML, CSV/HTML escaping, filenames
     │   └── AndroidNoteSharing.kt Writes cache file, FileProvider URI, ACTION_SEND chooser
+    ├── backup/                   BackupSupport Compose local hook (JSON export/import)
+    ├── media/                    ImageSupport Compose local hook (pick/resize/decode inline images)
+    ├── reminders/                ReminderScheduler Compose local hook (schedule/cancel local reminders)
+    ├── util/Markdown.kt          Lightweight Markdown stripping and HTML rendering for previews/exports
     ├── i18n/
     │   ├── Strings.kt            Typed UI copy contract + LocalStrings CompositionLocal + stringsFor()
     │   ├── EnglishStrings.kt     English catalog
@@ -119,7 +136,7 @@ app/src/main/java/com/papernotes/
     │   ├── SpanishStrings.kt     Spanish catalog
     │   ├── NotesMessage.kt       Structured snackbar messages resolved through the active Strings
     │   └── UiStrings.kt          Localized collection headers and theme labels
-    ├── theme/                    Color (Paper + theme presets, colorSchemeFor), Type (bundled fonts, paperTypography), Theme (resolves ThemeMode + AppTheme + AppFont)
+    ├── theme/                    Color (paper + six theme presets, colorSchemeFor), Type (bundled fonts, paperTypography), Theme (resolves ThemeMode + AppTheme + AppFont + AppTextScale)
     └── util/Formatting.kt        Locale-aware relative, full and export date formatting
 
 app/src/main/res/font/             Bundled OFL font files (Inter, Lora, Poppins, JetBrains Mono)
@@ -130,10 +147,10 @@ licenses/fonts/                    SIL Open Font License texts for the bundled f
 
 Settings are stored separately from the notebook so appearance/language changes can never corrupt or overwrite notes:
 
-- **`SettingsRepository`** loads `theme_mode` (`system` / `light` / `dark`), `theme_palette` (`paper` / `gruvbox` / `dracula` / `nord` / `solarized`), `font_family` (`default` / `inter` / `lora` / `poppins` / `jetbrains_mono`), and `language` (`en` / `tr` / `ar` / `ug` / `ja` / `ru` / `fr` / `es`) from a `SettingsStorage`. Missing, unknown, or corrupted values fall back to defaults (`System`, `Paper`, `Default` font, `English`) instead of throwing. It exposes `StateFlow<AppSettings>`; each setter writes only the key that actually changed.
+- **`SettingsRepository`** loads `theme_mode` (`system` / `light` / `dark`), `theme_palette` (`paper` / `gruvbox` / `dracula` / `nord` / `solarized` / `everforest`), `font_family` (`default` / `inter` / `lora` / `poppins` / `jetbrains_mono`), `text_scale` (`small` / `default` / `large` / `extra_large`), and `language` (`en` / `tr` / `ar` / `ug` / `ja` / `ru` / `fr` / `es`) from a `SettingsStorage`. Missing, unknown, or corrupted values fall back to defaults (`System`, `Paper`, `Default` font, `Default` text size, `English`) instead of throwing. It exposes `StateFlow<AppSettings>`; each setter writes only the key that actually changed.
 - **`SharedPreferencesSettingsStorage`** uses its own preferences file, `paper_notes_settings.xml`, with `commit()`. Notes remain in `paper_notes_store.xml` via `NotesStore`.
-- **`SettingsViewModel`** exposes the flow to Compose. `MainActivity` collects it and provides the resolved color scheme (`ThemeMode.isDark()` → System uses `isSystemInDarkTheme()`, Light forces light, Dark forces dark, then `colorSchemeFor(settings.theme, darkTheme)`), the typography (`paperTypography(settings.font)`), the matching strings catalog, the matching layout direction (`Rtl` for Arabic and Uyghur, `Ltr` otherwise), and matching light/dark system-bar icon colors.
-- **Restart persistence** — the next launch reads the same preferences before composing, so the chosen appearance, color theme, font, and language are applied from the first frame.
+- **`SettingsViewModel`** exposes the flow to Compose. `MainActivity` collects it and provides the resolved color scheme (`ThemeMode.isDark()` → System uses `isSystemInDarkTheme()`, Light forces light, Dark forces dark, then `colorSchemeFor(settings.theme, darkTheme)`), the typography (`paperTypography(settings.font)`), the text scale (`AppTextScale.scale` applied through `LocalDensity`), the matching strings catalog, the matching layout direction (`Rtl` for Arabic and Uyghur, `Ltr` otherwise), and matching light/dark system-bar icon colors.
+- **Restart persistence** — the next launch reads the same preferences before composing, so the chosen appearance, color theme, font, text size, and language are applied from the first frame.
 - **Backup rules** include both `paper_notes_store.xml` and `paper_notes_settings.xml`.
 
 ### Localization strategy
@@ -157,7 +174,7 @@ All user-facing copy lives in a **typed Kotlin string catalog** rather than inli
 
 ### Persistence
 
-Notes, folders, and the onboarding flag are stored locally as a single versioned JSON document via `kotlinx.serialization`. Each note now includes optional `bullets`, `numbered`, and `tableRows` fields; documents written by earlier versions load without migration because missing fields default to empty lists.
+Notes, folders, and the onboarding flag are stored locally as a single versioned JSON document via `kotlinx.serialization`. Notes include optional structured block, image, tag, reminder, and manual-order fields (`bullets`, `numbered`, `tableRows`, `images`, `tags`, `reminderAt`, `sortOrder`); documents written by earlier versions load without migration because missing fields default to empty lists, empty tags, no reminder, and order `0`.
 
 - **`NotesStore`** writes to `SharedPreferences` (`paper_notes_store.xml`) using `commit()`. Before overwriting, the previous payload is copied to a backup key; loading falls back to the backup if the primary payload is missing or malformed.
 - **`NotesRepository`** exposes `StateFlow<NotesData>` and serializes all mutations through a `Mutex`, writing on `Dispatchers.IO`. Disk I/O is never performed on the main thread after startup.
@@ -190,18 +207,18 @@ app/build/outputs/apk/debug/app-debug.apk
 A copy with a friendly, versioned name is also kept at:
 
 ```
-dist/PaperNotes-1.3.1-debug.apk
+dist/PaperNotes-1.3.2-debug.apk
 ```
 
 Install it on a connected device or emulator with:
 
 ```bash
-adb install -r dist/PaperNotes-1.3.1-debug.apk
+adb install -r dist/PaperNotes-1.3.2-debug.apk
 ```
 
 ### Updating an existing install
 
-This build is **version 1.3.1 (versionCode 5)**, package `com.papernotes`. Android does not auto-update apps that were installed from a local APK; only store-distributed apps receive automatic updates. To update an existing sideloaded copy, install the new APK over the old one (tap the APK on the device, or use `adb install -r` above). Because the package name and signing key match, Android treats it as an update and keeps all notes.
+This build is **version 1.3.2 (versionCode 6)**, package `com.papernotes`. Android does not auto-update apps that were installed from a local APK; only store-distributed apps receive automatic updates. To update an existing sideloaded copy, install the new APK over the old one (tap the APK on the device, or use `adb install -r` above). Because the package name and signing key match, Android treats it as an update and keeps all notes.
 
 If the previously installed copy was signed with a different key (another computer's debug keystore, or a release key), Android will reject the update with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. In that case the old app must be uninstalled first, which removes its local data; export/back up anything important beforehand. The debug APK here is signed with the standard Android debug key from this machine (`~/.android/debug.keystore`).
 
@@ -213,8 +230,10 @@ The same shared Compose UI also runs as a desktop JVM app through Compose Multip
 
 - **Storage:** `NotesStore` writes `notes.json` with a `notes.backup.json` fallback in the user data directory; `DesktopSettingsStorage` writes `settings.properties` in the same directory (kept separate from notes). Linux uses `~/.local/share/papernotes` (Flatpak sandbox: `~/.var/app/com.papernotes.PaperNotes/data/papernotes`), macOS `~/Library/Application Support/PaperNotes`, Windows `%APPDATA%\PaperNotes`.
 - **Export/share:** the share dialog offers Plain text, Markdown, CSV, HTML, and JSON, then writes the selected format through the native save dialog; clipboard copy still works.
-- **Navigation:** narrow windows support back navigation with `Esc` or `Alt+Left`.
-- **Fonts and theme:** Inter, Lora, Poppins, and JetBrains Mono are bundled as static desktop font files; all five palettes, light/dark/system mode, all eight languages, RTL, lists, checklists, numbered lists, and tables work offline with no network permissions.
+- **Images & backup:** native AWT file dialogs pick images (resized to 1600 px JPEG via ImageIO, rendered through Skia) and export/import the whole-notebook JSON backup.
+- **Reminders:** `DesktopReminderScheduler` uses a local scheduled executor timer and shows a system-tray notification (or beep fallback) while the desktop app is open.
+- **Shortcuts & navigation:** `Ctrl+N` creates a blank note, `Ctrl+F` focuses search, narrow windows support back navigation with `Esc` or `Alt+Left`.
+- **Fonts and theme:** Inter, Lora, Poppins, and JetBrains Mono are bundled as static desktop font files; all six palettes, four text sizes, light/dark/system mode, all eight languages, RTL, lists, checklists, numbered lists, tables, images, tags, reminders, and backups work offline with no network permissions.
 
 Run the desktop app locally on Linux/macOS/Windows:
 
@@ -228,39 +247,41 @@ export JAVA_HOME=/home/bars/.local/opt/jdk-21.0.13.1+2   # JDK 17+ works too
 | Host | Command | Output |
 | --- | --- | --- |
 | Linux | `./gradlew :desktop:packageDeb :desktop:packageRpm :desktop:createDistributable -PdesktopOnly` | `desktop/build/compose/binaries/main/{deb,rpm,app}/` |
-| Linux extra | `./packaging/linux/stage-release.sh` | `dist/PaperNotes-1.3.1-linux-x64.tar.gz` |
-| Linux AppImage | `./packaging/appimage/build-appimage.sh` | `dist/PaperNotes-1.3.1-linux-x64.AppImage` |
-| Arch Linux | `(cd packaging/arch && makepkg -si)` | `papernotes-bin-1.3.1-1-x86_64.pkg.tar.zst` |
+| Linux extra | `./packaging/linux/stage-release.sh` | `dist/PaperNotes-1.3.2-linux-x64.tar.gz` |
+| Linux AppImage | `./packaging/appimage/build-appimage.sh` | `dist/PaperNotes-1.3.2-linux-x64.AppImage` |
+| Arch Linux | `(cd packaging/arch && makepkg -si)` | `papernotes-bin-1.3.2-1-x86_64.pkg.tar.zst` |
 | Windows | `./gradlew :desktop:createDistributable :desktop:packageMsi -PdesktopOnly` | `app/`, `msi/` |
 | macOS | `./gradlew :desktop:packageDmg :desktop:createDistributable -PdesktopOnly` | `dmg/`, `app/` |
 
 Linux package formats:
 
-- **AppImage** (`PaperNotes-1.3.1-linux-x64.AppImage`): single portable file with the bundled runtime; `chmod +x` and run. `packaging/appimage/build-appimage.sh` assembles the AppDir and downloads `appimagetool` on first use.
-- **Arch Linux** (`PaperNotes-1.3.1-linux-x64.pkg.tar.zst`): built from `packaging/arch/PKGBUILD` as the `papernotes-bin` package; install with `sudo pacman -U PaperNotes-1.3.1-linux-x64.pkg.tar.zst`. It installs the app image under `/opt/papernotes`, symlinks `/usr/bin/papernotes`, and adds the `.desktop` entry, AppStream metainfo, hicolor icons, and license. `makepkg -si` in `packaging/arch` downloads the exact release tarball named in the PKGBUILD and verifies its SHA-256.
-- **Flatpak** (`PaperNotes-1.3.1-linux-x64.flatpak`): app ID `com.papernotes.PaperNotes`, runtime `org.gnome.Platform//51` from Flathub. Install with `flatpak install --user flathub org.gnome.Platform//51`, then `flatpak install --user ./PaperNotes-1.3.1-linux-x64.flatpak`; run with `flatpak run com.papernotes.PaperNotes`. Sandbox permissions: X11 + Wayland, shared IPC, DRI device, and `home` filesystem access for the GTK save dialog — no network permission. Notes stay in `~/.var/app/com.papernotes.PaperNotes/data/papernotes`. Manifest: `packaging/flatpak/com.papernotes.PaperNotes.yml`.
-- **Portable tarball** (`PaperNotes-1.3.1-linux-x64.tar.gz`): contains `PaperNotes/` (bin + bundled runtime), `share/` desktop metadata/icons/AppStream data, and `LICENSE`; it is also the input archive for the Arch and Flatpak packages.
+- **AppImage** (`PaperNotes-1.3.2-linux-x64.AppImage`): single portable file with the bundled runtime; `chmod +x` and run. `packaging/appimage/build-appimage.sh` assembles the AppDir and downloads `appimagetool` on first use.
+- **Arch Linux** (`PaperNotes-1.3.2-linux-x64.pkg.tar.zst`): built from `packaging/arch/PKGBUILD` as the `papernotes-bin` package; install with `sudo pacman -U PaperNotes-1.3.2-linux-x64.pkg.tar.zst`. It installs the app image under `/opt/papernotes`, symlinks `/usr/bin/papernotes`, and adds the `.desktop` entry, AppStream metainfo, hicolor icons, and license. `makepkg -si` in `packaging/arch` downloads the exact release tarball named in the PKGBUILD and verifies its SHA-256.
+- **Flatpak** (`PaperNotes-1.3.2-linux-x64.flatpak`): app ID `com.papernotes.PaperNotes`, runtime `org.gnome.Platform//51` from Flathub. Install with `flatpak install --user flathub org.gnome.Platform//51`, then `flatpak install --user ./PaperNotes-1.3.2-linux-x64.flatpak`; run with `flatpak run com.papernotes.PaperNotes`. Sandbox permissions: X11 + Wayland, shared IPC, DRI device, and `home` filesystem access for the GTK save dialog — no network permission. Notes stay in `~/.var/app/com.papernotes.PaperNotes/data/papernotes`. Manifest: `packaging/flatpak/com.papernotes.PaperNotes.yml`.
+- **Portable tarball** (`PaperNotes-1.3.2-linux-x64.tar.gz`): contains `PaperNotes/` (bin + bundled runtime), `share/` desktop metadata/icons/AppStream data, and `LICENSE`; it is also the input archive for the Arch and Flatpak packages.
 
-Packaged desktop downloads (`.deb`, `.pkg.tar.zst`, `.rpm`, `.tar.gz`, `.AppImage`, `.flatpak`, `.msi`, `.zip`, `.dmg`, and architecture-specific macOS archives) are attached to the [GitHub Release for v1.3.1](https://github.com/aliyoldash/PaperNotes/releases/tag/v1.3.1). The `.github/workflows/desktop.yml` workflow builds them on Ubuntu, Arch Linux (Docker), Flatpak, Windows, and macOS runners (arm64 and Intel) and uploads them plus `SHA256SUMS.txt` whenever a `v*` tag is pushed, or on manual dispatch with a release tag.
+Packaged desktop downloads (`.deb`, `.pkg.tar.zst`, `.rpm`, `.tar.gz`, `.AppImage`, `.flatpak`, `.msi`, `.zip`, `.dmg`, and architecture-specific macOS archives) are attached to the [GitHub Release for v1.3.2](https://github.com/aliyoldash/PaperNotes/releases/tag/v1.3.2). The `.github/workflows/desktop.yml` workflow builds them on Ubuntu, Arch Linux (Docker), Flatpak, Windows, and macOS runners (arm64 and Intel) and uploads them plus `SHA256SUMS.txt` whenever a `v*` tag is pushed, or on manual dispatch with a release tag.
 
 The desktop packages are built without commercial code-signing certificates: Windows SmartScreen and macOS Gatekeeper will warn about an unidentified developer until the maintainer adds their own signing credentials. On macOS, right-click → **Open** (or `xattr -dr com.apple.quarantine /Applications/PaperNotes.app`) allows a first launch. Desktop builds use the same GPL-3.0-or-later license as Android; iOS is not built yet and would need a Mac with Xcode, a paid Apple Developer account, and a licensing decision because GPLv3 is incompatible with the App Store terms.
 
 ## Tests
 
-JVM unit tests cover the codec, note logic, settings persistence, localization catalogs, export renderers, and localized formatting:
+JVM unit tests cover the codec, note logic, settings persistence, localization catalogs, export renderers, templates/backups, and localized formatting:
 
 ```bash
 export JAVA_HOME=/home/bars/.local/opt/jdk-21.0.13.1+2
 ./gradlew :app:testDebugUnitTest
 ```
 
-- `NotesCodecTest` (4 tests) — round-trip serialization (including bullets, numbered items, and table rows), unknown-field tolerance, default filling, and graceful handling of corrupt payloads.
-- `NotesLogicTest` (14 tests) — collection scoping, pinned ordering, sort modes, case-insensitive search across title/body/checklist/bulleted lists/numbered lists/table cells, blank queries, checklist toggling, `NoteContent.cleaned()`/`hasContent`, preview/title fallbacks including list/table content, draft emptiness, and sample-data integrity.
-- `SettingsRepositoryTest` (14 tests) — default `System` + `Paper` + `Default` font + `English`, tolerant parsing and round-tripping of all eight language tags, appearance modes, five color themes, and five fonts, fallback for unknown/corrupt persisted values, loading persisted settings on creation, changed-key-only writes (`theme_mode`, `theme_palette`, `font_family`, `language`), no-op writes for identical selections, persistence across a new repository instance over the same storage, and proof that note payload keys (`notes_json`, `notes_json_backup`) are untouched by settings changes.
-- `LocalizationTest` (12 tests) — `stringsFor()` mapping for all eight catalogs, no blank entries in any catalog including the new block/table/theme/font keys, Turkish translation coverage, key settings/navigation labels differing per language, core translations in every non-English language, natural pluralization, parameterized copy, theme labels, localized collection titles/subtitles, `NotesMessage` resolution, RTL flags for Arabic/Uyghur, and locale tags.
-- `NoteExporterTest` (15 tests) — plain text metadata and checklist state, Markdown headings/tasks, RFC-style CSV quoting and spreadsheet rows (including notes without checklists), HTML escaping and checklist table, structured bullets/numbered lists/tables in plain text, Markdown, CSV, HTML, and JSON, Arabic RTL HTML, valid JSON booleans, localized labels and dates in Turkish, every language exporting every format with matching HTML direction, and filename sanitization.
-- `FormattingTest` (3 tests) — English relative times and edited/deleted lines, Turkish relative times (including 24-hour clock and Turkish month names), and localized date-time lines using a fixed UTC zone.
-- `DesktopNotesStoreTest` (3 tests) and `DesktopSettingsStorageTest` (2 tests) — desktop file-store round-tripping, backup recovery from a corrupted store, settings persistence across reopen, and fallback for a corrupted properties file.
+- `NotesCodecTest` (4 tests) — round-trip serialization (including bullets, numbered items, tables, inline images, tags, reminders, and sort order), unknown-field tolerance, default filling, and graceful handling of corrupt payloads.
+- `NotesLogicTest` (20 tests) — collection scoping, pinned ordering, sort modes including Manual, subset manual reindexing with globally unique orders, case-insensitive search across title/body/checklist/bulleted lists/numbered lists/table cells/tags, tag counts skipping archived/trashed notes, backup merge with folder mapping and ID de-duplication, blank queries, checklist toggling, `NoteContent.cleaned()`/`hasContent`, preview/title fallbacks including lists/tables/Markdown, draft emptiness, and sample-data integrity.
+- `SettingsRepositoryTest` (15 tests) — defaults including `AppTextScale.Default`, tolerant parsing/round-tripping of all eight language tags, appearance modes, six color themes (including Everforest), five fonts, four text scales, fallback for unknown/corrupt persisted values, changed-key-only writes including `text_scale`, persistence across a new repository, and proof that note payload keys are untouched.
+- `LocalizationTest` (12 tests) — `stringsFor()` mapping for all eight catalogs, no blank entries in any catalog including new tags/templates/formatting/images/reminders/text-size/backup keys, Turkish translation coverage, core translated keys, local pluralization, parameterized copy, localized collection titles/subtitles, `NotesMessage` resolution for new duplicate/reminder/backup messages, RTL flags, and locale tags.
+- `NoteExporterTest` (17 tests) — plain text metadata and checklist state, Markdown headings/tasks, RFC-style CSV quoting and spreadsheet rows (including notes without checklists), HTML escaping and checklist tables, tags and image captions/base64 data in text/Markdown/CSV/HTML/JSON, structured bullets/numbered lists/tables, Arabic RTL HTML, valid JSON booleans, localized labels/dates in Turkish, every language exporting every format with matching HTML direction, and filename sanitization.
+- `NoteTemplatesTest` (3 tests) — blank template folder/sort/timestamp behavior, starter template structures and uniqueness, and full notebook JSON backup encode/decode round-trip including images/tags/reminders/folders.
+- `NotesUiStateTest` (2 tests) — case-insensitive tag filtering of visible notes, derived selection/onboarding/search state.
+- `FormattingTest` (3 tests) — English and Turkish relative times/date lines with fixed UTC zone.
+- `DesktopNotesStoreTest` (3 tests), `DesktopSettingsStorageTest` (2 tests), and `DesktopPlatformHooksTest` (3 tests) — desktop file-store round-tripping, backup recovery, settings persistence and corrupt-file fallback, image decode rejection for invalid data, JPEG resize/conversion for picked PNGs, and WebP/unknown-byte passthrough.
 
 Desktop tests run the shared suite plus the desktop-specific tests on the JVM:
 
@@ -268,7 +289,7 @@ Desktop tests run the shared suite plus the desktop-specific tests on the JVM:
 ./gradlew :desktop:test -PdesktopOnly
 ```
 
-Result on Linux with JDK 21: **67 tests**, 0 failures, 0 errors (62 shared + 5 desktop storage tests); `:desktop:run` and `:desktop:createDistributable` were also exercised and the packaged binary launched from `desktop/build/compose/binaries/main/app/PaperNotes/bin/PaperNotes` using `~/.local/share/papernotes`. The AppImage was built with `packaging/appimage/build-appimage.sh` and launched successfully, and the Arch package was built with `makepkg` (`papernotes-bin 1.3.1-1-x86_64.pkg.tar.zst`) with its desktop entry, metainfo, icons, license, and `/opt/papernotes` payload inspected. Flatpak packaging is built by the CI workflow using `org.gnome.Platform//51` and exported as a single-file bundle.
+Result on Linux with JDK 21: **84 tests**, 0 failures, 0 errors (76 shared + 8 desktop tests); the desktop distributable and Linux packaging artifacts are built locally for verification.
 
 ### Verification for this change
 
@@ -278,14 +299,9 @@ Run on this machine with JDK 21:
 ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
 ```
 
-Result: `BUILD SUCCESSFUL`. All **62 unit tests** passed (0 failures, 0 errors, 0 skipped), Android lint completed with 0 errors, and `app/build/outputs/apk/debug/app-debug.apk` was produced and copied to `dist/PaperNotes-1.3.1-debug.apk`.
+Result: `BUILD SUCCESSFUL`. All **76 unit tests** passed (0 failures, 0 errors, 0 skipped), Android lint completed, and `app/build/outputs/apk/debug/app-debug.apk` was produced and copied to `dist/PaperNotes-1.3.2-debug.apk`.
 
-A visual and interaction pass was also performed on an Android 15 (API 35) emulator:
-
-- Opened Settings, selected **Dark** appearance, **Gruvbox**, and **Poppins**, then verified all three values persisted in `paper_notes_settings.xml` across force-stop, reinstall, and relaunch; the notes list and editor rendered with the selected palette and font.
-- Verified the editor's 2×2 **Add a block** bar adds checklist, bulleted, numbered, and table blocks. Bullets/numbered items supported Enter-to-add and Backspace-to-remove; tables showed an editable header row and data cells, updated the `3 rows × 3 columns` summary, accepted cell edits, and persisted the new `bullets`, `numbered`, and `tableRows` fields in `paper_notes_store.xml`.
-- Switched to العربية and confirmed RTL layout for the notes list badges (`3 نقاط`, `2 عناصر مرقمة`, `جدول 3 × 3`) and the editor's lists, table columns, row controls, and add-block chips, with the Settings dialog still showing all eight language options.
-- The earlier 1.2.0 export pass verified share formats and CSV files; the updated `NoteExporterTest` suite now covers lists and tables in all five formats, including CSV table export and localized headings.
+The desktop suite (`./gradlew :desktop:test -PdesktopOnly`) passes all **84 tests** (shared + desktop), and `:desktop:createDistributable` builds the bundled desktop app. The 1.3.0 visual pass verified rich blocks, themes, fonts, and RTL; 1.3.2 additions are covered by the JVM/desktop suites plus the Android assemble/lint build.
 
 ## F-Droid
 
@@ -310,18 +326,18 @@ This project is prepared for submission:
 
 - `LICENSE` — GNU General Public License v3.0 or later (`GPL-3.0-or-later`).
 - `fastlane/metadata/android/` — localized store metadata:
-  - `en-US/` and `tr-TR/`: title, short description, full description, the `1.3.1` (`5.txt`) changelog, store icon, feature graphic, and screenshots
+  - `en-US/` and `tr-TR/`: title, short description, full description, the `1.3.2` (`6.txt`) changelog, store icon, feature graphic, and screenshots
   - `en-US/images/icon.png` — 512×512 store icon
   - `en-US/images/phoneScreenshots/` and `tenInchScreenshots/` — screenshots
 - `fdroiddata/metadata/com.papernotes.yml` — ready-to-use F-Droid build metadata draft for the `fdroiddata` repository.
-- The release source commit is tagged `v1.3.1` and includes `fastlane/` metadata so F-Droid can read it directly from the tagged revision.
+- The release source commit is tagged `v1.3.2` and includes `fastlane/` metadata so F-Droid can read it directly from the tagged revision.
 
-F-Droid builds the app from source with `gradle assembleRelease` (the Gradle task for `gradle: [yes]`), signs it with the F-Droid signing key, and publishes it. The locally built release APK (`app/build/outputs/apk/release/app-release-unsigned.apk`) is unsigned and is not needed for submission.
+F-Droid builds the app from source with `gradle assembleRelease` (the Gradle task for `gradle: [yes]`), signs it with the F-Droid signing key, and publishes it. On a clean checkout without `keystore.properties` that task produces the unsigned `app/build/outputs/apk/release/app-release-unsigned.apk` and does not need any local key for submission. On this machine `keystore.properties` is present, so `./gradlew :app:assembleRelease` produces the signed `app/build/outputs/apk/release/app-release.apk` (same key as 1.3.1), copied to `dist/PaperNotes-1.3.2-release.apk` for the GitHub Release.
 
 F-Droid only builds from a public, unauthenticated source repository. The project is published at:
 
 - Source code: https://github.com/aliyoldash/PaperNotes
-- Releases/tags: https://github.com/aliyoldash/PaperNotes/tags (current release: `v1.3.1`)
+- Releases/tags: https://github.com/aliyoldash/PaperNotes/tags (current release: `v1.3.2`)
 
 To submit:
 
@@ -330,15 +346,6 @@ To submit:
 3. Open a merge request titled `New App: com.papernotes`. Alternatively, open a submission issue at `https://gitlab.com/fdroid/rfp/issues` with the public repository URL.
 
 No anti-features apply: the app has no ads, tracking, network access, non-free dependencies, or non-free assets. The bundled fonts are third-party Free Software under the SIL Open Font License 1.1; their license texts are included under `licenses/fonts/` and do not restrict the app's GPL-3.0-or-later licensing.
-
-## Google Play
-
-Play Store yayını hazırlandı (henüz Play Console'a yüklenmedi):
-
-- **Yükleme paketi:** `dist/PaperNotes-1.3.1-release.aab` (versionCode 5, targetSdk 36, imzalı)
-- **Gizlilik politikası:** https://aliyoldash.github.io/PaperNotes/privacy-policy.html
-- **Kontrol listesi:** `docs/play-store/PLAY_CHECKLIST.md` — hesap, imzalama, listeleme, veri güvenliği, içerik derecelendirmesi ve 12 testçi/14 gün üretim şartı
-- Yeni kişisel hesaplar için üretimden önce **12 testçiyle 14 gün kapalı test** zorunludur.
 
 ## License
 
@@ -353,23 +360,22 @@ Bundled fonts: **Inter** (© The Inter Project Authors), **Lora** (© The Lora P
 ## Technical details
 
 - Package: `com.papernotes`
-- Version: 1.3.1 (versionCode 5); desktop packages use the same version
+- Version: 1.3.2 (versionCode 6); desktop packages use the same version
 - Android: min SDK 26 (Android 8.0), target/compile SDK 36 (Android 16)
 - Desktop: Compose Multiplatform 1.7.3 on JVM 17+, shared UI/data sources, Linux/Windows/macOS packaging via the Compose Gradle plugin
 - Kotlin 2.0.21, Android Gradle Plugin 8.9.1, Gradle 8.11.1
 - Jetpack Compose BOM 2024.10.01, Material 3, Material Icons Extended
 - `kotlinx.serialization-json` 1.7.3, Kotlin Coroutines 1.9.0
 - Bundled local fonts: Inter, Lora, Poppins, JetBrains Mono (SIL OFL 1.1); no downloadable fonts or runtime network access
-- AndroidX Core `FileProvider` for read-granted cache exports; no runtime network APIs and no `INTERNET` permission in the manifest
+- AndroidX Core `FileProvider` for read-granted cache exports; `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` are used only for local reminders; no runtime network APIs and no `INTERNET` permission in the manifest
+- Platform hooks (`LocalImageSupport`, `LocalBackupSupport`, `LocalReminderScheduler`) keep shared Compose UI pure and Android/desktop implementations separate
 
 ## Possible next steps
 
-- Rich text (headings, bold/italic) and inline images
-- Table column deletion, list/table drag reordering, and more font choices
-- Import notes from JSON or plain text, and save exports to a user-chosen document location via the system document picker
-- Drag-and-drop reordering and swipe actions on list cards
-- Home-screen widget or Quick Settings tile for a new note
-- Instrumented Compose UI tests on an emulator (including pixel-level checks for all eight languages, both text directions, and both themes)
+- Swipe actions on list cards
+- Background desktop reminder scheduling that survives closing the app
+- Instrumented Compose UI tests on an emulator (including pixel-level checks for all eight languages, both text directions, all six themes, text sizes, and image rendering)
+- Export/share files to a user-chosen folder on Android via the document picker
 - Additional language catalogs implementing the `Strings` interface
 - iOS build (requires a Mac with Xcode, an Apple Developer account, and a license decision)
 - Code-signed Windows and macOS desktop installers

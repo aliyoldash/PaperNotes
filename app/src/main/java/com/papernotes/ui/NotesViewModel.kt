@@ -6,9 +6,13 @@ import com.papernotes.data.Note
 import com.papernotes.data.NoteCollection
 import com.papernotes.data.NoteContent
 import com.papernotes.data.NoteSort
+import com.papernotes.data.NoteTemplate
+import com.papernotes.data.NoteTemplates
+import com.papernotes.data.NotesBackup
 import com.papernotes.data.NotesData
 import com.papernotes.data.NotesLogic
 import com.papernotes.data.NotesRepository
+import java.util.UUID
 import com.papernotes.ui.i18n.NotesMessage
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,10 +26,15 @@ data class NotesUiState(
     val collection: NoteCollection = NoteCollection.All,
     val query: String = "",
     val sort: NoteSort = NoteSort.Updated,
+    val tagFilter: String? = null,
     val selectedNoteId: String? = null,
 ) {
     val visibleNotes: List<Note>
-        get() = NotesLogic.visibleNotes(data, collection, query, sort)
+        get() {
+            val base = NotesLogic.visibleNotes(data, collection, query, sort)
+            val tag = tagFilter ?: return base
+            return base.filter { note -> note.tags.any { it.equals(tag, ignoreCase = true) } }
+        }
 
     val selectedNote: Note?
         get() = data.notes.firstOrNull { it.id == selectedNoteId }
@@ -79,7 +88,19 @@ class NotesViewModel(private val repository: NotesRepository) : ViewModel() {
             state.copy(
                 collection = collection,
                 query = "",
+                tagFilter = null,
                 selectedNoteId = state.selectedNoteId.takeIf { keepSelection },
+            )
+        }
+    }
+
+    fun selectTag(tag: String?) {
+        _uiState.update { state ->
+            state.copy(
+                collection = if (tag == null) state.collection else NoteCollection.All,
+                query = "",
+                tagFilter = tag,
+                selectedNoteId = state.selectedNoteId.takeIf { tag == null },
             )
         }
     }
@@ -107,10 +128,14 @@ class NotesViewModel(private val repository: NotesRepository) : ViewModel() {
         _uiState.update { it.copy(sort = sort) }
     }
 
-    fun addNote() {
+    fun addNote(template: NoteTemplate = NoteTemplate.Blank) {
         val state = _uiState.value
         val folderId = (state.collection as? NoteCollection.InFolder)?.folderId
-        val note = NotesLogic.createNote(folderId)
+        val note = NoteTemplates.create(
+            template = template,
+            folderId = folderId,
+            sortOrder = NotesLogic.nextSortOrder(state.data.notes),
+        )
         draftNoteIds += note.id
         viewModelScope.launch {
             repository.mutate { data -> data.copy(notes = data.notes + note) }
@@ -124,10 +149,146 @@ class NotesViewModel(private val repository: NotesRepository) : ViewModel() {
                         current.collection
                     },
                     query = "",
+                    tagFilter = null,
                     selectedNoteId = note.id,
                 )
             }
         }
+    }
+
+    fun duplicateNote(id: String, copySuffix: String, draft: NoteContent? = null) {
+        val original = findNote(id) ?: return
+        val content = (draft ?: original.toContent()).cleaned()
+        val now = System.currentTimeMillis()
+        val copyTitle = if (content.title.isBlank()) content.title else content.title + copySuffix
+        val duplicate = original.copy(
+            id = UUID.randomUUID().toString(),
+            title = copyTitle,
+            body = content.body,
+            checklist = content.checklist,
+            bullets = content.bullets,
+            numbered = content.numbered,
+            tableRows = content.tableRows,
+            images = content.images,
+            tags = content.tags,
+            createdAt = now,
+            updatedAt = now,
+            folderId = original.folderId.takeIf { original.folderId != null },
+            isPinned = false,
+            isArchived = false,
+            isTrashed = false,
+            trashedAt = null,
+            reminderAt = null,
+            sortOrder = NotesLogic.nextSortOrder(_uiState.value.data.notes),
+        )
+        viewModelScope.launch {
+            repository.mutate { data -> data.copy(notes = data.notes + duplicate) }
+            _uiState.update { current ->
+                current.copy(
+                    collection = if (current.collection == NoteCollection.Archive ||
+                        current.collection == NoteCollection.Trash
+                    ) {
+                        NoteCollection.All
+                    } else {
+                        current.collection
+                    },
+                    query = "",
+                    tagFilter = null,
+                    selectedNoteId = duplicate.id,
+                )
+            }
+        }
+        send(
+            NotesEvent.Message(NotesMessage.NoteDuplicated, NotesMessage.Undo) {
+                viewModelScope.launch {
+                    repository.mutate { data ->
+                        data.copy(notes = data.notes.filterNot { it.id == duplicate.id })
+                    }
+                    _uiState.update { current ->
+                        if (current.selectedNoteId == duplicate.id) {
+                            current.copy(selectedNoteId = null)
+                        } else {
+                            current
+                        }
+                    }
+                }
+            },
+        )
+    }
+
+    fun setReminder(id: String, at: Long?) {
+        val note = findNote(id) ?: return
+        if (note.reminderAt == at) return
+        viewModelScope.launch {
+            repository.mutate { data ->
+                data.copy(
+                    notes = data.notes.map {
+                        if (it.id == id) it.copy(reminderAt = at) else it
+                    },
+                )
+            }
+        }
+        send(
+            NotesEvent.Message(
+                if (at == null) NotesMessage.ReminderCleared else NotesMessage.ReminderSet,
+            ),
+        )
+    }
+
+    /** Moves a note one slot up or down in the current manual ordering. */
+    fun moveNote(id: String, up: Boolean) {
+        val state = _uiState.value
+        // Convert the collection's current visual order into manual ordering and
+        // move the note relative to its nearest visible neighbour (respecting a
+        // tag filter or active search without disturbing hidden notes).
+        val base = NotesLogic.visibleNotes(state.data, state.collection, "", state.sort)
+        val index = base.indexOfFirst { it.id == id }
+        if (index == -1) return
+        val visible = state.visibleNotes
+        val visibleIndex = visible.indexOfFirst { it.id == id }
+        if (visibleIndex == -1) return
+        val visibleTargetIndex = if (up) visibleIndex - 1 else visibleIndex + 1
+        if (visibleTargetIndex !in visible.indices) return
+        val target = visible[visibleTargetIndex]
+        val pinnedGrouping = !state.isSearching &&
+            (state.collection == NoteCollection.All || state.collection is NoteCollection.InFolder)
+        val moving = base[index]
+        if (pinnedGrouping && moving.isPinned != target.isPinned) return
+        val without = base.toMutableList().apply { removeAt(index) }
+        val targetIndex = without.indexOfFirst { it.id == target.id }
+        if (targetIndex == -1) return
+        val insertAt = if (up) targetIndex else targetIndex + 1
+        without.add(insertAt, moving)
+        val orderedIds = without.map { it.id }
+        _uiState.update { it.copy(sort = NoteSort.Manual) }
+        viewModelScope.launch {
+            repository.mutate { data ->
+                data.copy(notes = NotesLogic.reindexManualOrder(data.notes, orderedIds))
+            }
+        }
+    }
+
+    fun reportBackupFailure() {
+        send(NotesEvent.Message(NotesMessage.BackupFailed))
+    }
+
+    fun reportBackupExportFailure() {
+        send(NotesEvent.Message(NotesMessage.BackupExportFailed))
+    }
+
+    fun exportBackupJson(): String = NotesBackup.encode(_uiState.value.data)
+
+    fun importBackup(raw: String) {
+        val imported = NotesBackup.decode(raw)
+        if (imported == null) {
+            send(NotesEvent.Message(NotesMessage.BackupFailed))
+            return
+        }
+        viewModelScope.launch {
+            repository.mutate { data -> NotesLogic.mergeBackup(data, imported) }
+            _uiState.update { it.copy(query = "", tagFilter = null) }
+        }
+        send(NotesEvent.Message(NotesMessage.BackupImported))
     }
 
     fun saveNote(id: String, content: NoteContent) {
@@ -150,6 +311,8 @@ class NotesViewModel(private val repository: NotesRepository) : ViewModel() {
                                 bullets = cleaned.bullets,
                                 numbered = cleaned.numbered,
                                 tableRows = cleaned.tableRows,
+                                images = cleaned.images,
+                                tags = cleaned.tags,
                                 updatedAt = now,
                             )
                         }

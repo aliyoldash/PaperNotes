@@ -1,0 +1,6 @@
+Sürüm 1.3.2
+- Etiketler ve etiket filtreleri, hazır not şablonları, notu çoğaltma, elle sürükle/yukarı-aşağı sıralama.
+- Hafif Markdown biçimlendirme çubuğu (başlık, kalın, italik, üstü çizili), geri al/yinele kısayolları, tablo sütunu kaldırma ve açıklamalı satır içi resimler.
+- Yerel not hatırlatıcıları, yazı boyutu seçici, altıncı Everforest teması ve tüm defter için JSON yedek dışa/içe aktarma.
+- Son notu gösteren ana ekran bileşeni, hızlı yeni not kutucuğu ve masaüstünde resim, hatırlatıcı, yedek ve yazı boyutu eşdeğerliği.
+- Ağ izni veya izleyici eklenmedi; tüm notlar cihazınızda kalır.

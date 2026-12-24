@@ -15,6 +15,10 @@ class NotesLogicTest {
         bullets: List<TextItem> = emptyList(),
         numbered: List<TextItem> = emptyList(),
         tableRows: List<TableRow> = emptyList(),
+        images: List<NoteImage> = emptyList(),
+        tags: List<String> = emptyList(),
+        reminderAt: Long? = null,
+        sortOrder: Long = 0L,
         folderId: String? = null,
         pinned: Boolean = false,
         archived: Boolean = false,
@@ -29,6 +33,10 @@ class NotesLogicTest {
         bullets = bullets,
         numbered = numbered,
         tableRows = tableRows,
+        images = images,
+        tags = tags,
+        reminderAt = reminderAt,
+        sortOrder = sortOrder,
         folderId = folderId,
         isPinned = pinned,
         isArchived = archived,
@@ -184,7 +192,10 @@ class NotesLogicTest {
             ),
         )
 
-        val cleaned = draft.cleaned()
+        val tagged = draft.copy(tags = listOf(" Home ", "home", "", "Ideas"))
+        val cleaned = tagged.cleaned()
+        assertEquals(listOf("Home", "Ideas"), cleaned.tags)
+        assertTrue(cleaned.hasContent)
         assertTrue(cleaned.checklist.isEmpty())
         assertEquals(listOf("b2"), cleaned.bullets.map { it.id })
         assertTrue(cleaned.numbered.isEmpty())
@@ -273,5 +284,139 @@ class NotesLogicTest {
         assertTrue(sample.notes.all { it.folderId == null || sample.folders.any { f -> f.id == it.folderId } })
         assertTrue(sample.notes.all { it.id.isNotBlank() && it.title.isNotBlank() })
         assertEquals(sample.notes.size, sample.notes.map { it.id }.toSet().size)
+    }
+
+    @Test
+    fun `search matches tags ignoring case`() {
+        val tagged = data.copy(
+            notes = data.notes.map { note ->
+                if (note.id == "market") note.copy(tags = listOf("Errands", "Weekend")) else note
+            },
+        )
+
+        assertEquals(
+            setOf("market"),
+            NotesLogic.visibleNotes(tagged, NoteCollection.All, "errands", NoteSort.Updated)
+                .map { it.id }
+                .toSet(),
+        )
+        assertEquals(
+            setOf("market"),
+            NotesLogic.visibleNotes(tagged, NoteCollection.All, "WEEKEND", NoteSort.Title)
+                .map { it.id }
+                .toSet(),
+        )
+    }
+
+    @Test
+    fun `all tags counts notes case insensitively and skips trashed notes`() {
+        val tagged = data.copy(
+            notes = data.notes.map { note ->
+                when (note.id) {
+                    "market" -> note.copy(tags = listOf("Home", " errands "))
+                    "launch" -> note.copy(tags = listOf("work", "home"))
+                    "gone" -> note.copy(tags = listOf("home"))
+                    "old" -> note.copy(tags = listOf("archive-only"), isArchived = true)
+                    else -> note
+                }
+            },
+        )
+
+        val tags = NotesLogic.allTags(tagged.notes)
+        assertEquals(listOf("Home", "errands", "work"), tags.map { it.first })
+        assertEquals(listOf(2, 1, 1), tags.map { it.second })
+        assertTrue(NotesLogic.allTags(data.notes).isEmpty())
+    }
+
+    @Test
+    fun `manual sort follows sort order and keeps pinned notes first`() {
+        val manual = data.copy(
+            notes = listOf(
+                note(id = "a", sortOrder = 30, updatedAt = 9),
+                note(id = "b", sortOrder = 10, updatedAt = 8),
+                note(id = "c", sortOrder = 20, updatedAt = 7, pinned = true),
+            ),
+        )
+
+        val ordered = NotesLogic.visibleNotes(manual, NoteCollection.All, "", NoteSort.Manual)
+        assertEquals(listOf("c", "b", "a"), ordered.map { it.id })
+        assertEquals(31L, NotesLogic.nextSortOrder(manual.notes))
+        assertEquals(1L, NotesLogic.nextSortOrder(emptyList()))
+    }
+
+    @Test
+    fun `manual reindex keeps out of scope notes stable and assigns unique orders`() {
+        val notes = listOf(
+            note(id = "a", sortOrder = 0, folderId = "f"),
+            note(id = "x", sortOrder = 1, folderId = "other"),
+            note(id = "b", sortOrder = 2, folderId = "f"),
+            note(id = "y", sortOrder = 3, folderId = "other"),
+        )
+        val reindexed = NotesLogic.reindexManualOrder(notes, listOf("b", "a"))
+
+        assertEquals(listOf(0L, 1L, 2L, 3L), reindexed.map { it.sortOrder }.sorted())
+        assertEquals(
+            listOf("b", "a"),
+            NotesLogic.visibleNotes(
+                NotesData(notes = reindexed),
+                NoteCollection.InFolder("f"),
+                "",
+                NoteSort.Manual,
+            ).map { it.id },
+        )
+        assertEquals(
+            listOf("x", "y"),
+            NotesLogic.visibleNotes(
+                NotesData(notes = reindexed),
+                NoteCollection.InFolder("other"),
+                "",
+                NoteSort.Manual,
+            ).map { it.id },
+        )
+    }
+
+    @Test
+    fun `merge backup deduplicates ids and maps folders by name`() {
+        val existing = NotesData(
+            notes = listOf(
+                note(id = "same", title = "Existing", folderId = "personal"),
+            ),
+            folders = listOf(Folder("personal", "Personal", 1)),
+        )
+        val imported = NotesData(
+            notes = listOf(
+                note(id = "same", title = "Imported duplicate", folderId = "f-new"),
+                note(id = "fresh", title = "Fresh", folderId = "f-personal", tags = listOf("x")),
+                note(id = "orphan", title = "Orphan", folderId = "missing"),
+            ),
+            folders = listOf(
+                Folder("f-personal", "personal", 2),
+                Folder("f-new", "New folder", 3),
+            ),
+        )
+
+        val merged = NotesLogic.mergeBackup(existing, imported)
+
+        assertEquals(listOf("Existing", "Imported duplicate", "Fresh", "Orphan"), merged.notes.map { it.title })
+        assertEquals(4, merged.notes.map { it.id }.toSet().size)
+        val fresh = merged.notes.first { it.title == "Fresh" }
+        assertEquals("personal", fresh.folderId)
+        assertEquals(listOf("x"), fresh.tags)
+        val duplicate = merged.notes.first { it.title == "Imported duplicate" }
+        assertEquals("f-new", duplicate.folderId)
+        assertEquals(listOf("Personal", "New folder"), merged.folders.map { it.name })
+        // Re-merging the same backup never silently overwrites existing notes.
+        val again = NotesLogic.mergeBackup(merged, imported)
+        assertEquals(merged.notes.size + 3, again.notes.size)
+    }
+
+    @Test
+    fun `preview strips lightweight markdown markers`() {
+        val styled = note(
+            id = "styled",
+            title = "Styled",
+            body = "# **Hello** *world* ~~old~~\nSecond line",
+        )
+        assertEquals("Hello world old", styled.preview)
     }
 }

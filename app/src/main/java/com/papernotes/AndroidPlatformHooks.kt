@@ -1,0 +1,282 @@
+package com.papernotes
+
+import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Build
+import android.util.Base64
+import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import com.papernotes.data.NotesStore
+import com.papernotes.ui.backup.BackupSupport
+import com.papernotes.ui.media.ImageSupport
+import com.papernotes.ui.media.PickedImage
+import com.papernotes.ui.reminders.ReminderScheduler
+import java.io.ByteArrayOutputStream
+
+/** Android image picker and renderer backed by the system document picker. */
+class AndroidImageSupport(private val activity: ComponentActivity) : ImageSupport {
+    private var pending: ((PickedImage?) -> Unit)? = null
+
+    private val launcher = activity.registerForActivityResult(
+        ActivityResultContracts.GetContent(),
+    ) { uri: Uri? ->
+        val callback = pending
+        pending = null
+        if (uri == null) {
+            callback?.invoke(null)
+            return@registerForActivityResult
+        }
+        val result = runCatching {
+            val bytes = activity.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                ?: return@runCatching null
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+            var sample = 1
+            val maxDimension = maxOf(bounds.outWidth, bounds.outHeight)
+            while (maxDimension / sample > 1600) sample *= 2
+            val options = BitmapFactory.Options().apply { inSampleSize = sample }
+            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+                ?: return@runCatching null
+            val scaled = if (maxOf(bitmap.width, bitmap.height) > 1600) {
+                val ratio = 1600f / maxOf(bitmap.width, bitmap.height)
+                Bitmap.createScaledBitmap(
+                    bitmap,
+                    (bitmap.width * ratio).toInt().coerceAtLeast(1),
+                    (bitmap.height * ratio).toInt().coerceAtLeast(1),
+                    true,
+                ).also { if (it != bitmap) bitmap.recycle() }
+            } else {
+                bitmap
+            }
+            val out = ByteArrayOutputStream()
+            scaled.compress(Bitmap.CompressFormat.JPEG, 84, out)
+            val base64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+            if (scaled != bitmap) scaled.recycle() else bitmap.recycle()
+            PickedImage(base64 = base64, mime = "image/jpeg")
+        }.getOrNull()
+        callback?.invoke(result)
+    }
+
+    override fun pickImage(onResult: (PickedImage?) -> Unit) {
+        pending = onResult
+        runCatching { launcher.launch("image/*") }.onFailure {
+            pending = null
+            onResult(null)
+        }
+    }
+
+    override fun decodeImage(base64: String): ImageBitmap? = runCatching {
+        val bytes = Base64.decode(base64, Base64.DEFAULT)
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+    }.getOrNull()
+}
+
+/** Saves/opens whole-notebook JSON backups through the system document picker. */
+class AndroidBackupSupport(private val activity: ComponentActivity) : BackupSupport {
+    private var pendingJson: String? = null
+    private var pendingExportError: (() -> Unit)? = null
+    private var pendingImport: ((String?) -> Unit)? = null
+    private var pendingImportError: (() -> Unit)? = null
+
+    private val createLauncher = activity.registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri: Uri? ->
+        val json = pendingJson
+        val onError = pendingExportError
+        pendingJson = null
+        pendingExportError = null
+        if (uri != null && json != null) {
+            val written = runCatching {
+                val stream = activity.contentResolver.openOutputStream(uri)
+                    ?: error("No output stream")
+                stream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+            }.isSuccess
+            if (!written) onError?.invoke()
+        }
+    }
+
+    private val openLauncher = activity.registerForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri: Uri? ->
+        val callback = pendingImport
+        val onError = pendingImportError
+        pendingImport = null
+        pendingImportError = null
+        if (uri == null) {
+            callback?.invoke(null)
+            return@registerForActivityResult
+        }
+        val raw = runCatching {
+            val stream = activity.contentResolver.openInputStream(uri)
+                ?: error("No input stream")
+            stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        }.getOrNull()
+        if (raw == null) onError?.invoke() else callback?.invoke(raw)
+    }
+
+    override fun exportBackup(json: String, suggestedName: String, onError: () -> Unit) {
+        pendingJson = json
+        pendingExportError = onError
+        runCatching { createLauncher.launch(suggestedName) }.onFailure {
+            pendingJson = null
+            pendingExportError = null
+            onError()
+        }
+    }
+
+    override fun importBackup(onLoaded: (String?) -> Unit, onError: () -> Unit) {
+        pendingImport = onLoaded
+        pendingImportError = onError
+        runCatching {
+            openLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+        }.onFailure {
+            pendingImport = null
+            pendingImportError = null
+            onError()
+        }
+    }
+}
+
+/** Local AlarmManager reminders; no network or cloud scheduler is involved. */
+class AndroidReminderScheduler(private val activity: ComponentActivity) : ReminderScheduler {
+    override fun schedule(noteId: String, title: String, at: Long) {
+        createReminderChannel(activity)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(activity, "android.permission.POST_NOTIFICATIONS") !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            runCatching {
+                activity.requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 1001)
+            }
+        }
+        val alarm = activity.getSystemService(AlarmManager::class.java) ?: return
+        val intent = Intent(activity, ReminderReceiver::class.java).apply {
+            putExtra(EXTRA_NOTE_ID, noteId)
+            putExtra(EXTRA_REMINDER_TITLE, title)
+            putExtra(EXTRA_REMINDER_AT, at)
+        }
+        val pending = PendingIntent.getBroadcast(
+            activity,
+            noteId.hashCode(),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        runCatching { alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending) }
+    }
+
+    override fun cancel(noteId: String) {
+        val alarm = activity.getSystemService(AlarmManager::class.java) ?: return
+        val intent = Intent(activity, ReminderReceiver::class.java)
+        val pending = PendingIntent.getBroadcast(
+            activity,
+            noteId.hashCode(),
+            intent,
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        ) ?: return
+        alarm.cancel(pending)
+        pending.cancel()
+    }
+
+    companion object {
+        const val EXTRA_NOTE_ID = "note_id"
+        const val EXTRA_REMINDER_TITLE = "reminder_title"
+        const val EXTRA_REMINDER_AT = "reminder_at"
+        const val CHANNEL_ID = "note_reminders"
+
+        fun createReminderChannel(context: Context) {
+            val manager = context.getSystemService(NotificationManager::class.java) ?: return
+            if (manager.getNotificationChannel(CHANNEL_ID) == null) {
+                val channel = NotificationChannel(
+                    CHANNEL_ID,
+                    context.getString(R.string.reminder_channel_name),
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                ).apply { description = context.getString(R.string.reminder_channel_description) }
+                manager.createNotificationChannel(channel)
+            }
+        }
+    }
+}
+
+class ReminderReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val noteId = intent.getStringExtra(AndroidReminderScheduler.EXTRA_NOTE_ID) ?: return
+        val title = intent.getStringExtra(AndroidReminderScheduler.EXTRA_REMINDER_TITLE).orEmpty()
+        AndroidReminderScheduler.createReminderChannel(context)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, "android.permission.POST_NOTIFICATIONS") !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        val openIntent = Intent(context, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            putExtra(EXTRA_OPEN_NOTE_ID, noteId)
+        }
+        val contentIntent = PendingIntent.getActivity(
+            context,
+            noteId.hashCode(),
+            openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = NotificationCompat.Builder(context, AndroidReminderScheduler.CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title.ifBlank { context.getString(R.string.app_name) })
+            .setContentText(context.getString(R.string.reminder_notification_text))
+            .setContentIntent(contentIntent)
+            .setAutoCancel(true)
+            .build()
+        runCatching {
+            NotificationManagerCompat.from(context).notify(noteId.hashCode(), notification)
+        }
+    }
+
+    companion object {
+        const val EXTRA_OPEN_NOTE_ID = "open_note_id"
+    }
+}
+
+
+/** Restores scheduled local reminders after a reboot or app update. */
+class ReminderBootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val action = intent.action ?: return
+        if (action != Intent.ACTION_BOOT_COMPLETED && action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        AndroidReminderScheduler.createReminderChannel(context)
+        runCatching { NotesWidgetProvider.update(context) }
+        val notes = runCatching { NotesStore(context).load() }.getOrNull()?.notes ?: return
+        val alarm = context.getSystemService(AlarmManager::class.java) ?: return
+        val now = System.currentTimeMillis()
+        notes.forEach { note ->
+            val at = note.reminderAt
+            if (at != null && !note.isTrashed && at > now) {
+                val title = note.title.ifBlank { context.getString(R.string.widget_untitled) }
+                val reminderIntent = Intent(context, ReminderReceiver::class.java).apply {
+                    putExtra(AndroidReminderScheduler.EXTRA_NOTE_ID, note.id)
+                    putExtra(AndroidReminderScheduler.EXTRA_REMINDER_TITLE, title)
+                    putExtra(AndroidReminderScheduler.EXTRA_REMINDER_AT, at)
+                }
+                val pending = PendingIntent.getBroadcast(
+                    context,
+                    note.id.hashCode(),
+                    reminderIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+                runCatching { alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending) }
+            }
+        }
+    }
+}

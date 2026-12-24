@@ -2,6 +2,7 @@ package com.papernotes.ui.export
 
 import com.papernotes.data.ChecklistItem
 import com.papernotes.data.Note
+import com.papernotes.data.NoteImage
 import com.papernotes.data.TableRow
 import com.papernotes.data.TextItem
 import com.papernotes.data.settings.AppLanguage
@@ -280,5 +281,75 @@ class NoteExporterTest {
         assertFalse(name.contains('?'))
         assertFalse(name.contains('\n'))
         assertTrue(name.contains("Q1_Q2"))
+    }
+
+    private val richNote = note.copy(
+        body = "## Plan\n\n**Bold** and *italic* with ~~old~~ text",
+        tags = listOf("home", "ideas"),
+        images = listOf(
+            NoteImage(
+                id = "i1",
+                dataBase64 = "aGVsbG8=",
+                mime = "image/png",
+                caption = "Desk setup",
+                createdAt = 5L,
+            ),
+            NoteImage(
+                id = "i2",
+                dataBase64 = "d29ybGQ=",
+                mime = "image/jpeg",
+                caption = "",
+                createdAt = 6L,
+            ),
+        ),
+    )
+
+    @Test
+    fun `tags and images are included in every export format`() {
+        val text = export(NoteExportFormat.PlainText, richNote).content
+        assertTrue(text.contains("Tags: home, ideas"))
+        assertTrue(text.contains("Images"))
+        assertTrue(text.contains("[Desk setup]"))
+        assertTrue(text.contains("[1 image]"))
+
+        val markdown = export(NoteExportFormat.Markdown, richNote).content
+        assertTrue(markdown.contains("**Tags:** home, ideas"))
+        assertTrue(markdown.contains("## Images"))
+        assertTrue(markdown.contains("![Desk setup](data:image/png;base64,aGVsbG8=)"))
+        assertTrue(markdown.contains("![1 image](data:image/jpeg;base64,d29ybGQ=)"))
+
+        val csv = export(NoteExportFormat.Csv, richNote).content
+        assertTrue(csv.contains("(Tags) home, ideas"))
+        assertTrue(csv.contains("[Images] Desk setup"))
+
+        val html = export(NoteExportFormat.Html, richNote).content
+        assertTrue(html.contains("class=\"tag\">home</span>"))
+        assertTrue(html.contains("<h2>Plan</h2>"))
+        assertTrue(html.contains("<strong>Bold</strong>"))
+        assertTrue(html.contains("<em>italic</em>"))
+        assertTrue(html.contains("<del>old</del>"))
+        assertTrue(html.contains("<figure><img src=\"data:image/png;base64,aGVsbG8=\""))
+
+        val json = Json.parseToJsonElement(export(NoteExportFormat.Json, richNote).content).jsonObject
+        assertEquals(2, json["tags"]?.jsonArray?.size)
+        assertEquals("home", json["tags"]?.jsonArray?.first()?.jsonPrimitive?.content)
+        val images = json["images"]?.jsonArray ?: emptyList()
+        assertEquals(2, images.size)
+        assertEquals("Desk setup", images[0].jsonObject["caption"]?.jsonPrimitive?.content)
+        assertEquals("aGVsbG8=", images[0].jsonObject["dataBase64"]?.jsonPrimitive?.content)
+        assertEquals("image/png", images[0].jsonObject["mime"]?.jsonPrimitive?.content)
+    }
+
+    @Test
+    fun `csv extras follow a table without breaking row escaping`() {
+        val tableWithExtras = structuredNote.copy(
+            tags = listOf("project"),
+            images = listOf(NoteImage("i1", "eA==", "image/png", "Header", 1L)),
+        )
+        val lines = export(NoteExportFormat.Csv, tableWithExtras).content.split("\r\n")
+        assertEquals(5, lines.size)
+        assertEquals("Item,Qty,Note", lines[0])
+        assertEquals("Tags," + "project", lines[3])
+        assertEquals("Images,Header", lines[4])
     }
 }

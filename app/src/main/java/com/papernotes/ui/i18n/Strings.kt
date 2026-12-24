@@ -212,6 +212,70 @@ interface Strings {
     val exportItemLabel: String
     val exportDoneLabel: String
 
+    // Tags, templates & reordering
+    val tagsSection: String
+    fun tagSubtitle(count: Int): String
+    val sortByManual: String
+    val templateDialogTitle: String
+    val templateDialogSubtitle: String
+    val templateBlank: String
+    val templateMeeting: String
+    val templateShopping: String
+    val templateJournal: String
+    val templateProject: String
+    val duplicateNote: String
+    val copySuffix: String
+    val moveUp: String
+    val moveDown: String
+    val reorderDrag: String
+
+    // Editor: formatting, images, tags, reminders, tables
+    val formatHeading: String
+    val formatBold: String
+    val formatItalic: String
+    val formatStrike: String
+    val undoAction: String
+    val redoAction: String
+    val addImage: String
+    val imagesHeader: String
+    val imageCaptionHint: String
+    val removeImage: String
+    val imagePreviewUnavailable: String
+    fun imageSummary(count: Int): String
+    val addTag: String
+    val tagNameLabel: String
+    val removeTag: String
+    val reminder: String
+    val setReminder: String
+    val clearReminder: String
+    val reminderInOneHour: String
+    val reminderInThreeHours: String
+    val reminderTomorrow: String
+    val reminderNextWeek: String
+    val placeholderShortcut: String
+    val tableRemoveColumn: String
+    fun tableColumnLabel(index: Int): String
+
+    // Settings & backup
+    val textSizeSection: String
+    val textSizeSmall: String
+    val textSizeDefault: String
+    val textSizeLarge: String
+    val textSizeExtraLarge: String
+    val textSizeHint: String
+    val backupSection: String
+    val exportBackup: String
+    val importBackup: String
+    val backupHint: String
+
+    // Extra snackbar messages
+    val msgNoteDuplicated: String
+    val msgReminderSet: String
+    val msgReminderCleared: String
+    val msgBackupImported: String
+    val msgBackupFailed: String
+    val msgBackupExportFailed: String
+
     val isRtl: Boolean
         get() = locale.language in setOf("ar", "ug")
 }

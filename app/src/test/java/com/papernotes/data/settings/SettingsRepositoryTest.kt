@@ -29,6 +29,7 @@ class SettingsRepositoryTest {
         assertEquals(ThemeMode.System, defaults.themeMode)
         assertEquals(AppTheme.Paper, defaults.theme)
         assertEquals(AppFont.Default, defaults.font)
+        assertEquals(AppTextScale.Default, defaults.textScale)
         assertEquals(AppLanguage.English, defaults.language)
         assertEquals(ThemeMode.System, ThemeMode.Default)
         assertEquals(AppTheme.Paper, AppTheme.Default)
@@ -54,6 +55,8 @@ class SettingsRepositoryTest {
         assertEquals(AppTheme.Nord, AppTheme.fromStorage("NORD"))
         assertEquals(AppTheme.Dracula, AppTheme.fromStorage("dracula"))
         assertEquals(AppTheme.Solarized, AppTheme.fromStorage("solarized"))
+        assertEquals(AppTheme.Everforest, AppTheme.fromStorage("everforest"))
+        assertEquals(AppTheme.Everforest, AppTheme.fromStorage("EVERFOREST"))
         assertEquals(AppTheme.Paper, AppTheme.fromStorage("paper"))
         assertEquals(AppTheme.Paper, AppTheme.fromStorage(null))
         assertEquals(AppTheme.Paper, AppTheme.fromStorage("neon"))
@@ -70,8 +73,41 @@ class SettingsRepositoryTest {
         AppFont.entries.forEach { font ->
             assertEquals(font, AppFont.fromStorage(font.storageKey))
         }
+        assertEquals(AppTextScale.Small, AppTextScale.fromStorage("small"))
+        assertEquals(AppTextScale.Large, AppTextScale.fromStorage("large"))
+        assertEquals(AppTextScale.ExtraLarge, AppTextScale.fromStorage("extra_large"))
+        assertEquals(AppTextScale.Default, AppTextScale.fromStorage("default"))
+        assertEquals(AppTextScale.Default, AppTextScale.fromStorage(null))
+        assertEquals(AppTextScale.Default, AppTextScale.fromStorage("giant"))
+        AppTextScale.entries.forEach { scale ->
+            assertEquals(scale, AppTextScale.fromStorage(scale.storageKey))
+        }
+        assertEquals(6, AppTheme.entries.size)
         assertEquals(AppTheme.entries.size, AppTheme.entries.map { it.storageKey }.toSet().size)
         assertEquals(AppFont.entries.size, AppFont.entries.map { it.storageKey }.toSet().size)
+        assertEquals(AppTextScale.entries.size, AppTextScale.entries.map { it.storageKey }.toSet().size)
+        assertTrue(AppTextScale.Small.scale < AppTextScale.Default.scale)
+        assertTrue(AppTextScale.Large.scale > AppTextScale.Default.scale)
+        assertTrue(AppTextScale.ExtraLarge.scale > AppTextScale.Large.scale)
+    }
+
+    @Test
+    fun `changing text scale persists only its key and survives reopen`() {
+        val storage = FakeStorage()
+        val repository = SettingsRepository(storage)
+
+        repository.setTextScale(AppTextScale.Large)
+
+        assertEquals(AppTextScale.Large, repository.settings.value.textScale)
+        assertEquals(listOf(SettingsRepository.KEY_TEXT_SCALE to "large"), storage.writes)
+        assertFalse(storage.values.containsKey(SettingsRepository.KEY_THEME))
+        assertEquals(
+            AppSettings(textScale = AppTextScale.Large),
+            SettingsRepository(storage).settings.value,
+        )
+
+        repository.setTextScale(AppTextScale.Large)
+        assertEquals(1, storage.writes.size)
     }
 
     @Test

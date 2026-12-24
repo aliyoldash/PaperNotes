@@ -1,3 +1,20 @@
 <resources>
     <string name="app_name">ملاحظات ورقية</string>
+    <string name="reminder_channel_name">تذكيرات الملاحظات</string>
+    <string name="reminder_channel_description">تذكيرات محلية للملاحظات</string>
+    <string name="reminder_notification_text">تذكير بملاحظة</string>
+    <string name="widget_description">أحدث ملاحظة وزر سريع لملاحظة جديدة</string>
+    <string name="widget_untitled">ملاحظة بلا عنوان</string>
+    <string name="widget_no_notes">لا ملاحظات بعد</string>
+    <string name="widget_empty_hint">اضغط + لبدء الكتابة</string>
+    <string name="widget_new_note">ملاحظة جديدة</string>
+    <string name="quick_tile_new_note">ملاحظة جديدة</string>
+    <plurals name="widget_notes_count">
+        <item quantity="zero">لا توجد ملاحظات</item>
+        <item quantity="one">%d ملاحظة</item>
+        <item quantity="two">%d ملاحظتان</item>
+        <item quantity="few">%d ملاحظات</item>
+        <item quantity="many">%d ملاحظة</item>
+        <item quantity="other">%d ملاحظة</item>
+    </plurals>
 </resources>

@@ -3,18 +3,19 @@ Paper Notes is a calm, fully offline notebook for Android with a warm paper look
 Everything stays on your device unless you explicitly share it. The app does not request the Internet permission, contains no ads or trackers, and never sends your notes anywhere on its own.
 
 Features:
-- Notes, folders, Archive and Trash
-- Free-form body text, checklists with progress, bulleted lists, numbered lists and editable tables
-- Pin notes, search titles, bodies, checklists, lists and table cells, and sort notes your way
-- Automatic saving while you type, with a save status indicator
+- Notes, folders, Archive and Trash, plus tags with tag filters
+- Free-form body text with light Markdown formatting (headings, bold, italic, strikethrough), checklists with progress, bulleted lists, numbered lists and editable tables with table column removal
+- Inline images with captions, starter note templates, duplicate note, and manual drag/up-down ordering
+- Pin notes, search titles, bodies, checklists, lists, tables and tags, and sort by edited, created, title or manual order
+- Local note reminders, automatic saving while you type, and a save status indicator
 - Archive, delete and restore with Undo
 - Appearance modes: follow the system, always light, or always dark
-- Five color themes: Paper, Gruvbox, Dracula, Nord and Solarized
-- Bundled font choices: Default, Inter, Lora, Poppins and JetBrains Mono
+- Six color themes: Paper, Gruvbox, Dracula, Nord, Solarized and Everforest
+- Four text sizes and bundled font choices: Default, Inter, Lora, Poppins and JetBrains Mono
+- Whole-notebook JSON backup export and import
 - Interface in English, Türkçe, العربية, ئۇيغۇرچە, 日本語, Русский, Français and Español, switched instantly from Settings; Arabic and Uyghur use right-to-left layouts
-- Share any note as plain text, Markdown, spreadsheet-friendly CSV (for Google Sheets or Excel), HTML, or JSON through the system share sheet, including lists and tables
-- Adaptive layout for phones, foldables and tablets
+- Share any note as plain text, Markdown, spreadsheet-friendly CSV (for Google Sheets or Excel), HTML, or JSON through the system share sheet, including lists, tables, tags and image captions
+- Home-screen widget showing the latest note, Quick Settings tile for a new note, and adaptive layout for phones, foldables and tablets
 - First-run sample notebook to help you get started
-- Local Android backup support
 
 The interface and sample content are always available without a network connection.

@@ -1,6 +1,7 @@
 package com.papernotes.data
 
 import android.content.Context
+import com.papernotes.NotesWidgetProvider
 
 /**
  * Small local store backed by SharedPreferences. Every write keeps the previous
@@ -8,7 +9,8 @@ import android.content.Context
  * the notebook.
  */
 class NotesStore(context: Context) {
-    private val prefs = context.applicationContext
+    private val applicationContext = context.applicationContext
+    private val prefs = applicationContext
         .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     val hasSavedData: Boolean
@@ -28,6 +30,7 @@ class NotesStore(context: Context) {
         if (previous != null) editor.putString(KEY_BACKUP, previous)
         editor.putString(KEY_DATA, encoded)
         editor.commit()
+        runCatching { NotesWidgetProvider.update(applicationContext) }
     }
 
     companion object {

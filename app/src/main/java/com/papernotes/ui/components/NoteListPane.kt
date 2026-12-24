@@ -2,6 +2,7 @@ package com.papernotes.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,7 +35,9 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.FormatListNumbered
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.MoreVert
@@ -60,6 +63,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,6 +71,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -77,6 +83,7 @@ import androidx.compose.ui.unit.dp
 import com.papernotes.data.Note
 import com.papernotes.data.NoteCollection
 import com.papernotes.data.NoteSort
+import com.papernotes.data.NotesLogic
 import com.papernotes.ui.NotesUiState
 import com.papernotes.ui.i18n.LocalStrings
 import com.papernotes.ui.i18n.collectionSubtitle
@@ -100,6 +107,11 @@ fun NoteListPane(
     onDeleteForever: (Note) -> Unit,
     onShare: (Note) -> Unit,
     onEmptyTrash: () -> Unit,
+    onSelectTag: (String?) -> Unit = {},
+    onDuplicate: (Note) -> Unit = {},
+    onMoveNote: (Note, Boolean) -> Unit = { _, _ -> },
+    onOpenTemplates: () -> Unit = {},
+    searchFocusRequest: Int = 0,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -108,6 +120,7 @@ fun NoteListPane(
     val isTrash = state.collection == NoteCollection.Trash
     val isArchive = state.collection == NoteCollection.Archive
     val canCreate = !isTrash && !isArchive
+    val tags = remember(state.data.notes) { NotesLogic.allTags(state.data.notes) }
 
     Box(
         modifier = modifier
@@ -147,6 +160,15 @@ fun NoteListPane(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                if (canCreate) {
+                    IconButton(onClick = onOpenTemplates) {
+                        Icon(
+                            imageVector = Icons.Rounded.Description,
+                            contentDescription = strings.templateDialogTitle,
+                            tint = colors.onSurfaceVariant,
+                        )
+                    }
+                }
                 SortMenu(current = state.sort, onSortChange = onSortChange)
                 if (isTrash && state.data.notes.any { it.isTrashed }) {
                     IconButton(onClick = onEmptyTrash) {
@@ -162,7 +184,40 @@ fun NoteListPane(
             SearchField(
                 query = state.query,
                 onQueryChange = onQueryChange,
+                focusRequest = searchFocusRequest,
             )
+
+            if (!isTrash && !isArchive && tags.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(start = 20.dp, end = 20.dp, bottom = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    tags.forEach { (tag, count) ->
+                        val selected = state.tagFilter?.equals(tag, ignoreCase = true) == true
+                        Surface(
+                            onClick = { onSelectTag(if (selected) null else tag) },
+                            shape = RoundedCornerShape(50),
+                            color = if (selected) colors.primaryContainer else colors.surface,
+                            contentColor = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                            border = BorderStroke(
+                                1.dp,
+                                if (selected) colors.primary else colors.outlineVariant.copy(alpha = 0.75f),
+                            ),
+                        ) {
+                            Text(
+                                text = "#$tag · $count",
+                                style = MaterialTheme.typography.labelMedium,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+            }
 
             if (state.isSearching) {
                 val count = notes.size
@@ -221,6 +276,10 @@ fun NoteListPane(
                                 onRestore = { onRestore(note) },
                                 onDeleteForever = { onDeleteForever(note) },
                                 onShare = { onShare(note) },
+                                onDuplicate = { onDuplicate(note) },
+                                onMoveUp = { onMoveNote(note, true) },
+                                onMoveDown = { onMoveNote(note, false) },
+                                reorderEnabled = !isTrash,
                             )
                         }
                         if (rest.isNotEmpty()) {
@@ -244,6 +303,10 @@ fun NoteListPane(
                             onRestore = { onRestore(note) },
                             onDeleteForever = { onDeleteForever(note) },
                             onShare = { onShare(note) },
+                            onDuplicate = { onDuplicate(note) },
+                            onMoveUp = { onMoveNote(note, true) },
+                            onMoveDown = { onMoveNote(note, false) },
+                            reorderEnabled = !isTrash,
                         )
                     }
                 }
@@ -283,10 +346,17 @@ fun NoteListPane(
 private fun SearchField(
     query: String,
     onQueryChange: (String) -> Unit,
+    focusRequest: Int = 0,
 ) {
     val colors = MaterialTheme.colorScheme
     val strings = LocalStrings.current
     val focusManager = LocalFocusManager.current
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(focusRequest) {
+        if (focusRequest > 0) {
+            runCatching { focusRequester.requestFocus() }
+        }
+    }
     val trailing: (@Composable () -> Unit)? = if (query.isNotEmpty()) {
         {
             IconButton(onClick = { onQueryChange("") }) {
@@ -305,6 +375,7 @@ private fun SearchField(
         onValueChange = onQueryChange,
         modifier = Modifier
             .fillMaxWidth()
+            .focusRequester(focusRequester)
             .padding(horizontal = 20.dp, vertical = 10.dp),
         placeholder = {
             Text(
@@ -373,6 +444,10 @@ private fun SortMenu(
                 open = false
                 onSortChange(it)
             }
+            SortOption(strings.sortByManual, NoteSort.Manual, current) {
+                open = false
+                onSortChange(it)
+            }
         }
     }
 }
@@ -430,6 +505,10 @@ private fun NoteCard(
     onRestore: () -> Unit,
     onDeleteForever: () -> Unit,
     onShare: () -> Unit,
+    onDuplicate: () -> Unit,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+    reorderEnabled: Boolean,
 ) {
     val colors = MaterialTheme.colorScheme
     val strings = LocalStrings.current
@@ -453,6 +532,13 @@ private fun NoteCard(
             modifier = Modifier.padding(start = 16.dp, top = 13.dp, end = 4.dp, bottom = 13.dp),
         ) {
             Row(verticalAlignment = Alignment.Top) {
+                if (reorderEnabled) {
+                    DragReorderHandle(
+                        onMoveUp = onMoveUp,
+                        onMoveDown = onMoveDown,
+                        modifier = Modifier.padding(end = 8.dp, top = 1.dp),
+                    )
+                }
                 Text(
                     text = note.title.ifBlank { strings.untitledNote },
                     style = MaterialTheme.typography.titleMedium,
@@ -491,6 +577,20 @@ private fun NoteCard(
                         NoteMenuItem(strings.shareNote, Icons.Rounded.Share) {
                             menuOpen = false
                             onShare()
+                        }
+                        if (!isTrash) {
+                            NoteMenuItem(strings.duplicateNote, Icons.Rounded.Add) {
+                                menuOpen = false
+                                onDuplicate()
+                            }
+                            NoteMenuItem(strings.moveUp, Icons.Rounded.Archive) {
+                                menuOpen = false
+                                onMoveUp()
+                            }
+                            NoteMenuItem(strings.moveDown, Icons.Rounded.Unarchive) {
+                                menuOpen = false
+                                onMoveDown()
+                            }
                         }
                         if (isTrash) {
                             NoteMenuItem(strings.restore, Icons.Rounded.RestoreFromTrash) {
@@ -549,6 +649,37 @@ private fun NoteCard(
                 )
             }
 
+            if (note.tags.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.padding(end = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    note.tags.take(4).forEach { tag ->
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = colors.surfaceContainerHigh,
+                            contentColor = colors.onSurfaceVariant,
+                        ) {
+                            Text(
+                                text = "#$tag",
+                                style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                    if (note.tags.size > 4) {
+                        Text(
+                            text = "+${note.tags.size - 4}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
             if (note.checklistTotal > 0) {
                 Spacer(Modifier.height(10.dp))
                 Row(
@@ -593,6 +724,13 @@ private fun NoteCard(
                         tableRows.size,
                         tableRows.maxOf { it.cells.size }.coerceAtLeast(1),
                     ),
+                )
+            }
+            if (note.images.isNotEmpty()) {
+                Spacer(Modifier.height(6.dp))
+                NoteSummaryRow(
+                    icon = Icons.Rounded.Image,
+                    text = strings.imageSummary(note.images.size),
                 )
             }
 

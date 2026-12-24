@@ -9,6 +9,18 @@ data class ChecklistItem(
     val isDone: Boolean = false,
 )
 
+/** An image stored inline in a note as a compressed base64 payload. Keeping
+ * the bytes inside the note means images travel with JSON backups and exports
+ * without requiring storage permissions or network access on any platform. */
+@Serializable
+data class NoteImage(
+    val id: String,
+    val dataBase64: String,
+    val mime: String = "image/jpeg",
+    val caption: String = "",
+    val createdAt: Long = 0L,
+)
+
 /** A single entry in a bulleted or numbered list. */
 @Serializable
 data class TextItem(
@@ -31,6 +43,8 @@ data class NoteContent(
     val bullets: List<TextItem> = emptyList(),
     val numbered: List<TextItem> = emptyList(),
     val tableRows: List<TableRow> = emptyList(),
+    val images: List<NoteImage> = emptyList(),
+    val tags: List<String> = emptyList(),
 ) {
     val hasContent: Boolean
         get() = title.isNotBlank() ||
@@ -38,13 +52,16 @@ data class NoteContent(
             checklist.any { it.text.isNotBlank() } ||
             bullets.any { it.text.isNotBlank() } ||
             numbered.any { it.text.isNotBlank() } ||
-            tableRows.any { row -> row.cells.any { it.isNotBlank() } }
+            tableRows.any { row -> row.cells.any { it.isNotBlank() } } ||
+            images.isNotEmpty() ||
+            tags.isNotEmpty()
 
     fun cleaned(): NoteContent = copy(
         checklist = checklist.filter { it.text.isNotBlank() },
         bullets = bullets.filter { it.text.isNotBlank() },
         numbered = numbered.filter { it.text.isNotBlank() },
         tableRows = tableRows.filter { row -> row.cells.any { it.isNotBlank() } },
+        tags = tags.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() },
     )
 }
 
@@ -57,6 +74,10 @@ data class Note(
     val bullets: List<TextItem> = emptyList(),
     val numbered: List<TextItem> = emptyList(),
     val tableRows: List<TableRow> = emptyList(),
+    val images: List<NoteImage> = emptyList(),
+    val tags: List<String> = emptyList(),
+    val reminderAt: Long? = null,
+    val sortOrder: Long = 0L,
     val folderId: String? = null,
     val isPinned: Boolean = false,
     val isArchived: Boolean = false,
@@ -79,7 +100,11 @@ data class Note(
 
     val preview: String
         get() {
-            val bodyLine = body.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() }
+            val bodyLine = body.lineSequence()
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .map { com.papernotes.ui.util.Markdown.stripInline(it) }
+                .firstOrNull { it.isNotBlank() }
             if (bodyLine != null) return bodyLine
             return checklist.firstOrNull { it.text.isNotBlank() }?.text
                 ?: bullets.firstOrNull { it.text.isNotBlank() }?.text
@@ -97,6 +122,8 @@ data class Note(
         bullets = bullets,
         numbered = numbered,
         tableRows = tableRows,
+        images = images,
+        tags = tags,
     )
 }
 
@@ -133,4 +160,5 @@ enum class NoteSort {
     Updated,
     Created,
     Title,
+    Manual,
 }

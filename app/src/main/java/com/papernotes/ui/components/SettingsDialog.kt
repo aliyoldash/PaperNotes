@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Settings
@@ -32,6 +34,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,6 +52,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.papernotes.data.settings.AppFont
 import com.papernotes.data.settings.AppLanguage
 import com.papernotes.data.settings.AppSettings
+import com.papernotes.data.settings.AppTextScale
 import com.papernotes.data.settings.AppTheme
 import com.papernotes.data.settings.ThemeMode
 import com.papernotes.ui.i18n.LocalStrings
@@ -69,6 +73,9 @@ fun SettingsDialog(
     onThemeChange: (AppTheme) -> Unit,
     onFontChange: (AppFont) -> Unit,
     onLanguageChange: (AppLanguage) -> Unit,
+    onTextScaleChange: (AppTextScale) -> Unit = {},
+    onExportBackup: () -> Unit = {},
+    onImportBackup: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -230,6 +237,35 @@ fun SettingsDialog(
                         color = colors.onSurfaceVariant,
                     )
 
+                    Spacer(Modifier.height(18.dp))
+                    SettingsSectionLabel(strings.textSizeSection)
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        AppTextScale.entries.forEach { scale ->
+                            SettingsOption(
+                                label = when (scale) {
+                                    AppTextScale.Small -> strings.textSizeSmall
+                                    AppTextScale.Default -> strings.textSizeDefault
+                                    AppTextScale.Large -> strings.textSizeLarge
+                                    AppTextScale.ExtraLarge -> strings.textSizeExtraLarge
+                                },
+                                icon = Icons.Rounded.FormatSize,
+                                selected = settings.textScale == scale,
+                                onClick = { onTextScaleChange(scale) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = strings.textSizeHint,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
+
                     Spacer(Modifier.height(20.dp))
                     SettingsSectionLabel(strings.languageSection)
                     Spacer(Modifier.height(8.dp))
@@ -257,6 +293,54 @@ fun SettingsDialog(
                     Spacer(Modifier.height(8.dp))
                     Text(
                         text = strings.languageHint,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
+
+                    Spacer(Modifier.height(18.dp))
+                    SettingsSectionLabel(strings.backupSection)
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Button(
+                            onClick = onExportBackup,
+                            modifier = Modifier.weight(1f).height(48.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = colors.primary,
+                                contentColor = colors.onPrimary,
+                            ),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                text = strings.exportBackup,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = onImportBackup,
+                            modifier = Modifier.weight(1f).height(48.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, colors.outlineVariant),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                text = strings.importBackup,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = strings.backupHint,
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
                     )
