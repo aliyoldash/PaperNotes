@@ -233,6 +233,12 @@ fun PaperNotesApp(
                 }
 
                 if (compact) {
+                    // Open straight into a blank page so the app is ready for writing.
+                    LaunchedEffect(Unit) {
+                        if (state.selectedNoteId == null && state.collection == NoteCollection.All) {
+                            viewModel.addNote()
+                        }
+                    }
                     val selected = state.selectedNote
                     if (selected != null) {
                         NoteEditorPane(
@@ -252,6 +258,7 @@ fun PaperNotesApp(
                             onMoveToFolder = { folderId -> viewModel.moveToFolder(selected.id, folderId) },
                             onShare = { note -> shareTarget = note },
                             onSetReminder = { at -> viewModel.setReminder(selected.id, at) },
+                            onNewNote = newNote,
                             onDuplicate = { draft ->
                                 viewModel.duplicateNote(selected.id, strings.copySuffix, draft)
                             },
@@ -263,6 +270,7 @@ fun PaperNotesApp(
                             onOpenFolders = { scope.launch { drawerState.open() } },
                             onSelectNote = selectNote,
                             onNewNote = newNote,
+                            onNewNoteTemplate = { template -> viewModel.addNote(template) },
                             onQueryChange = viewModel::setQuery,
                             onSortChange = viewModel::setSort,
                             onArchive = { viewModel.archive(it.id) },
@@ -292,6 +300,7 @@ fun PaperNotesApp(
                             onOpenFolders = { scope.launch { drawerState.open() } },
                             onSelectNote = selectNote,
                             onNewNote = newNote,
+                            onNewNoteTemplate = { template -> viewModel.addNote(template) },
                             onQueryChange = viewModel::setQuery,
                             onSortChange = viewModel::setSort,
                             onArchive = { viewModel.archive(it.id) },
@@ -332,6 +341,7 @@ fun PaperNotesApp(
                                 },
                                 onShare = { note -> shareTarget = note },
                                 onSetReminder = { at -> viewModel.setReminder(selected.id, at) },
+                                onNewNote = newNote,
                                 onDuplicate = { draft ->
                                 viewModel.duplicateNote(selected.id, strings.copySuffix, draft)
                             },

@@ -1,5 +1,14 @@
 package com.papernotes.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -17,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -26,6 +36,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -53,6 +64,7 @@ import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FormatListNumbered
 import androidx.compose.material.icons.rounded.MoreVert
@@ -61,6 +73,7 @@ import androidx.compose.material.icons.rounded.RestoreFromTrash
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material.icons.rounded.Unarchive
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -68,6 +81,7 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -87,6 +101,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -176,6 +191,7 @@ fun NoteEditorPane(
     onShare: (Note) -> Unit,
     onSetReminder: (Long?) -> Unit = {},
     onDuplicate: (NoteContent) -> Unit = {},
+    onNewNote: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -192,6 +208,10 @@ fun NoteEditorPane(
     var images by remember(noteId) { mutableStateOf(note.images) }
     var tags by remember(noteId) { mutableStateOf(note.tags) }
     var tagInput by remember(noteId) { mutableStateOf("") }
+    var formatBarOpen by remember(noteId) { mutableStateOf(false) }
+    var fabOpen by remember(noteId) { mutableStateOf(false) }
+    var reminderDialogOpen by remember(noteId) { mutableStateOf(false) }
+    var tagsDialogOpen by remember(noteId) { mutableStateOf(false) }
     var pendingFocusId by remember(noteId) { mutableStateOf<String?>(null) }
     var saveStatus by remember(noteId) { mutableStateOf(SaveStatus.Saved) }
     val imageSupport = LocalImageSupport.current
@@ -627,6 +647,12 @@ fun NoteEditorPane(
             folders = folders,
             saveStatus = saveStatus,
             showBackButton = showBackButton,
+            formatBarOpen = formatBarOpen,
+            canUndo = canUndo,
+            canRedo = canRedo,
+            onToggleFormatBar = { formatBarOpen = !formatBarOpen },
+            onUndo = { undo() },
+            onRedo = { redo() },
             onBack = {
                 flushDraft()
                 onBack()
@@ -639,6 +665,7 @@ fun NoteEditorPane(
             onDeleteForever = onDeleteForever,
             onMoveToFolder = onMoveToFolder,
             onDuplicate = { onDuplicate(currentDraft.value) },
+            onOpenTags = { tagsDialogOpen = true },
             onShare = {
                 flushDraft()
                 val draft = currentDraft.value
@@ -756,17 +783,26 @@ fun NoteEditorPane(
 
                     Spacer(Modifier.height(8.dp))
 
-                    if (!readOnly) {
-                        EditorFormattingBar(
-                            onHeading = { formatHeading() },
-                            onBold = { wrapSelection("**") },
-                            onItalic = { wrapSelection("*") },
-                            onStrike = { wrapSelection("~~") },
-                            onUndo = { undo() },
-                            onRedo = { redo() },
-                            canUndo = canUndo,
-                            canRedo = canRedo,
-                        )
+                    AnimatedVisibility(
+                        visible = formatBarOpen && !readOnly,
+                        enter = fadeIn() + expandVertically(),
+                        exit = fadeOut() + shrinkVertically(),
+                    ) {
+                        Column {
+                            Spacer(Modifier.height(8.dp))
+                            EditorFormattingBar(
+                                onHeading = { formatHeading() },
+                                onBold = { wrapSelection("**") },
+                                onItalic = { wrapSelection("*") },
+                                onStrike = { wrapSelection("~~") },
+                                onBullets = { addBulletAfter(null) },
+                                onNumbered = { addNumberedAfter(null) },
+                                onUndo = { undo() },
+                                onRedo = { redo() },
+                                canUndo = canUndo,
+                                canRedo = canRedo,
+                            )
+                        }
                     }
 
                     Spacer(Modifier.height(8.dp))
@@ -806,115 +842,72 @@ fun NoteEditorPane(
                         },
                     )
 
-                    if (!readOnly || note.reminderAt != null) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(top = 16.dp, bottom = 10.dp),
-                            color = colors.outlineVariant.copy(alpha = 0.65f),
-                        )
-                        ReminderBar(
-                            reminderAt = note.reminderAt,
-                            readOnly = readOnly,
-                            onSetReminder = onSetReminder,
-                        )
-                    }
-
-                    if (!readOnly || tags.isNotEmpty()) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(top = 16.dp, bottom = 10.dp),
-                            color = colors.outlineVariant.copy(alpha = 0.65f),
-                        )
-                        BlockHeader(
-                            icon = Icons.AutoMirrored.Rounded.Label,
-                            title = strings.tagsSection,
-                            meta = if (tags.isEmpty()) null else strings.tagSubtitle(tags.size),
-                        )
-                        if (tags.isNotEmpty()) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState())
-                                    .padding(top = 6.dp),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
+                    if (note.reminderAt != null) {
+                        Spacer(Modifier.height(12.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(
+                                onClick = { if (!readOnly) reminderDialogOpen = true },
+                                shape = RoundedCornerShape(50),
+                                color = colors.secondaryContainer,
+                                contentColor = colors.onSecondaryContainer,
                             ) {
-                                tags.forEach { tag ->
-                                    Surface(
-                                        shape = RoundedCornerShape(50),
-                                        color = colors.surfaceContainerHigh,
-                                        contentColor = colors.onSurface,
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(start = 10.dp, end = if (readOnly) 10.dp else 2.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                        ) {
-                                            Text(
-                                                text = "#$tag",
-                                                style = MaterialTheme.typography.labelMedium,
-                                                modifier = Modifier.padding(vertical = 5.dp),
-                                            )
-                                            if (!readOnly) {
-                                                IconButton(
-                                                    onClick = { removeTag(tag) },
-                                                    modifier = Modifier.size(26.dp),
-                                                ) {
-                                                    Icon(
-                                                        imageVector = Icons.Rounded.Close,
-                                                        contentDescription = strings.removeTag,
-                                                        modifier = Modifier.size(14.dp),
-                                                        tint = colors.onSurfaceVariant,
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Alarm,
+                                        contentDescription = strings.reminder,
+                                        modifier = Modifier.size(15.dp),
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        text = formatDateTime(note.reminderAt, strings, ZoneId.systemDefault()),
+                                        style = MaterialTheme.typography.labelMedium,
+                                    )
                                 }
                             }
                         }
-                        if (!readOnly) {
-                            Spacer(Modifier.height(8.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
+                    }
+
+                    if (tags.isNotEmpty()) {
+                        Spacer(Modifier.height(12.dp))
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            tags.forEach { tag ->
                                 Surface(
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = colors.surfaceContainerLow,
-                                    border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.85f)),
+                                    shape = RoundedCornerShape(50),
+                                    color = colors.surfaceContainerHigh,
+                                    contentColor = colors.onSurface,
                                 ) {
-                                    Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-                                        if (tagInput.isEmpty()) {
-                                            Text(
-                                                text = strings.tagNameLabel,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = colors.onSurfaceVariant.copy(alpha = 0.55f),
-                                            )
-                                        }
-                                        BasicTextField(
-                                            value = tagInput,
-                                            onValueChange = { tagInput = it.replace('\n', ' ').replace('\r', ' ').take(32) },
-                                            singleLine = true,
-                                            textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
-                                            cursorBrush = SolidColor(colors.primary),
-                                            keyboardOptions = KeyboardOptions(
-                                                capitalization = KeyboardCapitalization.None,
-                                                imeAction = ImeAction.Done,
-                                            ),
-                                            keyboardActions = KeyboardActions(onDone = { addTag(tagInput) }),
-                                            modifier = Modifier.fillMaxWidth(),
+                                    Row(
+                                        modifier = Modifier.padding(start = 10.dp, end = if (readOnly) 10.dp else 2.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = "#$tag",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            modifier = Modifier.padding(vertical = 5.dp),
                                         )
+                                        if (!readOnly) {
+                                            IconButton(
+                                                onClick = { removeTag(tag) },
+                                                modifier = Modifier.size(26.dp),
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Close,
+                                                    contentDescription = strings.removeTag,
+                                                    modifier = Modifier.size(14.dp),
+                                                    tint = colors.onSurfaceVariant,
+                                                )
+                                            }
+                                        }
                                     }
-                                }
-                                Spacer(Modifier.width(6.dp))
-                                IconButton(
-                                    onClick = { addTag(tagInput) },
-                                    enabled = tagInput.isNotBlank(),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Add,
-                                        contentDescription = strings.addTag,
-                                        tint = if (tagInput.isNotBlank()) colors.primary else colors.onSurfaceVariant.copy(alpha = 0.4f),
-                                    )
                                 }
                             }
                         }
@@ -1135,18 +1128,113 @@ fun NoteEditorPane(
                             }
                         }
                     }
-
-                    if (!readOnly) {
-                        AddBlockBar(
-                            onAddChecklist = { addChecklistAfter(null) },
-                            onAddBullets = { addBulletAfter(null) },
-                            onAddNumbered = { addNumberedAfter(null) },
-                            onAddTable = { addTable() },
-                            onAddImage = if (imageSupport != null) ({ pickImage() }) else null,
+                }
+            }
+            if (!readOnly) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .navigationBarsPadding()
+                        .padding(end = 20.dp, bottom = 16.dp),
+                ) {
+                    Column(horizontalAlignment = Alignment.End) {
+                        AnimatedVisibility(
+                            visible = fabOpen,
+                            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 2 }),
+                            exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 2 }),
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                FabOption(Icons.Rounded.TableChart, strings.blockTable) {
+                                    fabOpen = false
+                                    addTable()
+                                }
+                                FabOption(Icons.Rounded.Checklist, strings.blockChecklist) {
+                                    fabOpen = false
+                                    addChecklistAfter(null)
+                                }
+                                if (imageSupport != null) {
+                                    FabOption(Icons.Rounded.Image, strings.addImage) {
+                                        fabOpen = false
+                                        pickImage()
+                                    }
+                                }
+                                FabOption(Icons.Rounded.Alarm, strings.reminder) {
+                                    fabOpen = false
+                                    reminderDialogOpen = true
+                                }
+                                FabOption(Icons.Rounded.Description, strings.newNote) {
+                                    fabOpen = false
+                                    onNewNote()
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        val rotation by animateFloatAsState(
+                            targetValue = if (fabOpen) 45f else 0f,
+                            animationSpec = tween(durationMillis = 200),
+                            label = "fabRotation",
                         )
+                        FloatingActionButton(
+                            onClick = { fabOpen = !fabOpen },
+                            shape = CircleShape,
+                            containerColor = colors.primary,
+                            contentColor = colors.onPrimary,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Add,
+                                contentDescription = if (fabOpen) strings.cancel else strings.newNote,
+                                modifier = Modifier.rotate(rotation),
+                            )
+                        }
                     }
                 }
             }
+        }
+    }
+
+    if (reminderDialogOpen) {
+        ReminderDialog(
+            reminderAt = note.reminderAt,
+            onSetReminder = onSetReminder,
+            onDismiss = { reminderDialogOpen = false },
+        )
+    }
+    if (tagsDialogOpen) {
+        TagsDialog(
+            tags = tags,
+            tagInput = tagInput,
+            onTagInputChange = { tagInput = it.replace('\n', ' ').replace('\r', ' ').take(32) },
+            onAddTag = { addTag(it) },
+            onRemoveTag = { removeTag(it) },
+            onDismiss = { tagsDialogOpen = false },
+        )
+    }
+}
+
+@Composable
+private fun FabOption(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        color = colors.surfaceContainerHigh,
+        contentColor = colors.onSurface,
+        shadowElevation = 2.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = colors.primary)
+            Spacer(Modifier.width(8.dp))
+            Text(text = label, style = MaterialTheme.typography.labelLarge)
         }
     }
 }
@@ -1468,6 +1556,12 @@ private fun EditorTopBar(
     folders: List<Folder>,
     saveStatus: SaveStatus,
     showBackButton: Boolean,
+    formatBarOpen: Boolean,
+    canUndo: Boolean,
+    canRedo: Boolean,
+    onToggleFormatBar: () -> Unit,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
     onBack: () -> Unit,
     onTogglePin: () -> Unit,
     onArchive: () -> Unit,
@@ -1476,13 +1570,13 @@ private fun EditorTopBar(
     onRestore: () -> Unit,
     onDeleteForever: () -> Unit,
     onMoveToFolder: (String?) -> Unit,
-    onShare: () -> Unit,
     onDuplicate: () -> Unit,
+    onOpenTags: () -> Unit,
+    onShare: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val strings = LocalStrings.current
     val readOnly = note.isTrashed
-    var folderMenuOpen by remember(note.id) { mutableStateOf(false) }
     var actionsOpen by remember(note.id) { mutableStateOf(false) }
     val folderName = note.folderId?.let { id -> folders.firstOrNull { it.id == id }?.name } ?: strings.allNotes
 
@@ -1492,7 +1586,7 @@ private fun EditorTopBar(
             .statusBarsPadding()
             .padding(
                 start = if (showBackButton) 4.dp else 28.dp,
-                end = 10.dp,
+                end = 6.dp,
                 top = 6.dp,
                 bottom = 2.dp,
             ),
@@ -1528,79 +1622,28 @@ private fun EditorTopBar(
         Spacer(Modifier.weight(1f))
 
         if (!readOnly) {
-            IconButton(onClick = onTogglePin) {
+            IconButton(onClick = onUndo, enabled = canUndo) {
                 Icon(
-                    imageVector = Icons.Rounded.PushPin,
-                    contentDescription = if (note.isPinned) strings.unpinNote else strings.pinNote,
-                    tint = if (note.isPinned) colors.primary else colors.onSurfaceVariant,
+                    imageVector = Icons.AutoMirrored.Rounded.Undo,
+                    contentDescription = strings.undoAction,
+                    tint = if (canUndo) colors.onSurfaceVariant else colors.onSurfaceVariant.copy(alpha = 0.35f),
                 )
             }
-            Box {
-                Surface(
-                    onClick = { folderMenuOpen = true },
-                    shape = RoundedCornerShape(50),
-                    color = colors.surfaceContainerHigh,
-                    contentColor = colors.onSurface,
-                ) {
-                    Row(
-                        modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 7.dp, bottom = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Folder,
-                            contentDescription = null,
-                            modifier = Modifier.size(15.dp),
-                            tint = colors.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.width(5.dp))
-                        Text(
-                            text = folderName,
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.widthIn(max = if (showBackButton) 64.dp else 118.dp),
-                        )
-                        Icon(
-                            imageVector = Icons.Rounded.ArrowDropDown,
-                            contentDescription = strings.moveToFolder,
-                            modifier = Modifier.size(18.dp),
-                            tint = colors.onSurfaceVariant,
-                        )
-                    }
-                }
-                DropdownMenu(
-                    expanded = folderMenuOpen,
-                    onDismissRequest = { folderMenuOpen = false },
-                    containerColor = colors.surfaceContainerHigh,
-                ) {
-                    FolderMenuItem(
-                        label = strings.allNotes,
-                        selected = note.folderId == null,
-                        onClick = {
-                            folderMenuOpen = false
-                            onMoveToFolder(null)
-                        },
-                    )
-                    folders.forEach { folder ->
-                        FolderMenuItem(
-                            label = folder.name,
-                            selected = note.folderId == folder.id,
-                            onClick = {
-                                folderMenuOpen = false
-                                onMoveToFolder(folder.id)
-                            },
-                        )
-                    }
-                }
+            IconButton(onClick = onRedo, enabled = canRedo) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.Redo,
+                    contentDescription = strings.redoAction,
+                    tint = if (canRedo) colors.onSurfaceVariant else colors.onSurfaceVariant.copy(alpha = 0.35f),
+                )
             }
-        }
-
-        IconButton(onClick = onShare) {
-            Icon(
-                imageVector = Icons.Rounded.Share,
-                contentDescription = strings.shareNote,
-                tint = colors.onSurfaceVariant,
-            )
+            IconButton(onClick = onToggleFormatBar) {
+                Text(
+                    text = "Aa",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (formatBarOpen) colors.primary else colors.onSurfaceVariant,
+                )
+            }
         }
 
         Box {
@@ -1616,15 +1659,60 @@ private fun EditorTopBar(
                 onDismissRequest = { actionsOpen = false },
                 containerColor = colors.surfaceContainerHigh,
             ) {
-                EditorMenuItem(strings.shareNote, Icons.Rounded.Share) {
-                    actionsOpen = false
-                    onShare()
-                }
                 if (!readOnly) {
+                    EditorMenuItem(
+                        label = if (note.isPinned) strings.unpinNote else strings.pinNote,
+                        icon = Icons.Rounded.PushPin,
+                    ) {
+                        actionsOpen = false
+                        onTogglePin()
+                    }
+                    EditorMenuItem(strings.tagsSection, Icons.AutoMirrored.Rounded.Label) {
+                        actionsOpen = false
+                        onOpenTags()
+                    }
                     EditorMenuItem(strings.duplicateNote, Icons.Rounded.ContentCopy) {
                         actionsOpen = false
                         onDuplicate()
                     }
+                    HorizontalDivider()
+                    Text(
+                        text = folderName,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
+                    DropdownMenuItem(
+                        text = { Text(strings.allNotes) },
+                        leadingIcon = {
+                            if (note.folderId == null) {
+                                Icon(Icons.Rounded.Check, contentDescription = strings.selected)
+                            } else {
+                                Spacer(Modifier.size(24.dp))
+                            }
+                        },
+                        onClick = {
+                            actionsOpen = false
+                            onMoveToFolder(null)
+                        },
+                    )
+                    folders.forEach { folder ->
+                        DropdownMenuItem(
+                            text = { Text(folder.name) },
+                            leadingIcon = {
+                                if (note.folderId == folder.id) {
+                                    Icon(Icons.Rounded.Check, contentDescription = strings.selected)
+                                } else {
+                                    Spacer(Modifier.size(24.dp))
+                                }
+                            },
+                            onClick = {
+                                actionsOpen = false
+                                onMoveToFolder(folder.id)
+                            },
+                        )
+                    }
+                    HorizontalDivider()
                 }
                 if (readOnly) {
                     EditorMenuItem(strings.restore, Icons.Rounded.RestoreFromTrash) {
@@ -1659,6 +1747,10 @@ private fun EditorTopBar(
                         actionsOpen = false
                         onTrash()
                     }
+                }
+                EditorMenuItem(strings.shareNote, Icons.Rounded.Share) {
+                    actionsOpen = false
+                    onShare()
                 }
             }
         }
@@ -2065,6 +2157,8 @@ private fun EditorFormattingBar(
     onBold: () -> Unit,
     onItalic: () -> Unit,
     onStrike: () -> Unit,
+    onBullets: () -> Unit,
+    onNumbered: () -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     canUndo: Boolean,
@@ -2086,6 +2180,14 @@ private fun EditorFormattingBar(
             FormatButton(Icons.Rounded.FormatBold, strings.formatBold, onBold)
             FormatButton(Icons.Rounded.FormatItalic, strings.formatItalic, onItalic)
             FormatButton(Icons.Rounded.FormatStrikethrough, strings.formatStrike, onStrike)
+            Spacer(Modifier.width(4.dp))
+            Surface(
+                modifier = Modifier.width(1.dp).height(22.dp),
+                color = colors.outlineVariant.copy(alpha = 0.7f),
+            ) {}
+            Spacer(Modifier.width(4.dp))
+            FormatButton(Icons.AutoMirrored.Rounded.FormatListBulleted, strings.blockBullets, onBullets)
+            FormatButton(Icons.Rounded.FormatListNumbered, strings.blockNumbered, onNumbered)
             Spacer(Modifier.width(4.dp))
             Surface(
                 modifier = Modifier.width(1.dp).height(22.dp),
@@ -2117,12 +2219,11 @@ private fun FormatButton(
 }
 
 @Composable
-private fun ReminderBar(
+private fun ReminderDialog(
     reminderAt: Long?,
-    readOnly: Boolean,
     onSetReminder: (Long?) -> Unit,
+    onDismiss: () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
     val strings = LocalStrings.current
     val now = System.currentTimeMillis()
     val tomorrowNine = ZonedDateTime.now()
@@ -2139,61 +2240,151 @@ private fun ReminderBar(
         strings.reminderTomorrow to tomorrowNine,
         strings.reminderNextWeek to now + 7 * 24 * 60 * 60 * 1000L,
     )
-    Column(modifier = Modifier.fillMaxWidth()) {
-        BlockHeader(
-            icon = Icons.Rounded.Alarm,
-            title = strings.reminder,
-            meta = reminderAt?.let { formatDateTime(it, strings, ZoneId.systemDefault()) },
-        )
-        if (!readOnly) {
-            Spacer(Modifier.height(6.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(strings.reminder) },
+        text = {
+            Column {
                 if (reminderAt != null) {
-                    Surface(
-                        onClick = { onSetReminder(null) },
-                        shape = RoundedCornerShape(50),
-                        color = colors.errorContainer,
-                        contentColor = colors.onErrorContainer,
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(start = 10.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Close,
-                                contentDescription = null,
-                                modifier = Modifier.size(14.dp),
-                            )
-                            Spacer(Modifier.width(4.dp))
-                            Text(
-                                text = strings.clearReminder,
-                                style = MaterialTheme.typography.labelMedium,
-                            )
-                        }
+                    Text(
+                        text = formatDateTime(reminderAt, strings, ZoneId.systemDefault()),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                    TextButton(onClick = {
+                        onSetReminder(null)
+                        onDismiss()
+                    }) {
+                        Text(strings.clearReminder)
                     }
                 }
                 presets.forEach { (label, at) ->
-                    Surface(
-                        onClick = { onSetReminder(at) },
-                        shape = RoundedCornerShape(50),
-                        color = colors.surfaceContainerHigh,
-                        contentColor = colors.onSurface,
-                        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.75f)),
+                    DropdownMenuItem(
+                        text = { Text(label) },
+                        leadingIcon = { Icon(Icons.Rounded.Alarm, contentDescription = null) },
+                        onClick = {
+                            onSetReminder(at)
+                            onDismiss()
+                        },
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(strings.cancel) }
+        },
+    )
+}
+
+@Composable
+private fun TagsDialog(
+    tags: List<String>,
+    tagInput: String,
+    onTagInputChange: (String) -> Unit,
+    onAddTag: (String) -> Unit,
+    onRemoveTag: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val strings = LocalStrings.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(strings.tagsSection) },
+        text = {
+            Column {
+                if (tags.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        tags.forEach { tag ->
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = colors.surfaceContainerHigh,
+                                contentColor = colors.onSurface,
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(start = 10.dp, end = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = "#$tag",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        modifier = Modifier.padding(vertical = 5.dp),
+                                    )
+                                    IconButton(
+                                        onClick = { onRemoveTag(tag) },
+                                        modifier = Modifier.size(26.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Close,
+                                            contentDescription = strings.removeTag,
+                                            modifier = Modifier.size(14.dp),
+                                            tint = colors.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Surface(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        color = colors.surfaceContainerLow,
+                        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.85f)),
+                    ) {
+                        Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                            if (tagInput.isEmpty()) {
+                                Text(
+                                    text = strings.tagNameLabel,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colors.onSurfaceVariant.copy(alpha = 0.55f),
+                                )
+                            }
+                            BasicTextField(
+                                value = tagInput,
+                                onValueChange = onTagInputChange,
+                                singleLine = true,
+                                textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
+                                cursorBrush = SolidColor(colors.primary),
+                                keyboardOptions = KeyboardOptions(
+                                    capitalization = KeyboardCapitalization.None,
+                                    imeAction = ImeAction.Done,
+                                ),
+                                keyboardActions = KeyboardActions(onDone = { onAddTag(tagInput) }),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(6.dp))
+                    IconButton(
+                        onClick = { onAddTag(tagInput) },
+                        enabled = tagInput.isNotBlank(),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = strings.addTag,
+                            tint = if (tagInput.isNotBlank()) colors.primary else colors.onSurfaceVariant.copy(alpha = 0.4f),
                         )
                     }
                 }
             }
-        }
-    }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(strings.done) }
+        },
+    )
 }
 
 @Composable

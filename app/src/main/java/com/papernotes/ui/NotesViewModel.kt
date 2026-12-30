@@ -66,6 +66,14 @@ class NotesViewModel(private val repository: NotesRepository) : ViewModel() {
     private val draftNoteIds = mutableSetOf<String>()
 
     init {
+        // Blank pages left behind by an interrupted session hold no content; drop them.
+        viewModelScope.launch {
+            if (_uiState.value.data.notes.any { it.isEmpty && !it.isTrashed }) {
+                repository.mutate { data ->
+                    data.copy(notes = data.notes.filterNot { it.isEmpty && !it.isTrashed })
+                }
+            }
+        }
         viewModelScope.launch {
             repository.data.collect { data ->
                 _uiState.update { state ->

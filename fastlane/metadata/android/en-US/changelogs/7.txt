@@ -1,0 +1,7 @@
+Version 1.3.3
+- Simpler writing screen: pin, folder, tags, share and other actions moved into the ⋮ menu.
+- Formatting bar opens only when you tap Aa; bullet and numbered lists moved into it.
+- One round + button opens animated shortcuts for note, reminder, checklist, table and image.
+- The app opens straight into a blank page; blank drafts are cleaned up and never kept.
+- Reminders and tags show as small badges and are edited in dialogs.
+- Fixed up/down reorder icons in note lists.

@@ -1,5 +1,12 @@
 package com.papernotes.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -29,6 +36,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -53,7 +63,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -71,9 +81,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -83,6 +95,7 @@ import androidx.compose.ui.unit.dp
 import com.papernotes.data.Note
 import com.papernotes.data.NoteCollection
 import com.papernotes.data.NoteSort
+import com.papernotes.data.NoteTemplate
 import com.papernotes.data.NotesLogic
 import com.papernotes.ui.NotesUiState
 import com.papernotes.ui.i18n.LocalStrings
@@ -97,6 +110,7 @@ fun NoteListPane(
     onOpenFolders: () -> Unit,
     onSelectNote: (String) -> Unit,
     onNewNote: () -> Unit,
+    onNewNoteTemplate: (NoteTemplate) -> Unit = { onNewNote() },
     onQueryChange: (String) -> Unit,
     onSortChange: (NoteSort) -> Unit,
     onArchive: (Note) -> Unit,
@@ -314,30 +328,93 @@ fun NoteListPane(
         }
 
         if (canCreate) {
-            ExtendedFloatingActionButton(
-                onClick = onNewNote,
+            var menuOpen by remember { mutableStateOf(false) }
+            Column(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
                     .padding(end = 20.dp, bottom = 20.dp),
-                shape = RoundedCornerShape(18.dp),
-                containerColor = colors.primary,
-                contentColor = colors.onPrimary,
-                elevation = FloatingActionButtonDefaults.elevation(
-                    defaultElevation = 4.dp,
-                    pressedElevation = 2.dp,
-                ),
-                icon = {
-                    Icon(imageVector = Icons.Rounded.Add, contentDescription = null)
-                },
-                text = {
-                    Text(
-                        text = strings.newNote,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
+                horizontalAlignment = Alignment.End,
+            ) {
+                AnimatedVisibility(
+                    visible = menuOpen,
+                    enter = fadeIn() + slideInVertically(initialOffsetY = { it / 2 }),
+                    exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 2 }),
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.End,
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        ListFabOption(Icons.Rounded.Checklist, strings.templateShopping) {
+                            menuOpen = false
+                            onNewNoteTemplate(NoteTemplate.Shopping)
+                        }
+                        ListFabOption(Icons.Rounded.FormatListNumbered, strings.templateMeeting) {
+                            menuOpen = false
+                            onNewNoteTemplate(NoteTemplate.Meeting)
+                        }
+                        ListFabOption(Icons.AutoMirrored.Rounded.FormatListBulleted, strings.templateJournal) {
+                            menuOpen = false
+                            onNewNoteTemplate(NoteTemplate.Journal)
+                        }
+                        ListFabOption(Icons.Rounded.TableChart, strings.templateProject) {
+                            menuOpen = false
+                            onNewNoteTemplate(NoteTemplate.Project)
+                        }
+                        ListFabOption(Icons.Rounded.Description, strings.newNote) {
+                            menuOpen = false
+                            onNewNote()
+                        }
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                val rotation by animateFloatAsState(
+                    targetValue = if (menuOpen) 45f else 0f,
+                    animationSpec = tween(durationMillis = 200),
+                    label = "listFabRotation",
+                )
+                FloatingActionButton(
+                    onClick = { menuOpen = !menuOpen },
+                    shape = CircleShape,
+                    containerColor = colors.primary,
+                    contentColor = colors.onPrimary,
+                    elevation = FloatingActionButtonDefaults.elevation(
+                        defaultElevation = 6.dp,
+                        pressedElevation = 2.dp,
+                    ),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = if (menuOpen) strings.cancel else strings.newNote,
+                        modifier = Modifier.rotate(rotation),
                     )
-                },
-            )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ListFabOption(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        color = colors.surfaceContainerHigh,
+        contentColor = colors.onSurface,
+        shadowElevation = 2.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = colors.primary)
+            Spacer(Modifier.width(8.dp))
+            Text(text = label, style = MaterialTheme.typography.labelLarge)
         }
     }
 }
@@ -583,11 +660,11 @@ private fun NoteCard(
                                 menuOpen = false
                                 onDuplicate()
                             }
-                            NoteMenuItem(strings.moveUp, Icons.Rounded.Archive) {
+                            NoteMenuItem(strings.moveUp, Icons.Rounded.ArrowUpward) {
                                 menuOpen = false
                                 onMoveUp()
                             }
-                            NoteMenuItem(strings.moveDown, Icons.Rounded.Unarchive) {
+                            NoteMenuItem(strings.moveDown, Icons.Rounded.ArrowDownward) {
                                 menuOpen = false
                                 onMoveDown()
                             }
