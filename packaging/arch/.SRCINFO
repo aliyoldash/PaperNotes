@@ -1,6 +1,6 @@
 pkgbase = papernotes-bin
 	pkgdesc = Offline notebook with lists, tables, tags, reminders, themes and fonts
-	pkgver = 1.3.2
+	pkgver = 1.3.3
 	pkgrel = 1
 	url = https://github.com/aliyoldash/PaperNotes
 	arch = x86_64
@@ -16,11 +16,11 @@ pkgbase = papernotes-bin
 	depends = fontconfig
 	depends = freetype2
 	depends = harfbuzz
-	provides = papernotes=1.3.2
+	provides = papernotes=1.3.3
 	conflicts = papernotes
 	options = !strip
 	options = !debug
-	source = PaperNotes-1.3.2-linux-x64.tar.gz::https://github.com/aliyoldash/PaperNotes/releases/download/v1.3.2/PaperNotes-1.3.2-linux-x64.tar.gz
+	source = PaperNotes-1.3.3-linux-x64.tar.gz::https://github.com/aliyoldash/PaperNotes/releases/download/v1.3.3/PaperNotes-1.3.3-linux-x64.tar.gz
 	sha256sums = 0a780aff66ae16cf49f9b58956ea471927268d336b2041ed6cfcac2ed50e21cc
 
 pkgname = papernotes-bin
