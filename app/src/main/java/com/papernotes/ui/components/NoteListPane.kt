@@ -314,69 +314,30 @@ fun NoteListPane(
         }
 
         if (canCreate) {
-            var menuOpen by remember { mutableStateOf(false) }
-            val templates = listOf(
-                NoteTemplate.Blank,
-                NoteTemplate.Shopping,
-                NoteTemplate.Meeting,
-                NoteTemplate.Journal,
-                NoteTemplate.Project,
-            )
-            val templateNames = mapOf(
-                NoteTemplate.Blank to strings.blankNote,
-                NoteTemplate.Shopping to strings.shoppingList,
-                NoteTemplate.Meeting to strings.meetingNotes,
-                NoteTemplate.Journal to strings.journal,
-                NoteTemplate.Project to strings.projectPlan,
-            )
-
-            FloatingActionButton(
-                onClick = { menuOpen = true },
+            ExtendedFloatingActionButton(
+                onClick = onNewNote,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
                     .padding(end = 20.dp, bottom = 20.dp),
-                shape = CircleShape,
+                shape = RoundedCornerShape(18.dp),
                 containerColor = colors.primary,
                 contentColor = colors.onPrimary,
                 elevation = FloatingActionButtonDefaults.elevation(
-                    defaultElevation = 6.dp,
+                    defaultElevation = 4.dp,
                     pressedElevation = 2.dp,
                 ),
                 icon = {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = strings.newNote,
-                        modifier = Modifier.size(24.dp),
+                    Icon(imageVector = Icons.Rounded.Add, contentDescription = null)
+                },
+                text = {
+                    Text(
+                        text = strings.newNote,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
                     )
                 },
             )
-
-            DropdownMenu(
-                expanded = menuOpen,
-                onDismissRequest = { menuOpen = false },
-                containerColor = colors.surfaceContainerHigh,
-                modifier = Modifier.animateContentSize(),
-            ) {
-                templates.forEach { template ->
-                    DropdownMenuItem(
-                        text = { Text(templateNames[template] ?: "") },
-                        leadingIcon = {
-                            when (template) {
-                                NoteTemplate.Blank -> Icon(Icons.Rounded.Description, contentDescription = null)
-                                NoteTemplate.Shopping -> Icon(Icons.Rounded.Checklist, contentDescription = null)
-                                NoteTemplate.Meeting -> Icon(Icons.Rounded.FormatListNumbered, contentDescription = null)
-                                NoteTemplate.Journal -> Icon(Icons.Rounded.FormatListBulleted, contentDescription = null)
-                                NoteTemplate.Project -> Icon(Icons.Rounded.TableChart, contentDescription = null)
-                            }
-                        },
-                        onClick = {
-                            menuOpen = false
-                            onNewNote()
-                        },
-                    )
-                }
-            }
         }
     }
 }
