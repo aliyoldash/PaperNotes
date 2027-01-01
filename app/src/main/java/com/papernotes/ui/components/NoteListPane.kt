@@ -36,6 +36,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Checklist
@@ -125,6 +126,8 @@ fun NoteListPane(
     onDuplicate: (Note) -> Unit = {},
     onMoveNote: (Note, Boolean) -> Unit = { _, _ -> },
     onNewNoteTemplateWithTitle: (NoteTemplate, String?) -> Unit = { template, _ -> onNewNoteTemplate(template) },
+    onOpenCommandPalette: () -> Unit = {},
+    showBottomBar: Boolean = false,
     searchFocusRequest: Int = 0,
     modifier: Modifier = Modifier,
 ) {
@@ -135,6 +138,7 @@ fun NoteListPane(
     val isArchive = state.collection == NoteCollection.Archive
     val canCreate = !isTrash && !isArchive
     val tags = remember(state.data.notes) { NotesLogic.allTags(state.data.notes) }
+    var localSearchRequest by remember { mutableStateOf(0) }
     val templateList = listOf(
         NoteTemplate.Blank,
         NoteTemplate.Shopping,
@@ -195,6 +199,13 @@ fun NoteListPane(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                IconButton(onClick = onOpenCommandPalette) {
+                    Icon(
+                        imageVector = Icons.Rounded.Bolt,
+                        contentDescription = strings.commandPalette,
+                        tint = colors.onSurfaceVariant,
+                    )
+                }
                 SortMenu(current = state.sort, onSortChange = onSortChange)
                 if (isTrash && state.data.notes.any { it.isTrashed }) {
                     IconButton(onClick = onEmptyTrash) {
@@ -210,7 +221,7 @@ fun NoteListPane(
             SearchField(
                 query = state.query,
                 onQueryChange = onQueryChange,
-                focusRequest = searchFocusRequest,
+                focusRequest = searchFocusRequest + localSearchRequest,
             )
 
             if (!isTrash && !isArchive && tags.isNotEmpty()) {
@@ -279,7 +290,9 @@ fun NoteListPane(
                         start = 20.dp,
                         end = 20.dp,
                         top = 6.dp,
-                        bottom = if (canCreate) 112.dp else 32.dp,
+                        bottom = if (canCreate) {
+                            if (showBottomBar) 184.dp else 112.dp
+                        } else if (showBottomBar) 80.dp else 32.dp,
                     ),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -337,6 +350,29 @@ fun NoteListPane(
                     }
                 }
             }
+            if (showBottomBar) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = colors.surface,
+                    tonalElevation = 2.dp,
+                    shadowElevation = 3.dp,
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceAround,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        BottomBarItem(Icons.Rounded.Search, strings.actionSearch) {
+                            localSearchRequest++
+                        }
+                        BottomBarItem(Icons.Rounded.Folder, strings.actionFolders, onOpenFolders)
+                        BottomBarItem(Icons.Rounded.Bolt, strings.actionCommands, onOpenCommandPalette)
+                    }
+                }
+            }
         }
 
         if (canCreate) {
@@ -345,7 +381,7 @@ fun NoteListPane(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
-                    .padding(end = 20.dp, bottom = 20.dp),
+                    .padding(end = 20.dp, bottom = if (showBottomBar) 78.dp else 20.dp),
                 horizontalAlignment = Alignment.End,
             ) {
                 AnimatedVisibility(
@@ -396,6 +432,30 @@ fun NoteListPane(
                     },
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun BottomBarItem(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = androidx.compose.ui.graphics.Color.Transparent,
+        contentColor = colors.onSurfaceVariant,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Icon(imageVector = icon, contentDescription = label, modifier = Modifier.size(21.dp))
+            Spacer(Modifier.height(2.dp))
+            Text(text = label, style = MaterialTheme.typography.labelSmall, maxLines = 1)
         }
     }
 }

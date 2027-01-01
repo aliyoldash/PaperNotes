@@ -1,0 +1,5 @@
+Version 1.5.0
+- Command palette: tap the lightning icon (or use the list) to search notes and run commands like New note, templates, folders and settings.
+- Obsidian-inspired mobile bottom bar: Search, Folders and Commands are one thumb tap away on phones.
+- Active notes and recent notes appear in the palette for quick switching.
+- Repo moved to github.com/aliyoldash/zireknote.

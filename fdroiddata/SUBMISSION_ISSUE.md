@@ -10,8 +10,8 @@ Suggested title: **New app: Paper Notes (com.papernotes)**
 - **Version:** 1.3.2 (`versionCode` 6)
 - **License:** GPL-3.0-or-later
 - **Category:** Note
-- **Source code:** https://github.com/aliyoldash/PaperNotes
-- **Issue tracker:** https://github.com/aliyoldash/PaperNotes/issues
+- **Source code:** https://github.com/aliyoldash/zireknote
+- **Issue tracker:** https://github.com/aliyoldash/zireknote/issues
 - **Release tag:** `v1.3.2` (commit `90a8e75ded2f47594b0366ad7ea9bd45ae6808ec`)
 
 ### Description

@@ -18,12 +18,13 @@
     </ul>
   </description>
   <launchable type="desktop-id">com.papernotes.PaperNotes.desktop</launchable>
-  <url type="homepage">https://github.com/aliyoldash/PaperNotes</url>
-  <url type="bugtracker">https://github.com/aliyoldash/PaperNotes/issues</url>
+  <url type="homepage">https://github.com/aliyoldash/zireknote</url>
+  <url type="bugtracker">https://github.com/aliyoldash/zireknote/issues</url>
   <provides>
     <binary>papernotes</binary>
   </provides>
   <releases>
+    <release version="1.5.0" date="2027-01-01"/>
     <release version="1.4.0" date="2027-01-01"/>
     <release version="1.3.3" date="2026-12-30"/>
     <release version="1.3.2" date="2026-12-24"/>

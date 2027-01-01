@@ -1,16 +1,16 @@
 # Maintainer: Paper Notes contributors
 pkgname=papernotes-bin
-pkgver=1.4.0
+pkgver=1.5.0
 pkgrel=1
 pkgdesc="Offline notebook with lists, tables, tags, reminders, themes and fonts"
 arch=('x86_64')
-url="https://github.com/aliyoldash/PaperNotes"
+url="https://github.com/aliyoldash/zireknote"
 license=('GPL-3.0-or-later')
 depends=('gtk3' 'alsa-lib' 'libxtst' 'libxrender' 'libxi' 'libxrandr' 'libxcursor' 'libglvnd' 'fontconfig' 'freetype2' 'harfbuzz')
 provides=("papernotes=$pkgver")
 conflicts=('papernotes')
 options=('!strip' '!debug')
-source=("PaperNotes-${pkgver}-linux-x64.tar.gz::https://github.com/aliyoldash/PaperNotes/releases/download/v${pkgver}/PaperNotes-${pkgver}-linux-x64.tar.gz")
+source=("PaperNotes-${pkgver}-linux-x64.tar.gz::https://github.com/aliyoldash/zireknote/releases/download/v${pkgver}/PaperNotes-${pkgver}-linux-x64.tar.gz")
 sha256sums=('f64967aac22d4785db46eeb5a898df069e9f73e085c594ce266a8ca9417b87b3')
 
 package() {

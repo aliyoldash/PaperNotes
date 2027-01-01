@@ -46,6 +46,7 @@ import com.papernotes.data.settings.AppSettings
 import com.papernotes.data.settings.AppTextScale
 import com.papernotes.data.settings.AppTheme
 import com.papernotes.data.settings.ThemeMode
+import com.papernotes.ui.components.CommandPaletteDialog
 import com.papernotes.ui.components.ConfirmDialog
 import com.papernotes.ui.components.EditorPlaceholder
 import com.papernotes.ui.components.FolderNameDialog
@@ -119,6 +120,7 @@ fun PaperNotesApp(
     var confirmEmptyTrash by remember { mutableStateOf(false) }
     var settingsOpen by remember { mutableStateOf(false) }
     var shareTarget by remember { mutableStateOf<Note?>(null) }
+    var commandPaletteOpen by remember { mutableStateOf(false) }
 
     // Surface action results (archive, trash, restore, folder changes) as snackbars with undo.
     androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -277,6 +279,8 @@ onDuplicate = { draft ->
                             onNewNoteTemplateWithTitle = { template, title ->
                                 viewModel.addNote(template, title)
                             },
+                            onOpenCommandPalette = { commandPaletteOpen = true },
+                            showBottomBar = true,
                             onQueryChange = viewModel::setQuery,
                             onSortChange = viewModel::setSort,
                             onArchive = { viewModel.archive(it.id) },
@@ -308,6 +312,7 @@ onDuplicate = { draft ->
                             onNewNoteTemplateWithTitle = { template, title ->
                                 viewModel.addNote(template, title)
                             },
+                            onOpenCommandPalette = { commandPaletteOpen = true },
                             onQueryChange = viewModel::setQuery,
                             onSortChange = viewModel::setSort,
                             onArchive = { viewModel.archive(it.id) },
@@ -465,6 +470,20 @@ onDuplicate = { draft ->
                 )
             },
             onDismiss = { settingsOpen = false },
+        )
+    }
+
+    if (commandPaletteOpen) {
+        CommandPaletteDialog(
+            notes = state.data.notes.filterNot { it.isTrashed },
+            onDismiss = { commandPaletteOpen = false },
+            onSelectNote = { id -> selectNote(id) },
+            onNewNote = { template, title ->
+                focusManager.clearFocus()
+                viewModel.addNote(template, title)
+            },
+            onOpenFolders = { scope.launch { drawerState.open() } },
+            onOpenSettings = { settingsOpen = true },
         )
     }
 

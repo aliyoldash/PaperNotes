@@ -13,6 +13,7 @@ No network permission is requested and the app never sends anything on its own. 
 ## Highlights
 
 - **Attachments — images, files and voice notes** — inside a note, tap **+ Add → Image / File / Voice note**. Images are resized and stored locally; any file (PDF, document, text…) is copied into the app's private `attachments/` folder; voice notes are recorded in-app (Android requests microphone permission only when you record) and saved as `.m4a` on Android / `.wav` on desktop. File cards show name and size, open with the system app, and can be removed; image cards support a caption.
+- **Command palette & Obsidian-inspired mobile bar** — the lightning action in the list opens a command palette where you type to search notes or run commands: new note, shopping/meeting/journal/project templates, folders and settings. On phones a calm bottom bar puts **Search**, **Folders** and **Commands** under your thumb. The patterns were derived with REA (`rea-agents`) from Obsidian 1.16.2: its `.mobile-navbar-actions` (back/forward, quick switcher, + menu, tabs, menu) and `.mobile-toolbar` command strip.
 - **One clear New note button** — the amber **New note** button in the note list opens an animated menu where you choose the note type: blank note, shopping list, meeting notes, journal or project plan. The same flow is used on phone, tablet and desktop.
 - **Minimal writing screen** — the editor shows only title, body and the blocks you use. Top bar keeps undo, redo, **Aa** and **⋮**; pinning, tags, duplicating, moving to a folder, sharing, archiving and trashing live in **⋮**. The **Aa** formatting bar contains heading, bold, italic, strikethrough, bulleted and numbered lists. **+ Add** at the end of the note inserts images, files, tables, checklists, voice notes and reminders.
 - **Open straight into writing** — the app starts on a blank page on every screen size (unless opened from a reminder/widget or an existing note is requested). Blank drafts left behind by an interrupted session are cleaned up; a note holding a reminder, pin or folder is never treated as an empty draft.
@@ -85,7 +86,7 @@ Desktop (Compose Multiplatform 1.7.3):
 
 ### Versions & compatibility
 
-- App version: **1.4.0** (Android versionCode 8); desktop packages use the same version.
+- App version: **1.5.0** (Android versionCode 9); desktop packages use the same version.
 - Android package id: `com.papernotes` (kept for update compatibility), min SDK 26, target/compile SDK 36.
 - Desktop data folders remain `~/.local/share/papernotes` (Linux; Flatpak `~/.var/app/com.papernotes.PaperNotes/data/papernotes`), `~/Library/Application Support/PaperNotes` (macOS) and `%APPDATA%\PaperNotes` (Windows).
 - Attachments are stored in a private `attachments/` folder under the app data directory on both Android and desktop.
@@ -106,7 +107,7 @@ Zirek is distributed through a personal F-Droid repository hosted on GitHub Page
 
 - **Repository URL:** `https://aliyoldash.github.io/fdroid-repo/repo/`
 - **Repository fingerprint (SHA-256):** `35:30:88:F5:94:F6:B7:F3:63:4A:BD:66:85:23:38:A0:F2:EE:97:6D:B4:D3:51:D3:3D:9A:EF:1B:43:A9:26:2A`
-- The same signed release APK is attached to every [GitHub Release](https://github.com/aliyoldash/PaperNotes/releases).
+- The same signed release APK is attached to every [GitHub Release](https://github.com/aliyoldash/zireknote/releases).
 
 If you added the repository before this update, remove and re-add it once because the repository index is signed with a renewed key; note signatures and app updates are unaffected.
 

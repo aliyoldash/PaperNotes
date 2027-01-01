@@ -244,6 +244,11 @@ interface Strings {
     val stopRecording: String
     val recordingAudio: String
     val formatTools: String
+    val commandPalette: String
+    val commandPaletteHint: String
+    val actionSearch: String
+    val actionFolders: String
+    val actionCommands: String
     val imagesHeader: String
     val imageCaptionHint: String
     val removeImage: String

@@ -7,7 +7,7 @@ val appVersion: String = Regex("versionName\\s*=\\s*\"([^\"]+)\"")
     .find(project.file("../app/build.gradle.kts").readText())
     ?.groupValues
     ?.get(1)
-    ?: "1.4.0"
+    ?: "1.5.0"
 
 plugins {
     id("org.jetbrains.kotlin.jvm")

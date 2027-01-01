@@ -1,0 +1,5 @@
+Sürüm 1.5.0
+- Komut paleti: şimşek simgesine dokun; notlarda ara ve Yeni not, şablonlar, klasörler, ayarlar gibi komutları çalıştır.
+- Obsidian esintili mobil alt çubuk: telefonda Ara, Klasörler ve Komutlar tek elle erişilebilir.
+- Komut paletinde aktif ve son notlar hızlı geçiş için görünür.
+- Depo adresi github.com/aliyoldash/zireknote oldu.

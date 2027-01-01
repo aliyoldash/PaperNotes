@@ -1,8 +1,8 @@
 pkgbase = papernotes-bin
 	pkgdesc = Offline notebook with lists, tables, tags, reminders, themes and fonts
-	pkgver = 1.4.0
+	pkgver = 1.5.0
 	pkgrel = 1
-	url = https://github.com/aliyoldash/PaperNotes
+	url = https://github.com/aliyoldash/zireknote
 	arch = x86_64
 	license = GPL-3.0-or-later
 	depends = gtk3
@@ -16,11 +16,11 @@ pkgbase = papernotes-bin
 	depends = fontconfig
 	depends = freetype2
 	depends = harfbuzz
-	provides = papernotes=1.4.0
+	provides = papernotes=1.5.0
 	conflicts = papernotes
 	options = !strip
 	options = !debug
-	source = PaperNotes-1.4.0-linux-x64.tar.gz::https://github.com/aliyoldash/PaperNotes/releases/download/v1.4.0/PaperNotes-1.4.0-linux-x64.tar.gz
+	source = PaperNotes-1.5.0-linux-x64.tar.gz::https://github.com/aliyoldash/zireknote/releases/download/v1.5.0/PaperNotes-1.5.0-linux-x64.tar.gz
 	sha256sums = f64967aac22d4785db46eeb5a898df069e9f73e085c594ce266a8ca9417b87b3
 
 pkgname = papernotes-bin
