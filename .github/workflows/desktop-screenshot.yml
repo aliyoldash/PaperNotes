@@ -17,7 +17,7 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
       - name: Install capture tools
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick x11-utils
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick x11-utils xdotool
       - name: Build desktop distributable
         run: ./gradlew :desktop:createDistributable -PdesktopOnly --no-daemon
       - name: Capture window on a virtual display
@@ -27,7 +27,7 @@ jobs:
           export XDG_DATA_HOME=/tmp/zirek-data
           BIN=desktop/build/compose/binaries/main/app/Zirek/bin/Zirek
 
-          Xvfb :99 -screen 0 1400x900x24 &
+          Xvfb :99 -screen 0 1400x1000x24 &
           sleep 4
 
           # First launch: let the app seed its sample notebook.
@@ -98,8 +98,17 @@ jobs:
               break
             fi
           done
-          sleep 10
+          sleep 8
           xwininfo -root -tree | grep -i zirek | head -5 || echo "no zirek window"
+          WID=$(xdotool search --name 'Zirek' | head -1 || true)
+          if [ -n "$WID" ]; then
+            xdotool windowmove "$WID" 40 20
+            xdotool windowsize "$WID" 1200 940
+            echo "resized window $WID to 1200x940"
+          else
+            echo "window id not found; keeping default size"
+          fi
+          sleep 8
           import -window root zirek-desktop-root.png
           kill $APP 2>/dev/null || true
           sleep 1
