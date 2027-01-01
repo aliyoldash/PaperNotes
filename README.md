@@ -10,6 +10,40 @@ No network permission is requested and the app never sends anything on its own. 
 
 > The Android package id (`com.papernotes`) and signing key are unchanged, so existing installs keep receiving updates.
 
+## Installation
+
+**Download: [latest release](https://github.com/aliyoldash/zireknote/releases/latest) · [all releases](https://github.com/aliyoldash/zireknote/releases)**
+
+> En güncel sürüm ve tüm kurulum dosyaları doğrudan **[Releases](https://github.com/aliyoldash/zireknote/releases/latest)** sayfasında. Aşağıda hangi dosyayı seçeceğiniz yazıyor.
+
+Every installer for every platform is a file on the Releases page. File names follow `zireknote-<version>-<platform>` (shown below for 1.0; later releases use the same names with the new version).
+
+| Platform | File on the Releases page | What to do |
+| --- | --- | --- |
+| **Android** | `zireknote-1.0-release.apk` | Download, open it, and allow *Install unknown apps* when Android asks. Installing over an existing Zirek updates it. |
+| **Linux** | `.AppImage` · `.deb` · `.rpm` · `.tar.gz` · `.flatpak` · `.pkg.tar.zst` | AppImage: `chmod +x zireknote-1.0-linux-x64.AppImage && ./zireknote-1.0-linux-x64.AppImage`. DEB/RPM: open with your software centre or `sudo apt install ./…deb` / `sudo dnf install ./….rpm`. Flatpak: `flatpak install --user zireknote-1.0-linux-x64.flatpak`. Arch: `sudo pacman -U zireknote-1.0-linux-x64.pkg.tar.zst`. tar.gz: extract, then run `Zirek/bin/Zirek`. |
+| **Windows** | `.msi` · `.zip` | Run the MSI (per-user install, no administrator needed), or unzip the portable build and start `Zirek\Zirek.exe`. |
+| **macOS** | `.dmg` · `.zip` (arm64 and x64) | Open the DMG and drag **Zirek** to Applications. Pick `arm64` for Apple Silicon, `x64` for Intel. |
+
+`SHA256SUMS.txt` on the same page lists the checksum of every file.
+
+Desktop builds are not code-signed, so the first launch asks for approval:
+
+- **Windows SmartScreen:** click *More info → Run anyway*.
+- **macOS Gatekeeper:** right-click the app → *Open*, or run `xattr -dr com.apple.quarantine /Applications/Zirek.app`.
+
+### Android via F-Droid
+
+In F-Droid open *Settings → Repositories → + → Add repository by URL* and add:
+
+```
+https://aliyoldash.github.io/fdroid-repo/repo/
+```
+
+Fingerprint (SHA-256): `35:30:88:F5:94:F6:B7:F3:63:4A:BD:66:85:23:38:A0:F2:EE:97:6D:B4:D3:51:D3:3D:9A:EF:1B:43:A9:26:2A`
+
+If Zirek is already installed from this repository, the new release shows up under *Updates* — there is no need to add the repository again. The one exception is a repository added before 1 January 2027 (older index key): remove it once and add it again with the URL above.
+
 ## Highlights
 
 - **Attachments — images, files and voice notes** — inside a note, tap the **paperclip button** in the bottom-right corner and choose **Image / File / Voice note**. Images are resized and stored locally; any file (PDF, document, text…) is copied into the app's private `attachments/` folder; voice notes are recorded in-app (Android requests microphone permission only when you record) and saved as `.m4a` on Android / `.wav` on desktop. File cards show name and size, open with the system app, and can be removed; image cards support a caption.
@@ -110,7 +144,7 @@ Zirek is distributed through a personal F-Droid repository hosted on GitHub Page
 - **Repository fingerprint (SHA-256):** `35:30:88:F5:94:F6:B7:F3:63:4A:BD:66:85:23:38:A0:F2:EE:97:6D:B4:D3:51:D3:3D:9A:EF:1B:43:A9:26:2A`
 - The same signed release APK is attached to every [GitHub Release](https://github.com/aliyoldash/zireknote/releases).
 
-If you added the repository before this update, remove and re-add it once because the repository index is signed with a renewed key; note signatures and app updates are unaffected.
+If you added the repository before 1 January 2027, remove it once and add it again with the URL above: the repository index was signed with an older key. The app signing key never changed, so installed apps keep receiving updates and your notes stay on the device.
 
 ## Architecture (short)
 
