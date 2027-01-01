@@ -1,7 +1,0 @@
-Sürüm 1.5.0
-- Telefondaki alt çubuk ve şimşek komut düğmesi kaldırıldı; ekran daha sade.
-- Ekler artık notun altındaki tek ataç simgesiyle ekleniyor.
-- Android'de görsel önizleme düzeltildi; yaygın görsel formatları önizleniyor, dosyalar açılıyor.
-- Notun altına küçük vurgulu açıklama alanı: sarı, yeşil, mavi, pembe veya mor seçilebilir.
-- Boş "Pick up where you left off" paneli kaldırıldı; sayfa yalnızca bir not açıkken bölünüyor.
-- Yayın paketleri artık Zirek-1.5.0-* adıyla geliyor.

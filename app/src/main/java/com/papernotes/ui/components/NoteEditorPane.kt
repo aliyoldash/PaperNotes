@@ -773,7 +773,7 @@ fun NoteEditorPane(
                         start = if (showBackButton) 22.dp else 36.dp,
                         end = if (showBackButton) 22.dp else 36.dp,
                         top = 6.dp,
-                        bottom = 72.dp,
+                        bottom = 108.dp,
                     ),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -1248,75 +1248,82 @@ fun NoteEditorPane(
                         }
                     }
 
-                    if (!readOnly) {
-                        Spacer(Modifier.height(22.dp))
-                        Surface(
-                            onClick = { insertMenuOpen = !insertMenuOpen },
-                            shape = CircleShape,
-                            color = if (insertMenuOpen) colors.primaryContainer else cardSurfaceColor(),
-                            contentColor = if (insertMenuOpen) colors.onPrimaryContainer else colors.onSurface,
-                            border = BorderStroke(1.dp, cardBorderColor(0.8f)),
+                }
+            }
+            if (!readOnly) {
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .navigationBarsPadding()
+                        .padding(end = 20.dp, bottom = 20.dp),
+                    horizontalAlignment = Alignment.End,
+                ) {
+                    AnimatedVisibility(
+                        visible = insertMenuOpen,
+                        enter = fadeIn() + slideInVertically(initialOffsetY = { it / 2 }),
+                        exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 2 }),
+                    ) {
+                        Column(
+                            modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth().padding(bottom = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Box(modifier = Modifier.size(42.dp), contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Rounded.AttachFile,
-                                    contentDescription = strings.attachmentSection,
-                                    modifier = Modifier.size(21.dp),
-                                )
-                            }
-                        }
-                        AnimatedVisibility(
-                            visible = insertMenuOpen,
-                            enter = fadeIn() + expandVertically(),
-                            exit = fadeOut() + shrinkVertically(),
-                        ) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
+                            if (attachmentSupport != null) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
-                                    if (attachmentSupport != null) {
-                                        InsertChip(Icons.Rounded.Image, strings.addImage, Modifier.weight(1f)) {
-                                            insertMenuOpen = false
-                                            addImageAttachment()
-                                        }
-                                        InsertChip(Icons.Rounded.InsertDriveFile, strings.addFile, Modifier.weight(1f)) {
-                                            insertMenuOpen = false
-                                            addFileAttachment()
-                                        }
+                                    InsertChip(Icons.Rounded.Image, strings.addImage, Modifier.weight(1f)) {
+                                        insertMenuOpen = false
+                                        addImageAttachment()
+                                    }
+                                    InsertChip(Icons.Rounded.InsertDriveFile, strings.addFile, Modifier.weight(1f)) {
+                                        insertMenuOpen = false
+                                        addFileAttachment()
                                     }
                                     InsertChip(Icons.Rounded.TableChart, strings.blockTable, Modifier.weight(1f)) {
                                         insertMenuOpen = false
                                         addTable()
                                     }
                                 }
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    InsertChip(Icons.Rounded.Checklist, strings.blockChecklist, Modifier.weight(1f)) {
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                InsertChip(Icons.Rounded.Checklist, strings.blockChecklist, Modifier.weight(1f)) {
+                                    insertMenuOpen = false
+                                    addChecklistAfter(null)
+                                }
+                                if (attachmentSupport != null) {
+                                    InsertChip(
+                                        icon = if (recordingAudio) Icons.Rounded.StopCircle else Icons.Rounded.Mic,
+                                        label = if (recordingAudio) strings.stopRecording else strings.voiceNote,
+                                        modifier = Modifier.weight(1f),
+                                    ) {
                                         insertMenuOpen = false
-                                        addChecklistAfter(null)
-                                    }
-                                    if (attachmentSupport != null) {
-                                        InsertChip(
-                                            icon = if (recordingAudio) Icons.Rounded.StopCircle else Icons.Rounded.Mic,
-                                            label = if (recordingAudio) strings.stopRecording else strings.voiceNote,
-                                            modifier = Modifier.weight(1f),
-                                        ) {
-                                            insertMenuOpen = false
-                                            toggleAudioRecording()
-                                        }
-                                    }
-                                    InsertChip(Icons.Rounded.Alarm, strings.reminder, Modifier.weight(1f)) {
-                                        insertMenuOpen = false
-                                        reminderDialogOpen = true
+                                        toggleAudioRecording()
                                     }
                                 }
+                                InsertChip(Icons.Rounded.Alarm, strings.reminder, Modifier.weight(1f)) {
+                                    insertMenuOpen = false
+                                    reminderDialogOpen = true
+                                }
                             }
+                        }
+                    }
+                    Surface(
+                        onClick = { insertMenuOpen = !insertMenuOpen },
+                        shape = RoundedCornerShape(18.dp),
+                        color = colors.primary,
+                        contentColor = colors.onPrimary,
+                        shadowElevation = 5.dp,
+                    ) {
+                        Box(modifier = Modifier.size(56.dp), contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.AttachFile,
+                                contentDescription = strings.attachmentSection,
+                                modifier = Modifier.size(24.dp),
+                            )
                         }
                     }
                 }

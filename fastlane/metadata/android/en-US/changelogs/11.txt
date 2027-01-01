@@ -1,4 +1,0 @@
-Version 1.5.1
-- Removed the coloured small-note field with the colour dots under the note. Notes are plain text again.
-- Fixed attachments in dark theme: the paperclip button and attachment cards are now clearly visible.
-- Everything else stays as in 1.5.0.

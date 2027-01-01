@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="desktop/icons/icon_128.png" alt="Zirek icon" width="96">
+  <img src="docs/logo.png" alt="Zirek logo" width="120">
 </p>
 
 # Zirek
@@ -8,13 +8,13 @@
 
 No network permission is requested and the app never sends anything on its own. If you choose to share a note, the platform share/save dialog lets you pick the destination app.
 
-> Formerly published as Paper Notes. The app display name, icon, desktop product name and documentation are now **Zirek**; the Android package id (`com.papernotes`) and signing key stay the same so existing installs keep receiving updates.
+> The Android package id (`com.papernotes`) and signing key are unchanged, so existing installs keep receiving updates.
 
 ## Highlights
 
-- **Attachments — images, files and voice notes** — inside a note, tap **+ Add → Image / File / Voice note**. Images are resized and stored locally; any file (PDF, document, text…) is copied into the app's private `attachments/` folder; voice notes are recorded in-app (Android requests microphone permission only when you record) and saved as `.m4a` on Android / `.wav` on desktop. File cards show name and size, open with the system app, and can be removed; image cards support a caption.
-- **One clear New note button** — the amber **New note** button in the note list opens an animated menu where you choose the note type: blank note, shopping list, meeting notes, journal or project plan. The same flow is used on phone, tablet and desktop.
-- **Minimal writing screen** — the editor shows only title, body and the blocks you use. Top bar keeps undo, redo, **Aa** and **⋮**; pinning, tags, duplicating, moving to a folder, sharing, archiving and trashing live in **⋮**. The **Aa** formatting bar contains heading, bold, italic, strikethrough, bulleted and numbered lists. **+ Add** at the end of the note inserts images, files, tables, checklists, voice notes and reminders.
+- **Attachments — images, files and voice notes** — inside a note, tap the **paperclip button** in the bottom-right corner and choose **Image / File / Voice note**. Images are resized and stored locally; any file (PDF, document, text…) is copied into the app's private `attachments/` folder; voice notes are recorded in-app (Android requests microphone permission only when you record) and saved as `.m4a` on Android / `.wav` on desktop. File cards show name and size, open with the system app, and can be removed; image cards support a caption.
+- **One clear New note button** — the amber **New note** button in the note list opens an animated menu where you choose the note type: blank note, shopping list, meeting notes, journal or project plan. The same flow is used on phone, tablet and desktop. The editor's paperclip button sits in the same bottom-right corner and uses the same bottom-to-top animation.
+- **Minimal writing screen** — the editor shows only title, body and the blocks you use. Top bar keeps undo, redo, **Aa** and **⋮**; pinning, tags, duplicating, moving to a folder, sharing, archiving and trashing live in **⋮**. The **Aa** formatting bar contains heading, bold, italic, strikethrough, bulleted and numbered lists. The **paperclip button** in the bottom-right corner opens an animated menu that slides up from the bottom (same motion as the New note menu) and inserts images, files, tables, checklists, voice notes and reminders.
 - **Open straight into writing** — the app starts on a blank page on every screen size (unless opened from a reminder/widget or an existing note is requested). Blank drafts left behind by an interrupted session are cleaned up; a note holding a reminder, pin or folder is never treated as an empty draft.
 - **Notes list, tags, search & sorting** — search across titles, bodies, checklists, lists and tables; filter with tag chips; pinned notes float to the top; sort by edited, created, title or manual order with drag handles and Move up / Move down. Cards show checklist progress, tags, folder and attachment/block summaries.
 - **Folders, Archive & Trash** — All Notes, user folders (create, rename, delete), Archive and Trash with restore, delete forever and Empty Trash. Undo snackbars cover archive, trash, restore and duplicate.
@@ -25,22 +25,23 @@ No network permission is requested and the app never sends anything on its own. 
 - **Share, export & backup** — share or save a note as Plain text, Markdown, CSV, HTML or JSON; export/import the whole notebook as a JSON backup from Settings.
 - **Share & export formats** — lists, tables, tags, checklists and inline (legacy) images are included in the appropriate formats; Android exports attach as proper cache files via `FileProvider`.
 - **Local Android extras** — home-screen widget with the latest note and a new-note shortcut; Quick Settings tile; reminder notifications open the referenced note.
-- **Calm design** — warm paper surfaces, serif headings, rounded cards, hand-drawn Canvas illustrations, and a new adaptive launcher icon based on a folded paper **Z** with a coral ensō circle.
+- **Calm design** — warm paper surfaces, serif headings, rounded cards, hand-drawn Canvas illustrations, and a new adaptive launcher icon: a folded cream note with a bold **Z**, an amber folded corner and a small yellow dot on a deep ink background.
 
 ## Screenshots
 
 <table>
   <tr>
-    <td width="25%"><img src="docs/screenshots/zirek-phone-list.png" alt="Zirek phone notes list with New note button"><br><sub>Telefon — not listesi ve “Yeni not” düğmesi</sub></td>
-    <td width="25%"><img src="docs/screenshots/zirek-phone-editor.png" alt="Zirek phone editor with checklist and image attachment"><br><sub>Telefon — editör, kontrol listesi ve görsel eki</sub></td>
-    <td width="50%"><img src="docs/screenshots/zirek-tablet.png" alt="Zirek tablet layout with list and editor"><br><sub>Tablet — liste + editör</sub></td>
+    <td width="25%"><img src="docs/screenshots/zirek-phone-list.png" alt="Zirek phone notes list with the New note button"><br><sub>Telefon — not listesi ve “Yeni not” düğmesi</sub></td>
+    <td width="25%"><img src="docs/screenshots/zirek-phone-editor.png" alt="Zirek phone editor with the paperclip button in the bottom-right corner"><br><sub>Telefon — editör, sağ altta ataç düğmesi</sub></td>
+    <td width="25%"><img src="docs/screenshots/zirek-phone-attach.png" alt="Zirek phone editor with the attachment menu open"><br><sub>Telefon — ataç menüsü açık</sub></td>
+    <td width="25%"><img src="docs/screenshots/zirek-tablet.png" alt="Zirek tablet layout with list and editor"><br><sub>Tablet — liste + editör</sub></td>
   </tr>
   <tr>
-    <td colspan="3"><img src="docs/screenshots/zirek-desktop.png" alt="Zirek desktop three-pane layout"><br><sub>Masaüstü — klasörler, not listesi ve editör yan yana</sub></td>
+    <td colspan="4"><img src="docs/screenshots/zirek-desktop.png" alt="Zirek desktop layout with folders, note list and editor"><br><sub>Masaüstü — klasörler, not listesi ve editör yan yana</sub></td>
   </tr>
 </table>
 
-More captures (old versions, settings, languages, share dialog) remain in `docs/screenshots/`.
+All captures are from the current release and live in `docs/screenshots/`.
 
 ## Screens & behaviour
 
@@ -48,8 +49,8 @@ More captures (old versions, settings, languages, share dialog) remain in `docs/
 | --- | --- |
 | Sidebar | Switch All Notes, folders, Archive and Trash; create a folder; rename/delete from a folder's ••• menu; open Settings. |
 | Note list | Tap a card to open; search, tag filters and sort menu; **New note** button opens the animated template chooser; the card ••• menu offers share, duplicate, pin/unpin, archive/unarchive, move to Trash, restore or delete forever. |
-| Editor | Title, body, checklist, bullets, numbered list, table, tags, reminder, images and attachments. **Aa** toggles formatting; **+ Add** inserts image, file, table, checklist, voice note or reminder; **⋮** holds pin, tags, duplicate, folder, share, archive and trash. Trashed notes open read-only with Restore / Delete forever. |
-| Voice note | Tap **+ Add → Voice note** to start recording; an inline recording banner offers **Stop recording**; the finished clip appears as an audio attachment card. |
+| Editor | Title, body, checklist, bullets, numbered list, table, tags, reminder, images and attachments. **Aa** toggles formatting; the **paperclip button** (bottom-right) inserts image, file, table, checklist, voice note or reminder; **⋮** holds pin, tags, duplicate, folder, share, archive and trash. Trashed notes open read-only with Restore / Delete forever. |
+| Voice note | Tap **paperclip → Voice note** to start recording; an inline recording banner offers **Stop recording**; the finished clip appears as an audio attachment card. |
 | Search | `Ctrl+F` on desktop focuses search; on phones the search field sits under the list title. |
 | Desktop shortcuts | `Ctrl+N` new note, `Ctrl+F` search, `Ctrl+Z` / `Ctrl+Shift+Z` / `Ctrl+Y` undo/redo, `Esc` or `Alt+Left` back. |
 | Android extras | Widget shows the latest active note with a new-note shortcut; Quick Settings tile opens a blank note. |
@@ -85,7 +86,7 @@ Desktop (Compose Multiplatform 1.7.3):
 
 ### Versions & compatibility
 
-- App version: **1.5.1** (Android versionCode 11); desktop packages use the same version.
+- App version: **1.0** (Android versionCode 12); desktop packages use the same version.
 - Android package id: `com.papernotes` (kept for update compatibility), min SDK 26, target/compile SDK 36.
 - Desktop data folders remain `~/.local/share/papernotes` (Linux; Flatpak `~/.var/app/com.papernotes.PaperNotes/data/papernotes`), `~/Library/Application Support/PaperNotes` (macOS) and `%APPDATA%\PaperNotes` (Windows).
 - Attachments are stored in a private `attachments/` folder under the app data directory on both Android and desktop.
@@ -117,7 +118,7 @@ If you added the repository before this update, remove and re-add it once becaus
 - `ui/media/AttachmentSupport.kt` — platform hook for picking images/files, recording/stopping voice notes, opening files and loading image thumbnails.
 - `AndroidPlatformHooks.kt` — Android document/photo picker, MediaRecorder voice notes, FileProvider opening, backup picker, AlarmManager reminders.
 - `desktop/` — Compose Multiplatform desktop app with AWT file dialogs, `javax.sound` WAV recording, single-instance lock, tray reminders and packaging.
-- `ui/components/NoteEditorPane.kt` — editor with Aa bar, "+ Add" insert menu, attachments section and editor dialogs.
+- `ui/components/NoteEditorPane.kt` — editor with Aa bar, paperclip insert menu, attachments section and editor dialogs.
 - `ui/components/NoteListPane.kt` — list, tags, search, sort, animated **New note** button and template menu.
 
 ## License

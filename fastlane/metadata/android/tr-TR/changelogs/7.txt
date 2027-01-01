@@ -1,7 +1,0 @@
-Sürüm 1.3.3
-- Daha sade yazma ekranı: sabitle, klasör, etiket, paylaş ve diğer işlemler ⋮ menüsüne taşındı.
-- Biçim çubuğu yalnızca Aa'ya dokununca açılıyor; madde işaretli ve numaralı listeler buraya taşındı.
-- Tek yuvarlak + düğmesi; not, hatırlatıcı, kontrol listesi, tablo ve görsel için animasyonlu kısayollar açıyor.
-- Uygulama doğrudan boş bir sayfayla açılıyor; boş taslaklar temizleniyor ve kaydedilmiyor.
-- Hatırlatıcı ve etiketler küçük rozetler olarak görünüyor; diyaloglarda düzenleniyor.
-- Not listesindeki yukarı/aşağı sıralama simgeleri düzeltildi.

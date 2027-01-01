@@ -7,7 +7,12 @@ val appVersion: String = Regex("versionName\\s*=\\s*\"([^\"]+)\"")
     .find(project.file("../app/build.gradle.kts").readText())
     ?.groupValues
     ?.get(1)
-    ?: "1.5.0"
+    ?: "1.0"
+
+// jpackage (MSI/DMG/DEB/RPM) only accepts MAJOR.MINOR.BUILD, so "1.0" is written
+// as "1.0.0" inside the desktop installers. Release asset names still use the
+// app version ("zireknote-1.0-...") because CI reads versionName directly.
+val packageVersion: String = if (appVersion.count { it == '.' } >= 2) appVersion else "$appVersion.0"
 
 plugins {
     id("org.jetbrains.kotlin.jvm")
@@ -74,7 +79,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "Zirek"
-            packageVersion = appVersion
+            packageVersion = packageVersion
             description = "Calm offline notebook with attachments, voice notes, lists, tables, tags and reminders"
             vendor = "Zirek contributors"
             copyright = "© 2026 Zirek contributors"

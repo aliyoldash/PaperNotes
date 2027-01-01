@@ -1,7 +1,0 @@
-Version 1.5.0
-- Removed the phone bottom bar and the lightning command button for a calmer screen.
-- Add attachments with a single paperclip button under the note.
-- Fixed image previews on Android; all common image formats now preview and files open.
-- New small highlight annotation under the note: pick yellow, green, blue, pink or purple.
-- No empty "Pick up where you left off" pane; the page splits only when a note is open.
-- Release packages are now named Zirek-1.5.0-*.
