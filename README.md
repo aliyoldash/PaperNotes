@@ -34,10 +34,11 @@ No network permission is requested and the app never sends anything on its own. 
     <td width="25%"><img src="docs/screenshots/zirek-phone-list.png" alt="Zirek phone notes list with the New note button"><br><sub>Telefon — not listesi ve “Yeni not” düğmesi</sub></td>
     <td width="25%"><img src="docs/screenshots/zirek-phone-editor.png" alt="Zirek phone editor with the paperclip button in the bottom-right corner"><br><sub>Telefon — editör, sağ altta ataç düğmesi</sub></td>
     <td width="25%"><img src="docs/screenshots/zirek-phone-attach.png" alt="Zirek phone editor with the attachment menu open"><br><sub>Telefon — ataç menüsü açık</sub></td>
-    <td width="25%"><img src="docs/screenshots/zirek-tablet.png" alt="Zirek tablet layout with list and editor"><br><sub>Tablet — liste + editör</sub></td>
+    <td width="25%"><img src="docs/screenshots/zirek-phone-dark.png" alt="Zirek phone editor in dark theme with an image attachment"><br><sub>Telefon — karanlık temada ek görünüyor</sub></td>
   </tr>
   <tr>
-    <td colspan="4"><img src="docs/screenshots/zirek-desktop.png" alt="Zirek desktop layout with folders, note list and editor"><br><sub>Masaüstü — klasörler, not listesi ve editör yan yana</sub></td>
+    <td width="50%" colspan="2"><img src="docs/screenshots/zirek-tablet.png" alt="Zirek tablet layout with list and editor"><br><sub>Tablet — liste + editör</sub></td>
+    <td colspan="2"><img src="docs/screenshots/zirek-desktop.png" alt="Zirek desktop layout with folders, note list and editor"><br><sub>Masaüstü — klasörler, not listesi ve editör yan yana</sub></td>
   </tr>
 </table>
 
