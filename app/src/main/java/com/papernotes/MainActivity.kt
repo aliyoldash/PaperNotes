@@ -28,6 +28,7 @@ import com.papernotes.ui.export.LocalNoteSharing
 import com.papernotes.ui.export.shareExportedNote
 import com.papernotes.ui.i18n.LocalStrings
 import com.papernotes.ui.i18n.stringsFor
+import com.papernotes.ui.media.LocalAttachmentSupport
 import com.papernotes.ui.media.LocalImageSupport
 import com.papernotes.ui.reminders.LocalReminderScheduler
 import com.papernotes.ui.theme.PaperNotesTheme
@@ -36,6 +37,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
     private lateinit var imageSupport: AndroidImageSupport
+    private lateinit var attachmentSupport: AndroidAttachmentSupport
     private lateinit var backupSupport: AndroidBackupSupport
     private lateinit var reminderScheduler: AndroidReminderScheduler
     private val newIntentTick = MutableStateFlow(0)
@@ -50,8 +52,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         imageSupport = AndroidImageSupport(this)
+        attachmentSupport = AndroidAttachmentSupport(this)
         backupSupport = AndroidBackupSupport(this)
         reminderScheduler = AndroidReminderScheduler(this)
+        val launchHasNoteIntent = intent?.getBooleanExtra(EXTRA_NEW_NOTE, false) == true ||
+            !intent?.getStringExtra(ReminderReceiver.EXTRA_OPEN_NOTE_ID).isNullOrBlank()
         setContent {
             val app = application as PaperNotesApplication
             val settingsViewModel: SettingsViewModel = viewModel {
@@ -81,6 +86,7 @@ class MainActivity : ComponentActivity() {
                         shareExportedNote(this@MainActivity, exported)
                     },
                     LocalImageSupport provides imageSupport,
+                    LocalAttachmentSupport provides attachmentSupport,
                     LocalBackupSupport provides backupSupport,
                     LocalReminderScheduler provides reminderScheduler,
                 ) {
@@ -108,6 +114,7 @@ class MainActivity : ComponentActivity() {
                         onFontChange = settingsViewModel::setFont,
                         onLanguageChange = settingsViewModel::setLanguage,
                         onTextScaleChange = settingsViewModel::setTextScale,
+                        autoOpenBlankNote = !launchHasNoteIntent,
                     )
                 }
             }

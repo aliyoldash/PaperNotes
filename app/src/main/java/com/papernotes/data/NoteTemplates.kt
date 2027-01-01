@@ -18,6 +18,7 @@ object NoteTemplates {
         sortOrder: Long,
         now: Long = System.currentTimeMillis(),
         id: String = UUID.randomUUID().toString(),
+        titleOverride: String? = null,
     ): Note {
         val base = NotesLogic.createNote(
             folderId = folderId,
@@ -25,7 +26,7 @@ object NoteTemplates {
             id = id,
             sortOrder = sortOrder,
         )
-        return when (template) {
+        val created = when (template) {
             NoteTemplate.Blank -> base
             NoteTemplate.Meeting -> base.copy(
                 title = "Meeting notes",
@@ -61,6 +62,21 @@ object NoteTemplates {
                 ),
             )
         }
+        return if (template != NoteTemplate.Blank && !titleOverride.isNullOrBlank() &&
+            created.title == defaultTitle(template)
+        ) {
+            created.copy(title = titleOverride)
+        } else {
+            created
+        }
+    }
+
+    private fun defaultTitle(template: NoteTemplate): String = when (template) {
+        NoteTemplate.Blank -> ""
+        NoteTemplate.Meeting -> "Meeting notes"
+        NoteTemplate.Shopping -> "Shopping list"
+        NoteTemplate.Journal -> "Journal"
+        NoteTemplate.Project -> "Project plan"
     }
 }
 

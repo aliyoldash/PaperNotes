@@ -6,7 +6,7 @@ object EnglishStrings : Strings {
     override val locale: Locale = Locale.ENGLISH
 
     // Brand & sidebar
-    override val appName = "Paper Notes"
+    override val appName = "Zirek"
     override val appTagline = "A quiet place to think"
     override val closeFolders = "Close folders"
     override val library = "Library"
@@ -139,7 +139,7 @@ object EnglishStrings : Strings {
     override fun deletedLine(formattedDateTime: String) = "Deleted $formattedDateTime"
 
     // Onboarding
-    override val onboardingTitle = "Welcome to Paper Notes"
+    override val onboardingTitle = "Welcome to Zirek"
     override val onboardingBody =
         "A calm notebook for lists, half-formed thoughts, " +
             "and the things you don't want to forget."
@@ -244,6 +244,13 @@ object EnglishStrings : Strings {
     override val undoAction = "Undo"
     override val redoAction = "Redo"
     override val addImage = "Add image"
+    override val attachmentSection = "Attachments"
+    override val addFile = "Add file"
+    override val addAttachment = "Add"
+    override val voiceNote = "Voice note"
+    override val stopRecording = "Stop recording"
+    override val recordingAudio = "Recording…"
+    override val formatTools = "Formatting"
     override val imagesHeader = "Images"
     override val imageCaptionHint = "Caption"
     override val removeImage = "Remove image"
@@ -259,7 +266,7 @@ object EnglishStrings : Strings {
     override val reminderInThreeHours = "In 3 hours"
     override val reminderTomorrow = "Tomorrow at 9:00"
     override val reminderNextWeek = "In 1 week"
-    override val placeholderShortcut = "Use + New note to start writing."
+    override val placeholderShortcut = "Tap + in the list to start a new note."
     override val tableRemoveColumn = "Remove column"
     override fun tableColumnLabel(index: Int) = "Column ${index + 1}"
     override val textSizeSection = "Text size"

@@ -1,0 +1,7 @@
+Sürüm 1.4.0
+- Yeni ad ve simge: Paper Notes artık Zirek; sakin lacivert ve kâğıt temalı Z işareti.
+- Ekler: nota görsel, dosya (PDF, belge, her tür dosya) ve ses kaydı ekleyin.
+- Ses kayıtları uygulama içinde, cihazda kalarak kaydedilir.
+- Yeni not için tek belirgin +; not içindeki "+ Ekle" ile görsel, dosya, tablo, kontrol listesi ve hatırlatıcı eklenir.
+- Uygulama her ekran boyutunda doğrudan boş sayfayla açılır.
+- Not işlemleri ⋮ menüsünde, biçimlendirme Aa ile açılır; boş ekranlar sadeleştirildi.

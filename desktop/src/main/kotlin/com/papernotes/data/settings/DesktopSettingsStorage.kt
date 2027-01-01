@@ -22,7 +22,7 @@ class DesktopSettingsStorage(private val dataDir: File) : SettingsStorage {
         props.setProperty(key, value)
         runCatching {
             dataDir.mkdirs()
-            file.outputStream().use { props.store(it, "Paper Notes settings") }
+            file.outputStream().use { props.store(it, "Zirek settings") }
         }
     }
 }

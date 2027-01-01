@@ -237,6 +237,13 @@ interface Strings {
     val undoAction: String
     val redoAction: String
     val addImage: String
+    val attachmentSection: String
+    val addFile: String
+    val addAttachment: String
+    val voiceNote: String
+    val stopRecording: String
+    val recordingAudio: String
+    val formatTools: String
     val imagesHeader: String
     val imageCaptionHint: String
     val removeImage: String

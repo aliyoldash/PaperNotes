@@ -1,0 +1,7 @@
+Version 1.4.0
+- New name and icon: Paper Notes is now Zirek, with a calm navy-and-paper Z mark.
+- Attachments: add images, files (PDF, documents, any file) and voice notes to a note.
+- Voice notes record right inside the app, on your device.
+- One clear + for new notes; "+ Add" inside a note inserts images, files, tables, checklists and reminders.
+- App opens straight into a blank page on every screen size.
+- Simpler note actions in the ⋮ menu; formatting bar opens with Aa; cleaner empty states.

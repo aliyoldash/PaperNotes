@@ -6,7 +6,7 @@ object SpanishStrings : Strings {
     override val locale: Locale = Locale.forLanguageTag("es")
 
     // Brand & sidebar
-    override val appName = "Notas de papel"
+    override val appName = "Zirek"
     override val appTagline = "Un lugar tranquilo para pensar"
     override val closeFolders = "Cerrar carpetas"
     override val library = "Biblioteca"
@@ -236,6 +236,13 @@ object SpanishStrings : Strings {
     override val undoAction = "Deshacer"
     override val redoAction = "Rehacer"
     override val addImage = "Añadir imagen"
+    override val attachmentSection = "Adjuntos"
+    override val addFile = "Añadir archivo"
+    override val addAttachment = "Añadir"
+    override val voiceNote = "Nota de voz"
+    override val stopRecording = "Detener grabación"
+    override val recordingAudio = "Grabando…"
+    override val formatTools = "Formato"
     override val imagesHeader = "Imágenes"
     override val imageCaptionHint = "Descripción"
     override val removeImage = "Quitar imagen"
@@ -251,7 +258,7 @@ object SpanishStrings : Strings {
     override val reminderInThreeHours = "En 3 horas"
     override val reminderTomorrow = "Mañana a las 9:00"
     override val reminderNextWeek = "En 1 semana"
-    override val placeholderShortcut = "Usa + Nueva nota para empezar a escribir."
+    override val placeholderShortcut = "Toca + en la lista para crear una nota."
     override val tableRemoveColumn = "Quitar columna"
     override fun tableColumnLabel(index: Int) = "Columna ${index + 1}"
     override val textSizeSection = "Tamaño del texto"

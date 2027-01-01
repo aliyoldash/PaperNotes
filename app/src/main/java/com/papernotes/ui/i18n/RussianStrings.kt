@@ -28,7 +28,7 @@ object RussianStrings : Strings {
     }
 
     // Brand & sidebar
-    override val appName = "Бумажные заметки"
+    override val appName = "Zirek"
     override val appTagline = "Тихое место для размышлений"
     override val closeFolders = "Закрыть папки"
     override val library = "Библиотека"
@@ -254,6 +254,13 @@ object RussianStrings : Strings {
     override val undoAction = "Отменить"
     override val redoAction = "Повторить"
     override val addImage = "Добавить изображение"
+    override val attachmentSection = "Вложения"
+    override val addFile = "Добавить файл"
+    override val addAttachment = "Добавить"
+    override val voiceNote = "Голосовая заметка"
+    override val stopRecording = "Остановить запись"
+    override val recordingAudio = "Запись…"
+    override val formatTools = "Форматирование"
     override val imagesHeader = "Изображения"
     override val imageCaptionHint = "Подпись"
     override val removeImage = "Удалить изображение"
@@ -269,7 +276,7 @@ object RussianStrings : Strings {
     override val reminderInThreeHours = "Через 3 часа"
     override val reminderTomorrow = "Завтра в 9:00"
     override val reminderNextWeek = "Через неделю"
-    override val placeholderShortcut = "Нажмите + Новая заметка, чтобы начать писать."
+    override val placeholderShortcut = "Нажмите + в списке, чтобы создать заметку."
     override val tableRemoveColumn = "Удалить столбец"
     override fun tableColumnLabel(index: Int) = "Столбец ${index + 1}"
     override val textSizeSection = "Размер текста"

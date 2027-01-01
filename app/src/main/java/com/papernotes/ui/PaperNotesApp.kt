@@ -77,6 +77,7 @@ fun PaperNotesApp(
     onLanguageChange: (AppLanguage) -> Unit = {},
     onTextScaleChange: (AppTextScale) -> Unit = {},
     searchFocusController: SearchFocusController? = null,
+    autoOpenBlankNote: Boolean = true,
 ) {
     val state by viewModel.uiState.collectAsState()
     val colors = MaterialTheme.colorScheme
@@ -118,7 +119,6 @@ fun PaperNotesApp(
     var confirmEmptyTrash by remember { mutableStateOf(false) }
     var settingsOpen by remember { mutableStateOf(false) }
     var shareTarget by remember { mutableStateOf<Note?>(null) }
-    var templateDialogOpen by remember { mutableStateOf(false) }
 
     // Surface action results (archive, trash, restore, folder changes) as snackbars with undo.
     androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -158,9 +158,20 @@ fun PaperNotesApp(
         viewModel.duplicateNote(note.id, strings.copySuffix)
     }
 
+    // Open straight into a blank page so the app is ready for writing, once per session.
+    LaunchedEffect(Unit) {
+        if (autoOpenBlankNote && state.selectedNoteId == null && state.collection == NoteCollection.All) {
+            viewModel.addNote()
+        }
+    }
+
     BoxWithConstraints(modifier = Modifier.fillMaxSize().background(colors.background)) {
         val compact = maxWidth < 700.dp
         val expanded = maxWidth >= 1000.dp
+        // Leaving the wide layout must always show the drawer closed, not half-open.
+        LaunchedEffect(expanded) {
+            if (!expanded) drawerState.snapTo(DrawerValue.Closed)
+        }
         val fabVisible = state.collection != NoteCollection.Archive &&
             state.collection != NoteCollection.Trash
         // Keep snackbars clear of the floating "New note" button.
@@ -233,12 +244,6 @@ fun PaperNotesApp(
                 }
 
                 if (compact) {
-                    // Open straight into a blank page so the app is ready for writing.
-                    LaunchedEffect(Unit) {
-                        if (state.selectedNoteId == null && state.collection == NoteCollection.All) {
-                            viewModel.addNote()
-                        }
-                    }
                     val selected = state.selectedNote
                     if (selected != null) {
                         NoteEditorPane(
@@ -258,8 +263,7 @@ fun PaperNotesApp(
                             onMoveToFolder = { folderId -> viewModel.moveToFolder(selected.id, folderId) },
                             onShare = { note -> shareTarget = note },
                             onSetReminder = { at -> viewModel.setReminder(selected.id, at) },
-                            onNewNote = newNote,
-                            onDuplicate = { draft ->
+onDuplicate = { draft ->
                                 viewModel.duplicateNote(selected.id, strings.copySuffix, draft)
                             },
                         )
@@ -270,7 +274,9 @@ fun PaperNotesApp(
                             onOpenFolders = { scope.launch { drawerState.open() } },
                             onSelectNote = selectNote,
                             onNewNote = newNote,
-                            onNewNoteTemplate = { template -> viewModel.addNote(template) },
+                            onNewNoteTemplateWithTitle = { template, title ->
+                                viewModel.addNote(template, title)
+                            },
                             onQueryChange = viewModel::setQuery,
                             onSortChange = viewModel::setSort,
                             onArchive = { viewModel.archive(it.id) },
@@ -284,7 +290,6 @@ fun PaperNotesApp(
                             onSelectTag = { viewModel.selectTag(it) },
                             onDuplicate = duplicateNote,
                             onMoveNote = { note, up -> viewModel.moveNote(note.id, up) },
-                            onOpenTemplates = { templateDialogOpen = true },
                             searchFocusRequest = searchRequest,
                         )
                     }
@@ -300,7 +305,9 @@ fun PaperNotesApp(
                             onOpenFolders = { scope.launch { drawerState.open() } },
                             onSelectNote = selectNote,
                             onNewNote = newNote,
-                            onNewNoteTemplate = { template -> viewModel.addNote(template) },
+                            onNewNoteTemplateWithTitle = { template, title ->
+                                viewModel.addNote(template, title)
+                            },
                             onQueryChange = viewModel::setQuery,
                             onSortChange = viewModel::setSort,
                             onArchive = { viewModel.archive(it.id) },
@@ -314,7 +321,6 @@ fun PaperNotesApp(
                             onSelectTag = { viewModel.selectTag(it) },
                             onDuplicate = duplicateNote,
                             onMoveNote = { note, up -> viewModel.moveNote(note.id, up) },
-                            onOpenTemplates = { templateDialogOpen = true },
                             searchFocusRequest = searchRequest,
                         )
                     }
@@ -341,8 +347,7 @@ fun PaperNotesApp(
                                 },
                                 onShare = { note -> shareTarget = note },
                                 onSetReminder = { at -> viewModel.setReminder(selected.id, at) },
-                                onNewNote = newNote,
-                                onDuplicate = { draft ->
+onDuplicate = { draft ->
                                 viewModel.duplicateNote(selected.id, strings.copySuffix, draft)
                             },
                             )
@@ -460,17 +465,6 @@ fun PaperNotesApp(
                 )
             },
             onDismiss = { settingsOpen = false },
-        )
-    }
-
-    if (templateDialogOpen) {
-        NewNoteTemplateDialog(
-            onDismiss = { templateDialogOpen = false },
-            onSelect = { template ->
-                templateDialogOpen = false
-                focusManager.clearFocus()
-                viewModel.addNote(template)
-            },
         )
     }
 

@@ -9,7 +9,7 @@ on:
       tag:
         description: "Release tag to attach the desktop builds to"
         required: true
-        default: "v1.3.3"
+        default: "v1.4.0"
 
 permissions:
   contents: write
@@ -197,7 +197,7 @@ jobs:
           (cd artifacts && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
           if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
-              --title "Paper Notes ${TAG#v}" \
-              --notes "Paper Notes ${TAG#v} desktop builds for Windows, macOS and Linux."
+              --title "Zirek ${TAG#v}" \
+              --notes "Zirek ${TAG#v} desktop builds for Windows, macOS and Linux."
           fi
           gh release upload "$TAG" artifacts/* -R "$GITHUB_REPOSITORY" --clobber

@@ -1,21 +1,16 @@
-Paper Notes is a calm, fully offline notebook for Android with a warm paper look and a sunflower-yellow accent.
+Zirek is a calm, fully offline notebook for Android and desktop with a warm paper look and a memorable navy-and-paper Z icon.
 
-Everything stays on your device unless you explicitly share it. The app does not request the Internet permission, contains no ads or trackers, and never sends your notes anywhere on its own.
+Everything stays on your device unless you explicitly share it. No Internet permission, no ads, no trackers, no account.
 
 Features:
-- Notes, folders, Archive and Trash, plus tags with tag filters
-- Free-form body text with light Markdown formatting (headings, bold, italic, strikethrough), checklists with progress, bulleted lists, numbered lists and editable tables with table column removal
-- Inline images with captions, starter note templates, duplicate note, and manual drag/up-down ordering
-- Pin notes, search titles, bodies, checklists, lists, tables and tags, and sort by edited, created, title or manual order
-- Local note reminders, automatic saving while you type, and a save status indicator
-- Archive, delete and restore with Undo
-- Appearance modes: follow the system, always light, or always dark
-- Six color themes: Paper, Gruvbox, Dracula, Nord, Solarized and Everforest
-- Four text sizes and bundled font choices: Default, Inter, Lora, Poppins and JetBrains Mono
-- Whole-notebook JSON backup export and import
-- Interface in English, Türkçe, العربية, ئۇيغۇرچە, 日本語, Русский, Français and Español, switched instantly from Settings; Arabic and Uyghur use right-to-left layouts
-- Share any note as plain text, Markdown, spreadsheet-friendly CSV (for Google Sheets or Excel), HTML, or JSON through the system share sheet, including lists, tables, tags and image captions
-- Home-screen widget showing the latest note, Quick Settings tile for a new note, and adaptive layout for phones, foldables and tablets
-- First-run sample notebook to help you get started
+- Notes, folders, Archive and Trash, tags with tag filters
+- Attachments: images, any file (PDF, documents) and voice notes recorded inside the app
+- Checklists with progress, bulleted and numbered lists, editable tables with rows and columns
+- One clear New note button that opens animated choices: blank, shopping list, meeting notes, journal or project plan
+- "+ Add" inside a note to insert images, files, tables, checklists, voice notes and reminders
+- Formatting bar with Aa: heading, bold, italic, strikethrough, bulleted and numbered lists
+- Reminders, six color themes, five bundled fonts, four text sizes
+- Eight languages: English, Türkçe, العربية, ئۇيغۇرچە, 日本語, Русский, Français, Español
+- Share and export as text, Markdown, CSV, HTML or JSON; export/import whole-notebook backup
+- Home-screen widget and Quick Settings tile on Android
 
-The interface and sample content are always available without a network connection.

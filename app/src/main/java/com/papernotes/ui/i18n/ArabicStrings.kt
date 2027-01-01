@@ -6,7 +6,7 @@ object ArabicStrings : Strings {
     override val locale: Locale = Locale.forLanguageTag("ar")
 
     // Brand & sidebar
-    override val appName = "ملاحظات ورقية"
+    override val appName = "Zirek"
     override val appTagline = "مكان هادئ للتفكير"
     override val closeFolders = "إغلاق المجلدات"
     override val library = "المكتبة"
@@ -234,6 +234,13 @@ object ArabicStrings : Strings {
     override val undoAction = "تراجع"
     override val redoAction = "إعادة"
     override val addImage = "إضافة صورة"
+    override val attachmentSection = "المرفقات"
+    override val addFile = "إضافة ملف"
+    override val addAttachment = "إضافة"
+    override val voiceNote = "ملاحظة صوتية"
+    override val stopRecording = "إيقاف التسجيل"
+    override val recordingAudio = "جارٍ التسجيل…"
+    override val formatTools = "التنسيق"
     override val imagesHeader = "الصور"
     override val imageCaptionHint = "تعليق"
     override val removeImage = "إزالة الصورة"
@@ -249,7 +256,7 @@ object ArabicStrings : Strings {
     override val reminderInThreeHours = "بعد 3 ساعات"
     override val reminderTomorrow = "غدًا الساعة 9:00"
     override val reminderNextWeek = "بعد أسبوع"
-    override val placeholderShortcut = "استخدم + ملاحظة جديدة لبدء الكتابة."
+    override val placeholderShortcut = "اضغط + في القائمة لبدء ملاحظة جديدة."
     override val tableRemoveColumn = "إزالة العمود"
     override fun tableColumnLabel(index: Int) = "العمود ${index + 1}"
     override val textSizeSection = "حجم النص"

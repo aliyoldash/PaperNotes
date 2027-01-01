@@ -6,7 +6,7 @@ object TurkishStrings : Strings {
     override val locale: Locale = Locale.forLanguageTag("tr")
 
     // Brand & sidebar
-    override val appName = "Kağıt Notlar"
+    override val appName = "Zirek"
     override val appTagline = "Düşünmek için sakin bir yer"
     override val closeFolders = "Klasörleri kapat"
     override val library = "Kütüphane"
@@ -129,7 +129,7 @@ object TurkishStrings : Strings {
     override fun deletedLine(formattedDateTime: String) = "Silindi: $formattedDateTime"
 
     // Onboarding
-    override val onboardingTitle = "Kağıt Notlar'a hoş geldiniz"
+    override val onboardingTitle = "Zirek'e hoş geldiniz"
     override val onboardingBody =
         "Listeler, yarım kalmış düşünceler ve unutmak istemediğiniz şeyler için sakin bir not defteri."
     override val onboardingWriteTitle = "Yazın"
@@ -233,6 +233,13 @@ object TurkishStrings : Strings {
     override val undoAction = "Geri al"
     override val redoAction = "Yinele"
     override val addImage = "Görsel ekle"
+    override val attachmentSection = "Ekler"
+    override val addFile = "Dosya ekle"
+    override val addAttachment = "Ekle"
+    override val voiceNote = "Ses kaydı"
+    override val stopRecording = "Kaydı durdur"
+    override val recordingAudio = "Kaydediliyor…"
+    override val formatTools = "Biçimlendirme"
     override val imagesHeader = "Görseller"
     override val imageCaptionHint = "Açıklama"
     override val removeImage = "Görseli kaldır"
@@ -248,7 +255,7 @@ object TurkishStrings : Strings {
     override val reminderInThreeHours = "3 saat sonra"
     override val reminderTomorrow = "Yarın 09:00"
     override val reminderNextWeek = "1 hafta sonra"
-    override val placeholderShortcut = "Yazmaya başlamak için + Yeni not kullan."
+    override val placeholderShortcut = "Yeni not için listedeki + düğmesine dokun."
     override val tableRemoveColumn = "Sütunu kaldır"
     override fun tableColumnLabel(index: Int) = "Sütun ${index + 1}"
     override val textSizeSection = "Metin boyutu"

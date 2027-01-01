@@ -48,6 +48,10 @@ import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.automirrored.rounded.Redo
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AttachFile
+import androidx.compose.material.icons.rounded.InsertDriveFile
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.StopCircle
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.FormatBold
@@ -116,6 +120,8 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -128,21 +134,26 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.papernotes.data.AttachmentKind
 import com.papernotes.data.ChecklistItem
 import com.papernotes.data.Folder
 import com.papernotes.data.Note
 import com.papernotes.data.NoteContent
+import com.papernotes.data.NoteAttachment
 import com.papernotes.data.NoteImage
 import com.papernotes.data.TableRow
 import com.papernotes.data.TextItem
 import com.papernotes.ui.i18n.LocalStrings
 import com.papernotes.ui.media.ImageSupport
+import com.papernotes.ui.media.AttachmentSupport
+import com.papernotes.ui.media.LocalAttachmentSupport
 import com.papernotes.ui.media.LocalImageSupport
 import com.papernotes.ui.util.formatDateTime
 import com.papernotes.ui.util.formatEditedLine
 import com.papernotes.ui.util.formatTrashedLine
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.util.Locale
 import java.util.UUID
 import kotlinx.coroutines.delay
 
@@ -170,6 +181,7 @@ private data class EditorSnapshot(
     val numbered: List<TextItem>,
     val tableRows: List<TableRow>,
     val images: List<NoteImage>,
+    val attachments: List<NoteAttachment>,
     val tags: List<String>,
 )
 
@@ -191,7 +203,6 @@ fun NoteEditorPane(
     onShare: (Note) -> Unit,
     onSetReminder: (Long?) -> Unit = {},
     onDuplicate: (NoteContent) -> Unit = {},
-    onNewNote: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -206,15 +217,18 @@ fun NoteEditorPane(
     var numbered by remember(noteId) { mutableStateOf(note.numbered) }
     var tableRows by remember(noteId) { mutableStateOf(note.tableRows) }
     var images by remember(noteId) { mutableStateOf(note.images) }
+    var attachments by remember(noteId) { mutableStateOf(note.attachments) }
     var tags by remember(noteId) { mutableStateOf(note.tags) }
     var tagInput by remember(noteId) { mutableStateOf("") }
     var formatBarOpen by remember(noteId) { mutableStateOf(false) }
-    var fabOpen by remember(noteId) { mutableStateOf(false) }
+    var insertMenuOpen by remember(noteId) { mutableStateOf(false) }
+    var recordingAudio by remember(noteId) { mutableStateOf(false) }
     var reminderDialogOpen by remember(noteId) { mutableStateOf(false) }
     var tagsDialogOpen by remember(noteId) { mutableStateOf(false) }
     var pendingFocusId by remember(noteId) { mutableStateOf<String?>(null) }
     var saveStatus by remember(noteId) { mutableStateOf(SaveStatus.Saved) }
     val imageSupport = LocalImageSupport.current
+    val attachmentSupport = LocalAttachmentSupport.current
 
     val undoStack = remember(noteId) { mutableListOf<EditorSnapshot>() }
     val redoStack = remember(noteId) { mutableListOf<EditorSnapshot>() }
@@ -235,6 +249,7 @@ fun NoteEditorPane(
         numbered = numbered,
         tableRows = tableRows,
         images = images,
+        attachments = attachments,
         tags = tags,
     )
 
@@ -261,6 +276,7 @@ fun NoteEditorPane(
         numbered = snapshot.numbered
         tableRows = snapshot.tableRows
         images = snapshot.images
+        attachments = snapshot.attachments
         tags = snapshot.tags
     }
 
@@ -295,6 +311,7 @@ fun NoteEditorPane(
             numbered = numbered,
             tableRows = tableRows,
             images = images,
+            attachments = attachments,
             tags = tags,
         ).cleaned(),
     )
@@ -311,7 +328,7 @@ fun NoteEditorPane(
     }
 
     // Autosave shortly after typing pauses.
-    LaunchedEffect(noteId, title, bodyField.text, checklist, bullets, numbered, tableRows, images, tags) {
+    LaunchedEffect(noteId, title, bodyField.text, checklist, bullets, numbered, tableRows, images, attachments, tags) {
         if (readOnly) return@LaunchedEffect
         val cleaned = NoteContent(
             title = title,
@@ -321,6 +338,7 @@ fun NoteEditorPane(
             numbered = numbered,
             tableRows = tableRows,
             images = images,
+            attachments = attachments,
             tags = tags,
         ).cleaned()
         if (cleaned == note.toContent().cleaned()) {
@@ -356,6 +374,7 @@ fun NoteEditorPane(
             note.numbered.isEmpty() &&
             note.tableRows.isEmpty() &&
             note.images.isEmpty() &&
+            note.attachments.isEmpty() &&
             note.tags.isEmpty()
         ) {
             delay(180)
@@ -532,19 +551,56 @@ fun NoteEditorPane(
         }
     }
 
-    fun pickImage() {
+    fun appendAttachment(id: String, kind: String, fileName: String, mime: String, sizeBytes: Long, durationMs: Long = 0L) {
+        recordEdit("attachment", true)
+        attachments = attachments + NoteAttachment(
+            id = id,
+            kind = kind,
+            fileName = fileName,
+            mime = mime,
+            sizeBytes = sizeBytes,
+            durationMs = durationMs,
+            createdAt = System.currentTimeMillis(),
+        )
+    }
+
+    fun addImageAttachment() {
         if (readOnly) return
-        imageSupport?.pickImage { picked ->
+        attachmentSupport?.pickImage { picked ->
             if (picked != null) {
-                recordEdit("image", true)
-                images = images + NoteImage(
-                    id = UUID.randomUUID().toString(),
-                    dataBase64 = picked.base64,
-                    mime = picked.mime,
-                    createdAt = System.currentTimeMillis(),
-                )
+                appendAttachment(picked.id, picked.kind, picked.fileName, picked.mime, picked.sizeBytes, picked.durationMs)
             }
         }
+    }
+
+    fun addFileAttachment() {
+        if (readOnly) return
+        attachmentSupport?.pickFile { picked ->
+            if (picked != null) {
+                appendAttachment(picked.id, picked.kind, picked.fileName, picked.mime, picked.sizeBytes, picked.durationMs)
+            }
+        }
+    }
+
+    fun toggleAudioRecording() {
+        if (readOnly) return
+        val support = attachmentSupport ?: return
+        if (recordingAudio) {
+            recordingAudio = false
+            support.stopRecording { picked ->
+                if (picked != null) {
+                    appendAttachment(picked.id, picked.kind, picked.fileName, picked.mime, picked.sizeBytes, picked.durationMs)
+                }
+            }
+        } else {
+            support.startRecording { started -> recordingAudio = started }
+        }
+    }
+
+    fun removeAttachment(item: NoteAttachment) {
+        recordEdit("attachment", true)
+        attachments = attachments.filterNot { it.id == item.id }
+        attachmentSupport?.deleteAttachment(item.id)
     }
 
     fun addTag(raw: String) {
@@ -678,6 +734,7 @@ fun NoteEditorPane(
                         numbered = draft.numbered,
                         tableRows = draft.tableRows,
                         images = draft.images,
+                        attachments = draft.attachments,
                         tags = draft.tags,
                         updatedAt = System.currentTimeMillis(),
                     ),
@@ -797,10 +854,6 @@ fun NoteEditorPane(
                                 onStrike = { wrapSelection("~~") },
                                 onBullets = { addBulletAfter(null) },
                                 onNumbered = { addNumberedAfter(null) },
-                                onUndo = { undo() },
-                                onRedo = { redo() },
-                                canUndo = canUndo,
-                                canRedo = canRedo,
                             )
                         }
                     }
@@ -1105,8 +1158,6 @@ fun NoteEditorPane(
                             icon = Icons.Rounded.Image,
                             title = strings.imagesHeader,
                             meta = strings.imageSummary(images.size),
-                            addLabel = if (!readOnly) strings.addImage else null,
-                            onAdd = if (!readOnly) ({ pickImage() }) else null,
                         )
                         images.forEach { image ->
                             key(image.id) {
@@ -1128,66 +1179,128 @@ fun NoteEditorPane(
                             }
                         }
                     }
-                }
-            }
-            if (!readOnly) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .navigationBarsPadding()
-                        .padding(end = 20.dp, bottom = 16.dp),
-                ) {
-                    Column(horizontalAlignment = Alignment.End) {
-                        AnimatedVisibility(
-                            visible = fabOpen,
-                            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 2 }),
-                            exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 2 }),
+
+                    if (attachments.isNotEmpty()) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(top = 20.dp, bottom = 12.dp),
+                            color = colors.outlineVariant.copy(alpha = 0.65f),
+                        )
+                        BlockHeader(
+                            icon = Icons.Rounded.AttachFile,
+                            title = strings.attachmentSection,
+                            meta = "${attachments.size}",
+                        )
+                        attachments.forEach { item ->
+                            key(item.id) {
+                                AttachmentCard(
+                                    item = item,
+                                    readOnly = readOnly,
+                                    attachmentSupport = attachmentSupport,
+                                    onOpen = { attachmentSupport?.openAttachment(item.id, item.mime) },
+                                    onCaptionChange = { caption ->
+                                        recordEdit("attachment-caption")
+                                        attachments = attachments.map {
+                                            if (it.id == item.id) it.copy(caption = caption) else it
+                                        }
+                                    },
+                                    onRemove = { removeAttachment(item) },
+                                )
+                            }
+                        }
+                    }
+
+                    if (recordingAudio) {
+                        Spacer(Modifier.height(14.dp))
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            color = colors.errorContainer,
+                            contentColor = colors.onErrorContainer,
                         ) {
-                            Column(
-                                horizontalAlignment = Alignment.End,
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            Row(
+                                modifier = Modifier.padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                FabOption(Icons.Rounded.TableChart, strings.blockTable) {
-                                    fabOpen = false
-                                    addTable()
-                                }
-                                FabOption(Icons.Rounded.Checklist, strings.blockChecklist) {
-                                    fabOpen = false
-                                    addChecklistAfter(null)
-                                }
-                                if (imageSupport != null) {
-                                    FabOption(Icons.Rounded.Image, strings.addImage) {
-                                        fabOpen = false
-                                        pickImage()
-                                    }
-                                }
-                                FabOption(Icons.Rounded.Alarm, strings.reminder) {
-                                    fabOpen = false
-                                    reminderDialogOpen = true
-                                }
-                                FabOption(Icons.Rounded.Description, strings.newNote) {
-                                    fabOpen = false
-                                    onNewNote()
+                                Icon(Icons.Rounded.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text(strings.recordingAudio, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                                TextButton(onClick = { toggleAudioRecording() }) {
+                                    Text(strings.stopRecording, color = colors.onErrorContainer)
                                 }
                             }
                         }
-                        Spacer(Modifier.height(10.dp))
-                        val rotation by animateFloatAsState(
-                            targetValue = if (fabOpen) 45f else 0f,
-                            animationSpec = tween(durationMillis = 200),
-                            label = "fabRotation",
-                        )
-                        FloatingActionButton(
-                            onClick = { fabOpen = !fabOpen },
-                            shape = CircleShape,
-                            containerColor = colors.primary,
-                            contentColor = colors.onPrimary,
+                    }
+
+                    if (!readOnly) {
+                        Spacer(Modifier.height(22.dp))
+                        Surface(
+                            onClick = { insertMenuOpen = !insertMenuOpen },
+                            shape = RoundedCornerShape(50),
+                            color = if (insertMenuOpen) colors.primaryContainer else colors.surfaceContainerLow,
+                            contentColor = if (insertMenuOpen) colors.onPrimaryContainer else colors.onSurface,
+                            border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.8f)),
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Add,
-                                contentDescription = if (fabOpen) strings.cancel else strings.newNote,
-                                modifier = Modifier.rotate(rotation),
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(strings.addAttachment, style = MaterialTheme.typography.labelLarge)
+                            }
+                        }
+                        AnimatedVisibility(
+                            visible = insertMenuOpen,
+                            enter = fadeIn() + expandVertically(),
+                            exit = fadeOut() + shrinkVertically(),
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    if (attachmentSupport != null) {
+                                        InsertChip(Icons.Rounded.Image, strings.addImage, Modifier.weight(1f)) {
+                                            insertMenuOpen = false
+                                            addImageAttachment()
+                                        }
+                                        InsertChip(Icons.Rounded.InsertDriveFile, strings.addFile, Modifier.weight(1f)) {
+                                            insertMenuOpen = false
+                                            addFileAttachment()
+                                        }
+                                    }
+                                    InsertChip(Icons.Rounded.TableChart, strings.blockTable, Modifier.weight(1f)) {
+                                        insertMenuOpen = false
+                                        addTable()
+                                    }
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    InsertChip(Icons.Rounded.Checklist, strings.blockChecklist, Modifier.weight(1f)) {
+                                        insertMenuOpen = false
+                                        addChecklistAfter(null)
+                                    }
+                                    if (attachmentSupport != null) {
+                                        InsertChip(
+                                            icon = if (recordingAudio) Icons.Rounded.StopCircle else Icons.Rounded.Mic,
+                                            label = if (recordingAudio) strings.stopRecording else strings.voiceNote,
+                                            modifier = Modifier.weight(1f),
+                                        ) {
+                                            insertMenuOpen = false
+                                            toggleAudioRecording()
+                                        }
+                                    }
+                                    InsertChip(Icons.Rounded.Alarm, strings.reminder, Modifier.weight(1f)) {
+                                        insertMenuOpen = false
+                                        reminderDialogOpen = true
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -1215,26 +1328,29 @@ fun NoteEditorPane(
 }
 
 @Composable
-private fun FabOption(
+private fun InsertChip(
     icon: ImageVector,
     label: String,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(50),
-        color = colors.surfaceContainerHigh,
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = colors.surfaceContainerLow,
         contentColor = colors.onSurface,
-        shadowElevation = 2.dp,
+        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.85f)),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
         ) {
-            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = colors.primary)
-            Spacer(Modifier.width(8.dp))
-            Text(text = label, style = MaterialTheme.typography.labelLarge)
+            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(17.dp), tint = colors.secondary)
+            Spacer(Modifier.width(6.dp))
+            Text(text = label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -1293,113 +1409,6 @@ private fun BlockHeader(
                 Spacer(Modifier.width(4.dp))
                 Text(addLabel, style = MaterialTheme.typography.labelLarge)
             }
-        }
-    }
-}
-
-@Composable
-private fun AddBlockBar(
-    onAddChecklist: () -> Unit,
-    onAddBullets: () -> Unit,
-    onAddNumbered: () -> Unit,
-    onAddTable: () -> Unit,
-    onAddImage: (() -> Unit)? = null,
-) {
-    val colors = MaterialTheme.colorScheme
-    val strings = LocalStrings.current
-    Column(modifier = Modifier.fillMaxWidth().padding(top = 20.dp)) {
-        Text(
-            text = strings.addBlockLabel.uppercase(strings.locale),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            color = colors.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(8.dp))
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                BlockChip(
-                    icon = Icons.Rounded.Checklist,
-                    label = strings.blockChecklist,
-                    onClick = onAddChecklist,
-                    modifier = Modifier.weight(1f),
-                )
-                BlockChip(
-                    icon = Icons.AutoMirrored.Rounded.FormatListBulleted,
-                    label = strings.blockBullets,
-                    onClick = onAddBullets,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                BlockChip(
-                    icon = Icons.Rounded.FormatListNumbered,
-                    label = strings.blockNumbered,
-                    onClick = onAddNumbered,
-                    modifier = Modifier.weight(1f),
-                )
-                BlockChip(
-                    icon = Icons.Rounded.TableChart,
-                    label = strings.blockTable,
-                    onClick = onAddTable,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            if (onAddImage != null) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    BlockChip(
-                        icon = Icons.Rounded.Image,
-                        label = strings.addImage,
-                        onClick = onAddImage,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Spacer(Modifier.weight(1f))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BlockChip(
-    icon: ImageVector,
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        color = colors.surfaceContainerLow,
-        contentColor = colors.onSurface,
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.85f)),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = colors.secondary,
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge)
         }
     }
 }
@@ -1636,7 +1645,10 @@ private fun EditorTopBar(
                     tint = if (canRedo) colors.onSurfaceVariant else colors.onSurfaceVariant.copy(alpha = 0.35f),
                 )
             }
-            IconButton(onClick = onToggleFormatBar) {
+            IconButton(
+                onClick = onToggleFormatBar,
+                modifier = Modifier.semantics { contentDescription = strings.formatTools },
+            ) {
                 Text(
                     text = "Aa",
                     style = MaterialTheme.typography.titleMedium,
@@ -2159,10 +2171,6 @@ private fun EditorFormattingBar(
     onStrike: () -> Unit,
     onBullets: () -> Unit,
     onNumbered: () -> Unit,
-    onUndo: () -> Unit,
-    onRedo: () -> Unit,
-    canUndo: Boolean,
-    canRedo: Boolean,
 ) {
     val colors = MaterialTheme.colorScheme
     val strings = LocalStrings.current
@@ -2188,14 +2196,6 @@ private fun EditorFormattingBar(
             Spacer(Modifier.width(4.dp))
             FormatButton(Icons.AutoMirrored.Rounded.FormatListBulleted, strings.blockBullets, onBullets)
             FormatButton(Icons.Rounded.FormatListNumbered, strings.blockNumbered, onNumbered)
-            Spacer(Modifier.width(4.dp))
-            Surface(
-                modifier = Modifier.width(1.dp).height(22.dp),
-                color = colors.outlineVariant.copy(alpha = 0.7f),
-            ) {}
-            Spacer(Modifier.width(4.dp))
-            FormatButton(Icons.AutoMirrored.Rounded.Undo, strings.undoAction, onUndo, enabled = canUndo)
-            FormatButton(Icons.AutoMirrored.Rounded.Redo, strings.redoAction, onRedo, enabled = canRedo)
         }
     }
 }
@@ -2385,6 +2385,136 @@ private fun TagsDialog(
             TextButton(onClick = onDismiss) { Text(strings.done) }
         },
     )
+}
+
+@Composable
+private fun AttachmentCard(
+    item: NoteAttachment,
+    readOnly: Boolean,
+    attachmentSupport: AttachmentSupport?,
+    onOpen: () -> Unit,
+    onCaptionChange: (String) -> Unit,
+    onRemove: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val strings = LocalStrings.current
+    val isImage = item.kind == AttachmentKind.IMAGE
+    val isAudio = item.kind == AttachmentKind.AUDIO
+    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Surface(
+            onClick = onOpen,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+            color = colors.surfaceContainerLow,
+            border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.75f)),
+        ) {
+            if (isImage) {
+                val bitmap = remember(item.id) { attachmentSupport?.loadImage(item.id) }
+                Box(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 260.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (bitmap != null) {
+                        Image(
+                            bitmap = bitmap,
+                            contentDescription = item.caption.ifBlank { item.fileName },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 260.dp).clip(RoundedCornerShape(14.dp)),
+                            contentScale = ContentScale.Fit,
+                        )
+                    } else {
+                        Text(
+                            text = strings.imagePreviewUnavailable,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                            modifier = Modifier.padding(16.dp),
+                        )
+                    }
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = if (isAudio) Icons.Rounded.Mic else Icons.Rounded.InsertDriveFile,
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp),
+                        tint = colors.secondary,
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = item.fileName.ifBlank { item.mime },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onSurface,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = buildString {
+                                append(formatFileSize(item.sizeBytes))
+                                if (item.durationMs > 0L) {
+                                    append(" · ")
+                                    append(formatDuration(item.durationMs))
+                                }
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (isImage) {
+                Box(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
+                    if (item.caption.isEmpty()) {
+                        Text(
+                            text = strings.imageCaptionHint,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant.copy(alpha = 0.55f),
+                        )
+                    }
+                    BasicTextField(
+                        value = item.caption,
+                        onValueChange = { if (!readOnly) onCaptionChange(it.replace('\n', ' ').replace('\r', ' ')) },
+                        enabled = !readOnly,
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.bodySmall.copy(color = colors.onSurfaceVariant),
+                        cursorBrush = SolidColor(colors.primary),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            } else {
+                Spacer(Modifier.weight(1f))
+            }
+            if (!readOnly) {
+                IconButton(onClick = onRemove, modifier = Modifier.size(34.dp)) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = strings.removeImage,
+                        modifier = Modifier.size(16.dp),
+                        tint = colors.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun formatFileSize(bytes: Long): String = when {
+    bytes <= 0L -> ""
+    bytes < 1024L -> "$bytes B"
+    bytes < 1024L * 1024L -> String.format(Locale.US, "%.1f KB", bytes / 1024.0)
+    else -> String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))
+}
+
+private fun formatDuration(ms: Long): String {
+    val totalSeconds = (ms / 1000L).coerceAtLeast(0L)
+    return String.format(Locale.US, "%d:%02d", totalSeconds / 60L, totalSeconds % 60L)
 }
 
 @Composable

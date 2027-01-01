@@ -63,7 +63,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -124,7 +124,7 @@ fun NoteListPane(
     onSelectTag: (String?) -> Unit = {},
     onDuplicate: (Note) -> Unit = {},
     onMoveNote: (Note, Boolean) -> Unit = { _, _ -> },
-    onOpenTemplates: () -> Unit = {},
+    onNewNoteTemplateWithTitle: (NoteTemplate, String?) -> Unit = { template, _ -> onNewNoteTemplate(template) },
     searchFocusRequest: Int = 0,
     modifier: Modifier = Modifier,
 ) {
@@ -135,6 +135,27 @@ fun NoteListPane(
     val isArchive = state.collection == NoteCollection.Archive
     val canCreate = !isTrash && !isArchive
     val tags = remember(state.data.notes) { NotesLogic.allTags(state.data.notes) }
+    val templateList = listOf(
+        NoteTemplate.Blank,
+        NoteTemplate.Shopping,
+        NoteTemplate.Meeting,
+        NoteTemplate.Journal,
+        NoteTemplate.Project,
+    )
+    fun templateLabel(template: NoteTemplate): String = when (template) {
+        NoteTemplate.Blank -> strings.newNote
+        NoteTemplate.Shopping -> strings.templateShopping
+        NoteTemplate.Meeting -> strings.templateMeeting
+        NoteTemplate.Journal -> strings.templateJournal
+        NoteTemplate.Project -> strings.templateProject
+    }
+    fun templateIcon(template: NoteTemplate) = when (template) {
+        NoteTemplate.Blank -> Icons.Rounded.Description
+        NoteTemplate.Shopping -> Icons.Rounded.Checklist
+        NoteTemplate.Meeting -> Icons.Rounded.FormatListNumbered
+        NoteTemplate.Journal -> Icons.AutoMirrored.Rounded.FormatListBulleted
+        NoteTemplate.Project -> Icons.Rounded.TableChart
+    }
 
     Box(
         modifier = modifier
@@ -173,15 +194,6 @@ fun NoteListPane(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                }
-                if (canCreate) {
-                    IconButton(onClick = onOpenTemplates) {
-                        Icon(
-                            imageVector = Icons.Rounded.Description,
-                            contentDescription = strings.templateDialogTitle,
-                            tint = colors.onSurfaceVariant,
-                        )
-                    }
                 }
                 SortMenu(current = state.sort, onSortChange = onSortChange)
                 if (isTrash && state.data.notes.any { it.isTrashed }) {
@@ -345,25 +357,11 @@ fun NoteListPane(
                         horizontalAlignment = Alignment.End,
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        ListFabOption(Icons.Rounded.Checklist, strings.templateShopping) {
-                            menuOpen = false
-                            onNewNoteTemplate(NoteTemplate.Shopping)
-                        }
-                        ListFabOption(Icons.Rounded.FormatListNumbered, strings.templateMeeting) {
-                            menuOpen = false
-                            onNewNoteTemplate(NoteTemplate.Meeting)
-                        }
-                        ListFabOption(Icons.AutoMirrored.Rounded.FormatListBulleted, strings.templateJournal) {
-                            menuOpen = false
-                            onNewNoteTemplate(NoteTemplate.Journal)
-                        }
-                        ListFabOption(Icons.Rounded.TableChart, strings.templateProject) {
-                            menuOpen = false
-                            onNewNoteTemplate(NoteTemplate.Project)
-                        }
-                        ListFabOption(Icons.Rounded.Description, strings.newNote) {
-                            menuOpen = false
-                            onNewNote()
+                        templateList.forEach { template ->
+                            ListFabOption(templateIcon(template), templateLabel(template)) {
+                                menuOpen = false
+                                onNewNoteTemplateWithTitle(template, templateLabel(template))
+                            }
                         }
                     }
                 }
@@ -373,22 +371,30 @@ fun NoteListPane(
                     animationSpec = tween(durationMillis = 200),
                     label = "listFabRotation",
                 )
-                FloatingActionButton(
+                ExtendedFloatingActionButton(
                     onClick = { menuOpen = !menuOpen },
-                    shape = CircleShape,
+                    shape = RoundedCornerShape(18.dp),
                     containerColor = colors.primary,
                     contentColor = colors.onPrimary,
                     elevation = FloatingActionButtonDefaults.elevation(
-                        defaultElevation = 6.dp,
+                        defaultElevation = 5.dp,
                         pressedElevation = 2.dp,
                     ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = if (menuOpen) strings.cancel else strings.newNote,
-                        modifier = Modifier.rotate(rotation),
-                    )
-                }
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = if (menuOpen) strings.cancel else strings.newNote,
+                            modifier = Modifier.rotate(rotation),
+                        )
+                    },
+                    text = {
+                        Text(
+                            text = strings.newNote,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    },
+                )
             }
         }
     }
@@ -998,10 +1004,10 @@ private fun EmptyListState(
                 color = colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
-            if (actionLabel != null) {
+            if (actionLabel != null && state.isSearching) {
                 Spacer(Modifier.height(20.dp))
                 Button(
-                    onClick = if (state.isSearching) onClearSearch else onNewNote,
+                    onClick = onClearSearch,
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = colors.primary,

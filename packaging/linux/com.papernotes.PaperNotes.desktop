@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Paper Notes
+Name=Zirek
 GenericName=Note Taking
 Comment=Offline notebook with lists, tables, themes and fonts
 Exec=papernotes %U

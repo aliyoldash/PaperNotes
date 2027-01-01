@@ -35,6 +35,6 @@ modules:
       - install -Dm644 LICENSE /app/share/licenses/papernotes/LICENSE
     sources:
       - type: archive
-        url: https://github.com/aliyoldash/PaperNotes/releases/download/v1.3.3/PaperNotes-1.3.3-linux-x64.tar.gz
+        url: https://github.com/aliyoldash/PaperNotes/releases/download/v1.4.0/PaperNotes-1.4.0-linux-x64.tar.gz
         sha256: 07d45ef63186b361dc65466ec41490f679567ba7e04443d7eee5c829c5059481
         strip-components: 0

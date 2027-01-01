@@ -54,6 +54,10 @@ sealed interface NotesEvent {
     ) : NotesEvent
 }
 
+/** True for an untouched page with no content, reminder, pin or folder worth keeping. */
+private fun Note.isBlankDraft(): Boolean =
+    isEmpty && !isTrashed && reminderAt == null && !isPinned && folderId == null
+
 class NotesViewModel(private val repository: NotesRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(NotesUiState(data = repository.data.value))
@@ -68,9 +72,11 @@ class NotesViewModel(private val repository: NotesRepository) : ViewModel() {
     init {
         // Blank pages left behind by an interrupted session hold no content; drop them.
         viewModelScope.launch {
-            if (_uiState.value.data.notes.any { it.isEmpty && !it.isTrashed }) {
+            if (_uiState.value.data.notes.any { it.isBlankDraft() && it.id !in draftNoteIds }) {
                 repository.mutate { data ->
-                    data.copy(notes = data.notes.filterNot { it.isEmpty && !it.isTrashed })
+                    data.copy(
+                        notes = data.notes.filterNot { it.isBlankDraft() && it.id !in draftNoteIds },
+                    )
                 }
             }
         }
@@ -136,13 +142,14 @@ class NotesViewModel(private val repository: NotesRepository) : ViewModel() {
         _uiState.update { it.copy(sort = sort) }
     }
 
-    fun addNote(template: NoteTemplate = NoteTemplate.Blank) {
+    fun addNote(template: NoteTemplate = NoteTemplate.Blank, title: String? = null) {
         val state = _uiState.value
         val folderId = (state.collection as? NoteCollection.InFolder)?.folderId
         val note = NoteTemplates.create(
             template = template,
             folderId = folderId,
             sortOrder = NotesLogic.nextSortOrder(state.data.notes),
+            titleOverride = title,
         )
         draftNoteIds += note.id
         viewModelScope.launch {
@@ -178,6 +185,7 @@ class NotesViewModel(private val repository: NotesRepository) : ViewModel() {
             numbered = content.numbered,
             tableRows = content.tableRows,
             images = content.images,
+            attachments = content.attachments,
             tags = content.tags,
             createdAt = now,
             updatedAt = now,
@@ -320,6 +328,7 @@ class NotesViewModel(private val repository: NotesRepository) : ViewModel() {
                                 numbered = cleaned.numbered,
                                 tableRows = cleaned.tableRows,
                                 images = cleaned.images,
+                                attachments = cleaned.attachments,
                                 tags = cleaned.tags,
                                 updatedAt = now,
                             )

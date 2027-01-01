@@ -21,6 +21,25 @@ data class NoteImage(
     val createdAt: Long = 0L,
 )
 
+/** A file-backed extra kept beside a note: image, document or voice recording. */
+@Serializable
+data class NoteAttachment(
+    val id: String,
+    val kind: String = AttachmentKind.FILE,
+    val fileName: String = "",
+    val mime: String = "application/octet-stream",
+    val sizeBytes: Long = 0L,
+    val durationMs: Long = 0L,
+    val caption: String = "",
+    val createdAt: Long = 0L,
+)
+
+object AttachmentKind {
+    const val IMAGE = "image"
+    const val FILE = "file"
+    const val AUDIO = "audio"
+}
+
 /** A single entry in a bulleted or numbered list. */
 @Serializable
 data class TextItem(
@@ -44,6 +63,7 @@ data class NoteContent(
     val numbered: List<TextItem> = emptyList(),
     val tableRows: List<TableRow> = emptyList(),
     val images: List<NoteImage> = emptyList(),
+    val attachments: List<NoteAttachment> = emptyList(),
     val tags: List<String> = emptyList(),
 ) {
     val hasContent: Boolean
@@ -54,6 +74,7 @@ data class NoteContent(
             numbered.any { it.text.isNotBlank() } ||
             tableRows.any { row -> row.cells.any { it.isNotBlank() } } ||
             images.isNotEmpty() ||
+            attachments.isNotEmpty() ||
             tags.isNotEmpty()
 
     fun cleaned(): NoteContent = copy(
@@ -75,6 +96,7 @@ data class Note(
     val numbered: List<TextItem> = emptyList(),
     val tableRows: List<TableRow> = emptyList(),
     val images: List<NoteImage> = emptyList(),
+    val attachments: List<NoteAttachment> = emptyList(),
     val tags: List<String> = emptyList(),
     val reminderAt: Long? = null,
     val sortOrder: Long = 0L,
@@ -112,6 +134,7 @@ data class Note(
                 ?: tableRows.asSequence()
                     .flatMap { it.cells.asSequence() }
                     .firstOrNull { it.isNotBlank() }
+                    ?: attachments.firstOrNull()?.fileName?.takeIf { it.isNotBlank() }
                     .orEmpty()
         }
 
@@ -123,6 +146,7 @@ data class Note(
         numbered = numbered,
         tableRows = tableRows,
         images = images,
+        attachments = attachments,
         tags = tags,
     )
 }

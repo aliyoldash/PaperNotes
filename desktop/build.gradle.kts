@@ -7,7 +7,7 @@ val appVersion: String = Regex("versionName\\s*=\\s*\"([^\"]+)\"")
     .find(project.file("../app/build.gradle.kts").readText())
     ?.groupValues
     ?.get(1)
-    ?: "1.3.3"
+    ?: "1.4.0"
 
 plugins {
     id("org.jetbrains.kotlin.jvm")
@@ -73,11 +73,11 @@ compose.desktop {
         mainClass = "com.papernotes.desktop.DesktopMainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Rpm)
-            packageName = "PaperNotes"
+            packageName = "Zirek"
             packageVersion = appVersion
-            description = "Offline notebook with lists, tables, tags, reminders, themes and fonts"
-            vendor = "Paper Notes contributors"
-            copyright = "© 2026 Paper Notes contributors"
+            description = "Calm offline notebook with attachments, voice notes, lists, tables, tags and reminders"
+            vendor = "Zirek contributors"
+            copyright = "© 2026 Zirek contributors"
             linux {
                 packageName = "papernotes"
                 menuGroup = "Office"
@@ -88,7 +88,7 @@ compose.desktop {
                 iconFile.set(project.file("icons/icon.icns"))
             }
             windows {
-                menuGroup = "Paper Notes"
+                menuGroup = "Zirek"
                 shortcut = true
                 iconFile.set(project.file("icons/icon.ico"))
                 perUserInstall = true

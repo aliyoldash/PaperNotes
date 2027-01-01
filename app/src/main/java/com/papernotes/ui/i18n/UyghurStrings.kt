@@ -6,7 +6,7 @@ object UyghurStrings : Strings {
     override val locale: Locale = Locale.forLanguageTag("ug")
 
     // Brand & sidebar
-    override val appName = "قەغەز خاتىرىسى"
+    override val appName = "Zirek"
     override val appTagline = "ئويلىنىش ئۈچۈن تىنچ جاي"
     override val closeFolders = "قىسقۇچلارنى تاقاش"
     override val library = "كۈتۈپخانا"
@@ -231,6 +231,13 @@ object UyghurStrings : Strings {
     override val undoAction = "يېنىۋېلىش"
     override val redoAction = "قايتىلاش"
     override val addImage = "رەسىم قوشۇش"
+    override val attachmentSection = "قوشۇمچىلار"
+    override val addFile = "ھۆججەت قوشۇش"
+    override val addAttachment = "قوشۇش"
+    override val voiceNote = "ئاۋاز خاتىرىسى"
+    override val stopRecording = "خاتىرىلەشنى توختىتىش"
+    override val recordingAudio = "خاتىرىلىنىۋاتىدۇ…"
+    override val formatTools = "فورماتلاش"
     override val imagesHeader = "رەسىملەر"
     override val imageCaptionHint = "چۈشەندۈرۈش"
     override val removeImage = "رەسىمنى ئۆچۈرۈش"
@@ -246,7 +253,7 @@ object UyghurStrings : Strings {
     override val reminderInThreeHours = "3 سائەتتىن كېيىن"
     override val reminderTomorrow = "ئەتە 9:00"
     override val reminderNextWeek = "1 ھەپتىدىن كېيىن"
-    override val placeholderShortcut = "يېزىشنى باشلاش ئۈچۈن + يېڭى خاتىرە نى ئىشلىتىڭ."
+    override val placeholderShortcut = "يېڭى خاتىرە ئۈچۈن تىزىملىكتىكى + نى بېسىڭ."
     override val tableRemoveColumn = "ئىستوننى ئۆچۈرۈش"
     override fun tableColumnLabel(index: Int) = "ئىستون ${index + 1}"
     override val textSizeSection = "خەت چوڭلۇقى"

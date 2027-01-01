@@ -14,7 +14,7 @@ object SampleData {
 
         val welcome = Note(
             id = "welcome-note",
-            title = "Welcome to Paper Notes",
+            title = "Welcome to Zirek",
             body = "A quiet place for lists, half-formed thoughts, and the things you " +
                 "don't want to forget.\n\nEverything stays on this device. Tap the yellow " +
                 "button whenever a page is waiting.",

@@ -6,7 +6,7 @@ object JapaneseStrings : Strings {
     override val locale: Locale = Locale.forLanguageTag("ja")
 
     // Brand & sidebar
-    override val appName = "ペーパーノート"
+    override val appName = "Zirek"
     override val appTagline = "考えるための静かな場所"
     override val closeFolders = "フォルダーを閉じる"
     override val library = "ライブラリ"
@@ -231,6 +231,13 @@ object JapaneseStrings : Strings {
     override val undoAction = "元に戻す"
     override val redoAction = "やり直す"
     override val addImage = "画像を追加"
+    override val attachmentSection = "添付ファイル"
+    override val addFile = "ファイルを追加"
+    override val addAttachment = "追加"
+    override val voiceNote = "音声メモ"
+    override val stopRecording = "録音を停止"
+    override val recordingAudio = "録音中…"
+    override val formatTools = "書式"
     override val imagesHeader = "画像"
     override val imageCaptionHint = "キャプション"
     override val removeImage = "画像を削除"
@@ -246,7 +253,7 @@ object JapaneseStrings : Strings {
     override val reminderInThreeHours = "3時間後"
     override val reminderTomorrow = "明日 9:00"
     override val reminderNextWeek = "1週間後"
-    override val placeholderShortcut = "+ 新しいノートから書き始めましょう。"
+    override val placeholderShortcut = "一覧の + から新しいノートを始めましょう。"
     override val tableRemoveColumn = "列を削除"
     override fun tableColumnLabel(index: Int) = "列 ${index + 1}"
     override val textSizeSection = "文字サイズ"

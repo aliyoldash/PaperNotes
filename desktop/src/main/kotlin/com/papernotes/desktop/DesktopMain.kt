@@ -1,6 +1,7 @@
 package com.papernotes.desktop
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -31,6 +32,7 @@ import com.papernotes.ui.backup.LocalBackupSupport
 import com.papernotes.ui.export.LocalNoteSharing
 import com.papernotes.ui.export.saveExportedNote
 import com.papernotes.ui.isBackNavigation
+import com.papernotes.ui.media.LocalAttachmentSupport
 import com.papernotes.ui.media.LocalImageSupport
 import com.papernotes.ui.reminders.LocalReminderScheduler
 import com.papernotes.ui.i18n.LocalStrings
@@ -38,6 +40,8 @@ import com.papernotes.ui.i18n.stringsFor
 import com.papernotes.ui.theme.PaperNotesTheme
 import java.awt.Frame
 import java.io.File
+import java.io.RandomAccessFile
+import java.nio.channels.FileLock
 
 private fun appDataDir(): File {
     val os = System.getProperty("os.name").lowercase()
@@ -61,8 +65,26 @@ private fun loadAppIcon(): BitmapPainter? = runCatching {
     BitmapPainter(org.jetbrains.skia.Image.makeFromEncoded(bytes).toComposeImageBitmap())
 }.getOrNull()
 
-fun main() = application {
-    val dataDir = remember { appDataDir() }
+/** Holds an exclusive lock for the lifetime of the process; null when another Zirek is running. */
+private fun acquireInstanceLock(dataDir: File): FileLock? = runCatching {
+    dataDir.mkdirs()
+    val raf = RandomAccessFile(File(dataDir, "zirek.lock"), "rw")
+    val channel = raf.channel
+    val lock = channel.tryLock() ?: run {
+        raf.close()
+        return@runCatching null
+    }
+    lock
+}.getOrNull()
+
+fun main() {
+    val dataDir = appDataDir()
+    val instanceLock = acquireInstanceLock(dataDir)
+    if (instanceLock == null) {
+        println("Zirek is already running.")
+        return
+    }
+    application {
     val appIcon = remember { loadAppIcon() }
     val backDispatcher = remember { BackDispatcher() }
     val notesRepository = remember { NotesRepository(NotesStore(dataDir)) }
@@ -72,10 +94,11 @@ fun main() = application {
     val settings by settingsViewModel.settings.collectAsState()
     val searchFocusController = remember { SearchFocusController() }
     val reminderScheduler = remember { DesktopReminderScheduler() }
+    val startNoteId = remember { System.getenv("ZIREK_START_NOTE") }
 
     Window(
         onCloseRequest = ::exitApplication,
-        title = "Paper Notes",
+        title = "Zirek",
         icon = appIcon,
         state = rememberWindowState(width = 1180.dp, height = 800.dp),
         onPreviewKeyEvent = { event ->
@@ -95,6 +118,9 @@ fun main() = application {
     ) {
         val frame = window as? Frame
         val imageSupport = remember(frame) { DesktopImageSupport { frame } }
+        val attachmentSupport = remember(frame, dataDir) {
+            DesktopAttachmentSupport({ frame }, File(dataDir, "attachments"))
+        }
         val backupSupport = remember(frame) { DesktopBackupSupport { frame } }
         PaperNotesTheme(
             themeMode = settings.themeMode,
@@ -112,9 +138,13 @@ fun main() = application {
                 },
                 LocalNoteSharing provides { exported -> saveExportedNote(exported, frame) },
                 LocalImageSupport provides imageSupport,
+                LocalAttachmentSupport provides attachmentSupport,
                 LocalBackupSupport provides backupSupport,
                 LocalReminderScheduler provides reminderScheduler,
             ) {
+                LaunchedEffect(startNoteId) {
+                    if (!startNoteId.isNullOrBlank()) notesViewModel.selectNote(startNoteId)
+                }
                 PaperNotesApp(
                     viewModel = notesViewModel,
                     settings = settings,
@@ -124,8 +154,10 @@ fun main() = application {
                     onLanguageChange = settingsViewModel::setLanguage,
                     onTextScaleChange = settingsViewModel::setTextScale,
                     searchFocusController = searchFocusController,
+                    autoOpenBlankNote = System.getenv("ZIREK_START_BLANK") != "0" && startNoteId.isNullOrBlank(),
                 )
             }
         }
     }
+}
 }

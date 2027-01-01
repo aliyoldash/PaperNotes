@@ -1,21 +1,16 @@
-Kağıt Notlar, sıcak bir kağıt görünümü ve ayçiçeği sarısı vurgularla tasarlanmış, tamamen çevrimdışı çalışan sakin bir Android not defteridir.
+Zirek, sıcak kâğıt görünümlü, tamamen çevrimdışı çalışan sade bir not defteridir; Android ve masaüstünde aynı deneyimi sunar.
 
-Siz açıkça paylaşmadıkça her şey cihazınızda kalır. Uygulama İnternet izni istemez, reklam veya izleyici içermez ve notlarınızı kendiliğinden hiçbir yere göndermez.
+Açıkça paylaşmadığın sürece her şey cihazında kalır. İnternet izni yok, reklam yok, takip yok, hesap yok.
 
 Özellikler:
-- Notlar, klasörler, Arşiv ve Çöp Kutusu; ayrıca etiketler ve etiket filtreleri
-- Hafif Markdown biçimlendirmeli serbest metin (başlık, kalın, italik, üstü çizili), ilerleme göstergeli kontrol listeleri, madde işaretli listeler, numaralı listeler ve sütun kaldırılabilen düzenlenebilir tablolar
-- Açıklamalı satır içi resimler, hazır not şablonları, notu çoğaltma ve elle sürükle/yukarı-aşağı sıralama
-- Notları sabitleme; başlık, gövde, kontrol listeleri, listeler, tablolar ve etiketlerde arama; düzenlenme, oluşturulma, başlık veya elle sıralama
-- Yerel not hatırlatıcıları, yazarken otomatik kaydetme ve kayıt durumu göstergesi
-- Geri Al desteğiyle arşivleme, silme ve geri yükleme
-- Görünüm modları: sistemi izle, her zaman açık veya her zaman koyu
-- Altı renk teması: Kağıt, Gruvbox, Dracula, Nord, Solarized ve Everforest
-- Dört yazı boyutu ve paketlenmiş yazı tipi seçenekleri: Varsayılan, Inter, Lora, Poppins ve JetBrains Mono
-- Tüm defter için JSON yedek dışa ve içe aktarma
-- İngilizce, Türkçe, العربية, ئۇيغۇرچە, 日本語, Русский, Français ve Español dillerinde, Ayarlar'dan anında değiştirilebilen arayüz; Arapça ve Uygurca sağdan sola düzen kullanır
-- Herhangi bir notu sistem paylaşım menüsüyle düz metin, Markdown, Google E-Tablolar veya Excel için CSV, HTML ya da JSON olarak paylaşma; listeler, tablolar, etiketler ve resim açıklamaları da dahil
-- Son notu gösteren ana ekran bileşeni, hızlı yeni not kutucuğu ve telefonlar, katlanabilir cihazlar ve tabletler için uyarlanabilir düzen
-- Başlamanıza yardımcı olan ilk kullanım örnek not defteri
+- Notlar, klasörler, Arşiv ve Çöp Kutusu, etiketler ve etiket filtreleri
+- Ekler: görseller, her tür dosya (PDF, belgeler) ve uygulama içinde kaydedilen sesli notlar
+- İlerlemeli kontrol listeleri, madde işaretli ve numaralı listeler, satır/sütun düzenlenebilir tablolar
+- Animasyonlu seçenekler açan tek "Yeni not" düğmesi: boş not, alışveriş listesi, toplantı notları, günlük veya proje planı
+- Not içinde "+ Ekle": görsel, dosya, tablo, kontrol listesi, ses kaydı ve hatırlatıcı
+- Aa ile açılan biçimlendirme çubuğu: başlık, kalın, italik, üstü çizili, listeler
+- Hatırlatıcılar, altı renk teması, beş yazı tipi, dört metin boyutu
+- Sekiz dil: Türkçe, English, العربية, ئۇيغۇرچە, 日本語, Русский, Français, Español
+- Metin, Markdown, CSV, HTML veya JSON olarak paylaşma ve dışa aktarma; defter yedeği alma/geri yükleme
+- Android'de ana ekran widget'ı ve Hızlı Ayarlar kutucuğu
 
-Arayüz ve örnek içerik her zaman ağ bağlantısı olmadan kullanılabilir.
