@@ -243,6 +243,7 @@ object UyghurStrings : Strings {
     override val actionSearch = "ئىزدەش"
     override val actionFolders = "ھۆججەت قىسقۇچلار"
     override val actionCommands = "بۇيرۇقلار"
+    override val annotationHint = "كىچىك ئەسكەرتىش قوشۇش…"
     override val imagesHeader = "رەسىملەر"
     override val imageCaptionHint = "چۈشەندۈرۈش"
     override val removeImage = "رەسىمنى ئۆچۈرۈش"

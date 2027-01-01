@@ -245,6 +245,7 @@ object TurkishStrings : Strings {
     override val actionSearch = "Ara"
     override val actionFolders = "Klasörler"
     override val actionCommands = "Komutlar"
+    override val annotationHint = "Küçük bir açıklama ekle…"
     override val imagesHeader = "Görseller"
     override val imageCaptionHint = "Açıklama"
     override val removeImage = "Görseli kaldır"

@@ -65,6 +65,8 @@ data class NoteContent(
     val images: List<NoteImage> = emptyList(),
     val attachments: List<NoteAttachment> = emptyList(),
     val tags: List<String> = emptyList(),
+    val annotation: String = "",
+    val annotationColor: String = "yellow",
 ) {
     val hasContent: Boolean
         get() = title.isNotBlank() ||
@@ -75,6 +77,7 @@ data class NoteContent(
             tableRows.any { row -> row.cells.any { it.isNotBlank() } } ||
             images.isNotEmpty() ||
             attachments.isNotEmpty() ||
+            annotation.isNotBlank() ||
             tags.isNotEmpty()
 
     fun cleaned(): NoteContent = copy(
@@ -98,6 +101,8 @@ data class Note(
     val images: List<NoteImage> = emptyList(),
     val attachments: List<NoteAttachment> = emptyList(),
     val tags: List<String> = emptyList(),
+    val annotation: String = "",
+    val annotationColor: String = "yellow",
     val reminderAt: Long? = null,
     val sortOrder: Long = 0L,
     val folderId: String? = null,
@@ -148,6 +153,8 @@ data class Note(
         images = images,
         attachments = attachments,
         tags = tags,
+        annotation = annotation,
+        annotationColor = annotationColor,
     )
 }
 

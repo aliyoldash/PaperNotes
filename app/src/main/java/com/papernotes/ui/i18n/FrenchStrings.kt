@@ -252,6 +252,7 @@ object FrenchStrings : Strings {
     override val actionSearch = "Rechercher"
     override val actionFolders = "Dossiers"
     override val actionCommands = "Commandes"
+    override val annotationHint = "Ajouter une petite note…"
     override val imagesHeader = "Images"
     override val imageCaptionHint = "Légende"
     override val removeImage = "Supprimer l’image"

@@ -21,9 +21,9 @@ modules:
       no-debuginfo: true
     build-commands:
       - install -d /app/papernotes
-      - cp -a PaperNotes/. /app/papernotes/
+      - cp -a Zirek/. /app/papernotes/
       - install -d /app/bin
-      - ln -s /app/papernotes/bin/PaperNotes /app/bin/papernotes
+      - ln -s /app/papernotes/bin/Zirek /app/bin/papernotes
       - install -Dm644 share/applications/com.papernotes.PaperNotes.desktop /app/share/applications/com.papernotes.PaperNotes.desktop
       - install -Dm644 share/metainfo/com.papernotes.PaperNotes.metainfo.xml /app/share/metainfo/com.papernotes.PaperNotes.metainfo.xml
       - install -Dm644 share/icons/hicolor/512x512/apps/com.papernotes.PaperNotes.png /app/share/icons/hicolor/512x512/apps/com.papernotes.PaperNotes.png
@@ -35,6 +35,6 @@ modules:
       - install -Dm644 LICENSE /app/share/licenses/papernotes/LICENSE
     sources:
       - type: archive
-        url: https://github.com/aliyoldash/zireknote/releases/download/v1.5.0/PaperNotes-1.5.0-linux-x64.tar.gz
+        url: https://github.com/aliyoldash/zireknote/releases/download/v1.5.0/Zirek-1.5.0-linux-x64.tar.gz
         sha256: 79a66ad9074918f59034495fbd16cdb0f9c17d1c9d07737cc1960e826dae0fd5
         strip-components: 0

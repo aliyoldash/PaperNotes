@@ -248,6 +248,7 @@ object SpanishStrings : Strings {
     override val actionSearch = "Buscar"
     override val actionFolders = "Carpetas"
     override val actionCommands = "Comandos"
+    override val annotationHint = "Añadir una nota pequeña…"
     override val imagesHeader = "Imágenes"
     override val imageCaptionHint = "Descripción"
     override val removeImage = "Quitar imagen"

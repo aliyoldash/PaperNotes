@@ -246,6 +246,7 @@ object ArabicStrings : Strings {
     override val actionSearch = "بحث"
     override val actionFolders = "المجلدات"
     override val actionCommands = "الأوامر"
+    override val annotationHint = "أضف ملاحظة صغيرة…"
     override val imagesHeader = "الصور"
     override val imageCaptionHint = "تعليق"
     override val removeImage = "إزالة الصورة"

@@ -110,7 +110,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -183,6 +185,8 @@ private data class EditorSnapshot(
     val images: List<NoteImage>,
     val attachments: List<NoteAttachment>,
     val tags: List<String>,
+    val annotation: String,
+    val annotationColor: String,
 )
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -219,6 +223,8 @@ fun NoteEditorPane(
     var images by remember(noteId) { mutableStateOf(note.images) }
     var attachments by remember(noteId) { mutableStateOf(note.attachments) }
     var tags by remember(noteId) { mutableStateOf(note.tags) }
+    var annotation by remember(noteId) { mutableStateOf(note.annotation) }
+    var annotationColor by remember(noteId) { mutableStateOf(note.annotationColor.ifBlank { "yellow" }) }
     var tagInput by remember(noteId) { mutableStateOf("") }
     var formatBarOpen by remember(noteId) { mutableStateOf(false) }
     var insertMenuOpen by remember(noteId) { mutableStateOf(false) }
@@ -251,6 +257,8 @@ fun NoteEditorPane(
         images = images,
         attachments = attachments,
         tags = tags,
+        annotation = annotation,
+        annotationColor = annotationColor,
     )
 
     fun recordEdit(source: String, force: Boolean = false) {
@@ -278,6 +286,8 @@ fun NoteEditorPane(
         images = snapshot.images
         attachments = snapshot.attachments
         tags = snapshot.tags
+        annotation = snapshot.annotation
+        annotationColor = snapshot.annotationColor
     }
 
     fun undo() {
@@ -313,6 +323,8 @@ fun NoteEditorPane(
             images = images,
             attachments = attachments,
             tags = tags,
+            annotation = annotation,
+            annotationColor = annotationColor,
         ).cleaned(),
     )
     val currentNote = rememberUpdatedState(note)
@@ -328,7 +340,7 @@ fun NoteEditorPane(
     }
 
     // Autosave shortly after typing pauses.
-    LaunchedEffect(noteId, title, bodyField.text, checklist, bullets, numbered, tableRows, images, attachments, tags) {
+    LaunchedEffect(noteId, title, bodyField.text, checklist, bullets, numbered, tableRows, images, attachments, tags, annotation, annotationColor) {
         if (readOnly) return@LaunchedEffect
         val cleaned = NoteContent(
             title = title,
@@ -340,6 +352,8 @@ fun NoteEditorPane(
             images = images,
             attachments = attachments,
             tags = tags,
+            annotation = annotation,
+            annotationColor = annotationColor,
         ).cleaned()
         if (cleaned == note.toContent().cleaned()) {
             saveStatus = SaveStatus.Saved
@@ -375,7 +389,8 @@ fun NoteEditorPane(
             note.tableRows.isEmpty() &&
             note.images.isEmpty() &&
             note.attachments.isEmpty() &&
-            note.tags.isEmpty()
+            note.tags.isEmpty() &&
+            note.annotation.isBlank()
         ) {
             delay(180)
             runCatching { titleFocus.requestFocus() }
@@ -736,6 +751,8 @@ fun NoteEditorPane(
                         images = draft.images,
                         attachments = draft.attachments,
                         tags = draft.tags,
+                        annotation = draft.annotation,
+                        annotationColor = draft.annotationColor,
                         updatedAt = System.currentTimeMillis(),
                     ),
                 )
@@ -894,6 +911,64 @@ fun NoteEditorPane(
                             }
                         },
                     )
+
+                    if (!readOnly || annotation.isNotBlank()) {
+                        Spacer(Modifier.height(10.dp))
+                        val dark = colors.surface.luminance() < 0.5f
+                        val accent = annotationPalette(annotationColor)
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            color = accent.copy(alpha = if (dark) 0.22f else 0.38f),
+                            contentColor = colors.onSurface,
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)) {
+                                Box(modifier = Modifier.fillMaxWidth()) {
+                                    if (annotation.isEmpty() && !readOnly) {
+                                        Text(
+                                            text = strings.annotationHint,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = colors.onSurfaceVariant.copy(alpha = 0.6f),
+                                        )
+                                    }
+                                    BasicTextField(
+                                        value = annotation,
+                                        onValueChange = {
+                                            if (!readOnly) {
+                                                recordEdit("annotation")
+                                                annotation = it
+                                            }
+                                        },
+                                        enabled = !readOnly,
+                                        textStyle = MaterialTheme.typography.bodySmall.copy(color = colors.onSurface),
+                                        cursorBrush = SolidColor(colors.primary),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                                if (!readOnly) {
+                                    Spacer(Modifier.height(6.dp))
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        listOf("yellow", "green", "blue", "pink", "purple").forEach { name ->
+                                            val selected = annotationColor == name
+                                            Surface(
+                                                onClick = {
+                                                    annotationColor = name
+                                                    recordEdit("annotation-color", true)
+                                                },
+                                                shape = CircleShape,
+                                                color = annotationPalette(name),
+                                                border = if (selected) BorderStroke(2.dp, colors.onSurface) else null,
+                                                modifier = Modifier.size(18.dp),
+                                            ) {}
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
 
                     if (note.reminderAt != null) {
                         Spacer(Modifier.height(12.dp))
@@ -1235,18 +1310,17 @@ fun NoteEditorPane(
                         Spacer(Modifier.height(22.dp))
                         Surface(
                             onClick = { insertMenuOpen = !insertMenuOpen },
-                            shape = RoundedCornerShape(50),
+                            shape = CircleShape,
                             color = if (insertMenuOpen) colors.primaryContainer else colors.surfaceContainerLow,
-                            contentColor = if (insertMenuOpen) colors.onPrimaryContainer else colors.onSurface,
+                            contentColor = if (insertMenuOpen) colors.onPrimaryContainer else colors.onSecondary,
                             border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.8f)),
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(strings.addAttachment, style = MaterialTheme.typography.labelLarge)
+                            Box(modifier = Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Rounded.AttachFile,
+                                    contentDescription = strings.attachmentSection,
+                                    modifier = Modifier.size(21.dp),
+                                )
                             }
                         }
                         AnimatedVisibility(
@@ -2503,6 +2577,14 @@ private fun AttachmentCard(
             }
         }
     }
+}
+
+private fun annotationPalette(name: String): Color = when (name) {
+    "green" -> Color(0xFF9BD67A)
+    "blue" -> Color(0xFF7FB8F0)
+    "pink" -> Color(0xFFF29BC0)
+    "purple" -> Color(0xFFB8A0F0)
+    else -> Color(0xFFF5D45C)
 }
 
 private fun formatFileSize(bytes: Long): String = when {

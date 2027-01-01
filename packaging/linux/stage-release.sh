@@ -17,9 +17,8 @@ fi
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 
-mkdir -p "$STAGE/PaperNotes" "$STAGE/share/applications" "$STAGE/share/metainfo"
-cp -a "$APP_IMAGE/." "$STAGE/PaperNotes/"
-ln -s Zirek "$STAGE/PaperNotes/bin/PaperNotes"
+mkdir -p "$STAGE/Zirek" "$STAGE/share/applications" "$STAGE/share/metainfo"
+cp -a "$APP_IMAGE/." "$STAGE/Zirek/"
 install -m644 "$ROOT/packaging/linux/com.papernotes.PaperNotes.desktop" \
     "$STAGE/share/applications/com.papernotes.PaperNotes.desktop"
 install -m644 "$ROOT/packaging/linux/com.papernotes.PaperNotes.metainfo.xml" \
@@ -31,7 +30,7 @@ done
 install -m644 "$ROOT/LICENSE" "$STAGE/LICENSE"
 
 mkdir -p "$OUT_DIR"
-ARCHIVE="$OUT_DIR/PaperNotes-${VERSION}-linux-x64.tar.gz"
+ARCHIVE="$OUT_DIR/Zirek-${VERSION}-linux-x64.tar.gz"
 tar --sort=name --mtime='UTC 2026-01-01' --owner=0 --group=0 --numeric-owner \
     -czf "$ARCHIVE" -C "$STAGE" .
 echo "$ARCHIVE"

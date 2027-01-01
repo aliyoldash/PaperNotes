@@ -10,14 +10,14 @@ depends=('gtk3' 'alsa-lib' 'libxtst' 'libxrender' 'libxi' 'libxrandr' 'libxcurso
 provides=("papernotes=$pkgver")
 conflicts=('papernotes')
 options=('!strip' '!debug')
-source=("PaperNotes-${pkgver}-linux-x64.tar.gz::https://github.com/aliyoldash/zireknote/releases/download/v${pkgver}/PaperNotes-${pkgver}-linux-x64.tar.gz")
+source=("Zirek-${pkgver}-linux-x64.tar.gz::https://github.com/aliyoldash/zireknote/releases/download/v${pkgver}/Zirek-${pkgver}-linux-x64.tar.gz")
 sha256sums=('79a66ad9074918f59034495fbd16cdb0f9c17d1c9d07737cc1960e826dae0fd5')
 
 package() {
     install -d "$pkgdir/opt/papernotes"
-    cp -a "$srcdir/PaperNotes/." "$pkgdir/opt/papernotes/"
+    cp -a "$srcdir/Zirek/." "$pkgdir/opt/papernotes/"
     install -d "$pkgdir/usr/bin"
-    ln -s /opt/papernotes/bin/PaperNotes "$pkgdir/usr/bin/papernotes"
+    ln -s /opt/papernotes/bin/Zirek "$pkgdir/usr/bin/papernotes"
 
     install -Dm644 "$srcdir/share/applications/com.papernotes.PaperNotes.desktop" \
         "$pkgdir/usr/share/applications/com.papernotes.PaperNotes.desktop"

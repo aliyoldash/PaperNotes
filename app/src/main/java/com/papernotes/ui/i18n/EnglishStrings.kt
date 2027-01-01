@@ -256,6 +256,7 @@ object EnglishStrings : Strings {
     override val actionSearch = "Search"
     override val actionFolders = "Folders"
     override val actionCommands = "Commands"
+    override val annotationHint = "Add a small note…"
     override val imagesHeader = "Images"
     override val imageCaptionHint = "Caption"
     override val removeImage = "Remove image"

@@ -13,7 +13,6 @@ No network permission is requested and the app never sends anything on its own. 
 ## Highlights
 
 - **Attachments — images, files and voice notes** — inside a note, tap **+ Add → Image / File / Voice note**. Images are resized and stored locally; any file (PDF, document, text…) is copied into the app's private `attachments/` folder; voice notes are recorded in-app (Android requests microphone permission only when you record) and saved as `.m4a` on Android / `.wav` on desktop. File cards show name and size, open with the system app, and can be removed; image cards support a caption.
-- **Command palette & Obsidian-inspired mobile bar** — the lightning action in the list opens a command palette where you type to search notes or run commands: new note, shopping/meeting/journal/project templates, folders and settings. On phones a calm bottom bar puts **Search**, **Folders** and **Commands** under your thumb. The patterns were derived with REA (`rea-agents`) from Obsidian 1.16.2: its `.mobile-navbar-actions` (back/forward, quick switcher, + menu, tabs, menu) and `.mobile-toolbar` command strip.
 - **One clear New note button** — the amber **New note** button in the note list opens an animated menu where you choose the note type: blank note, shopping list, meeting notes, journal or project plan. The same flow is used on phone, tablet and desktop.
 - **Minimal writing screen** — the editor shows only title, body and the blocks you use. Top bar keeps undo, redo, **Aa** and **⋮**; pinning, tags, duplicating, moving to a folder, sharing, archiving and trashing live in **⋮**. The **Aa** formatting bar contains heading, bold, italic, strikethrough, bulleted and numbered lists. **+ Add** at the end of the note inserts images, files, tables, checklists, voice notes and reminders.
 - **Open straight into writing** — the app starts on a blank page on every screen size (unless opened from a reminder/widget or an existing note is requested). Blank drafts left behind by an interrupted session are cleaned up; a note holding a reminder, pin or folder is never treated as an empty draft.
@@ -86,7 +85,7 @@ Desktop (Compose Multiplatform 1.7.3):
 
 ### Versions & compatibility
 
-- App version: **1.5.0** (Android versionCode 9); desktop packages use the same version.
+- App version: **1.5.0** (Android versionCode 10); desktop packages use the same version.
 - Android package id: `com.papernotes` (kept for update compatibility), min SDK 26, target/compile SDK 36.
 - Desktop data folders remain `~/.local/share/papernotes` (Linux; Flatpak `~/.var/app/com.papernotes.PaperNotes/data/papernotes`), `~/Library/Application Support/PaperNotes` (macOS) and `%APPDATA%\PaperNotes` (Windows).
 - Attachments are stored in a private `attachments/` folder under the app data directory on both Android and desktop.

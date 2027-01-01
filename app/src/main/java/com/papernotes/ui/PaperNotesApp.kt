@@ -46,7 +46,6 @@ import com.papernotes.data.settings.AppSettings
 import com.papernotes.data.settings.AppTextScale
 import com.papernotes.data.settings.AppTheme
 import com.papernotes.data.settings.ThemeMode
-import com.papernotes.ui.components.CommandPaletteDialog
 import com.papernotes.ui.components.ConfirmDialog
 import com.papernotes.ui.components.EditorPlaceholder
 import com.papernotes.ui.components.FolderNameDialog
@@ -120,7 +119,6 @@ fun PaperNotesApp(
     var confirmEmptyTrash by remember { mutableStateOf(false) }
     var settingsOpen by remember { mutableStateOf(false) }
     var shareTarget by remember { mutableStateOf<Note?>(null) }
-    var commandPaletteOpen by remember { mutableStateOf(false) }
 
     // Surface action results (archive, trash, restore, folder changes) as snackbars with undo.
     androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -279,8 +277,6 @@ onDuplicate = { draft ->
                             onNewNoteTemplateWithTitle = { template, title ->
                                 viewModel.addNote(template, title)
                             },
-                            onOpenCommandPalette = { commandPaletteOpen = true },
-                            showBottomBar = true,
                             onQueryChange = viewModel::setQuery,
                             onSortChange = viewModel::setSort,
                             onArchive = { viewModel.archive(it.id) },
@@ -298,9 +294,16 @@ onDuplicate = { draft ->
                         )
                     }
                 } else {
+                    val selectedNote = state.selectedNote
                     Box(
                         modifier = Modifier
-                            .width(if (expanded) 372.dp else 336.dp)
+                            .then(
+                                if (selectedNote == null) {
+                                    Modifier.weight(1f)
+                                } else {
+                                    Modifier.width(if (expanded) 372.dp else 336.dp)
+                                },
+                            )
                             .fillMaxHeight(),
                     ) {
                         NoteListPane(
@@ -312,7 +315,6 @@ onDuplicate = { draft ->
                             onNewNoteTemplateWithTitle = { template, title ->
                                 viewModel.addNote(template, title)
                             },
-                            onOpenCommandPalette = { commandPaletteOpen = true },
                             onQueryChange = viewModel::setQuery,
                             onSortChange = viewModel::setSort,
                             onArchive = { viewModel.archive(it.id) },
@@ -329,36 +331,31 @@ onDuplicate = { draft ->
                             searchFocusRequest = searchRequest,
                         )
                     }
-                    VerticalDivider(color = colors.outlineVariant.copy(alpha = 0.6f))
-                    Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                        val selected = state.selectedNote
-                        if (selected != null) {
+                    if (selectedNote != null) {
+                        VerticalDivider(color = colors.outlineVariant.copy(alpha = 0.6f))
+                        Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                             NoteEditorPane(
-                                note = selected,
+                                note = selectedNote,
                                 folders = state.data.folders,
                                 showBackButton = false,
                                 onBack = viewModel::closeNote,
                                 onSave = { content ->
-                                    viewModel.saveNote(selected.id, content)
+                                    viewModel.saveNote(selectedNote.id, content)
                                 },
-                                onTogglePin = { pinned -> viewModel.setPinned(selected.id, pinned) },
-                                onArchive = { viewModel.archive(selected.id) },
-                                onUnarchive = { viewModel.unarchive(selected.id) },
-                                onTrash = { viewModel.moveToTrash(selected.id) },
-                                onRestore = { viewModel.restoreFromTrash(selected.id) },
-                                onDeleteForever = { viewModel.deleteForever(selected.id) },
+                                onTogglePin = { pinned -> viewModel.setPinned(selectedNote.id, pinned) },
+                                onArchive = { viewModel.archive(selectedNote.id) },
+                                onUnarchive = { viewModel.unarchive(selectedNote.id) },
+                                onTrash = { viewModel.moveToTrash(selectedNote.id) },
+                                onRestore = { viewModel.restoreFromTrash(selectedNote.id) },
+                                onDeleteForever = { viewModel.deleteForever(selectedNote.id) },
                                 onMoveToFolder = { folderId ->
-                                    viewModel.moveToFolder(selected.id, folderId)
+                                    viewModel.moveToFolder(selectedNote.id, folderId)
                                 },
                                 onShare = { note -> shareTarget = note },
-                                onSetReminder = { at -> viewModel.setReminder(selected.id, at) },
-onDuplicate = { draft ->
-                                viewModel.duplicateNote(selected.id, strings.copySuffix, draft)
-                            },
-                            )
-                        } else {
-                            EditorPlaceholder(
-                                showHint = true,
+                                onSetReminder = { at -> viewModel.setReminder(selectedNote.id, at) },
+                                onDuplicate = { draft ->
+                                    viewModel.duplicateNote(selectedNote.id, strings.copySuffix, draft)
+                                },
                             )
                         }
                     }
@@ -470,20 +467,6 @@ onDuplicate = { draft ->
                 )
             },
             onDismiss = { settingsOpen = false },
-        )
-    }
-
-    if (commandPaletteOpen) {
-        CommandPaletteDialog(
-            notes = state.data.notes.filterNot { it.isTrashed },
-            onDismiss = { commandPaletteOpen = false },
-            onSelectNote = { id -> selectNote(id) },
-            onNewNote = { template, title ->
-                focusManager.clearFocus()
-                viewModel.addNote(template, title)
-            },
-            onOpenFolders = { scope.launch { drawerState.open() } },
-            onOpenSettings = { settingsOpen = true },
         )
     }
 

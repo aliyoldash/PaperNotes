@@ -266,6 +266,7 @@ object RussianStrings : Strings {
     override val actionSearch = "Поиск"
     override val actionFolders = "Папки"
     override val actionCommands = "Команды"
+    override val annotationHint = "Добавить маленькое примечание…"
     override val imagesHeader = "Изображения"
     override val imageCaptionHint = "Подпись"
     override val removeImage = "Удалить изображение"

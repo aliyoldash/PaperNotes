@@ -149,7 +149,7 @@ class AndroidAttachmentSupport(private val activity: ComponentActivity) : Attach
             file.writeBytes(out.toByteArray())
             if (scaled != bitmap) scaled.recycle() else bitmap.recycle()
             PickedAttachment(
-                id = id,
+                id = file.name,
                 kind = AttachmentKind.IMAGE,
                 fileName = displayName(uri, "image.jpg"),
                 mime = "image/jpeg",
@@ -188,7 +188,7 @@ class AndroidAttachmentSupport(private val activity: ComponentActivity) : Attach
                 ?: "application/octet-stream"
             PickedAttachment(
                 id = id,
-                kind = AttachmentKind.FILE,
+                kind = if (mime.startsWith("image/")) AttachmentKind.IMAGE else AttachmentKind.FILE,
                 fileName = name,
                 mime = mime,
                 sizeBytes = file.length(),
@@ -282,7 +282,7 @@ class AndroidAttachmentSupport(private val activity: ComponentActivity) : Attach
         if (id != null && file != null && file.isFile && file.length() > 0L) {
             onResult(
                 PickedAttachment(
-                    id = id,
+                    id = file.name,
                     kind = AttachmentKind.AUDIO,
                     fileName = "voice-note.m4a",
                     mime = "audio/mp4",

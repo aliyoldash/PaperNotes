@@ -185,11 +185,12 @@ class DesktopAttachmentSupport(
             val id = UUID.randomUUID().toString()
             val target = File(dir, id)
             source.copyTo(target, overwrite = true)
+            val mime = mimeFor(fileName)
             PickedAttachment(
                 id = id,
-                kind = AttachmentKind.FILE,
+                kind = if (mime.startsWith("image/")) AttachmentKind.IMAGE else AttachmentKind.FILE,
                 fileName = fileName,
-                mime = mimeFor(fileName),
+                mime = mime,
                 sizeBytes = target.length(),
             )
         }.getOrNull()

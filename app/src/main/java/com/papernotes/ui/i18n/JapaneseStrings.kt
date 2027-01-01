@@ -243,6 +243,7 @@ object JapaneseStrings : Strings {
     override val actionSearch = "検索"
     override val actionFolders = "フォルダー"
     override val actionCommands = "コマンド"
+    override val annotationHint = "小さなメモを追加…"
     override val imagesHeader = "画像"
     override val imageCaptionHint = "キャプション"
     override val removeImage = "画像を削除"

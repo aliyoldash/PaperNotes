@@ -20,7 +20,7 @@ pkgbase = papernotes-bin
 	conflicts = papernotes
 	options = !strip
 	options = !debug
-	source = PaperNotes-1.5.0-linux-x64.tar.gz::https://github.com/aliyoldash/zireknote/releases/download/v1.5.0/PaperNotes-1.5.0-linux-x64.tar.gz
+	source = Zirek-1.5.0-linux-x64.tar.gz::https://github.com/aliyoldash/zireknote/releases/download/v1.5.0/Zirek-1.5.0-linux-x64.tar.gz
 	sha256sums = 79a66ad9074918f59034495fbd16cdb0f9c17d1c9d07737cc1960e826dae0fd5
 
 pkgname = papernotes-bin

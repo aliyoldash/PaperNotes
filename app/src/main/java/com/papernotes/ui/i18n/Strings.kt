@@ -249,6 +249,7 @@ interface Strings {
     val actionSearch: String
     val actionFolders: String
     val actionCommands: String
+    val annotationHint: String
     val imagesHeader: String
     val imageCaptionHint: String
     val removeImage: String

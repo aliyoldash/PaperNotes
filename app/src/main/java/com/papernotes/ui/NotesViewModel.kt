@@ -187,6 +187,8 @@ class NotesViewModel(private val repository: NotesRepository) : ViewModel() {
             images = content.images,
             attachments = content.attachments,
             tags = content.tags,
+            annotation = content.annotation,
+            annotationColor = content.annotationColor,
             createdAt = now,
             updatedAt = now,
             folderId = original.folderId.takeIf { original.folderId != null },
@@ -330,6 +332,8 @@ class NotesViewModel(private val repository: NotesRepository) : ViewModel() {
                                 images = cleaned.images,
                                 attachments = cleaned.attachments,
                                 tags = cleaned.tags,
+                                annotation = cleaned.annotation,
+                                annotationColor = cleaned.annotationColor,
                                 updatedAt = now,
                             )
                         }
