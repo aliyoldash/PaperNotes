@@ -11,7 +11,7 @@ provides=("papernotes=$pkgver")
 conflicts=('papernotes')
 options=('!strip' '!debug')
 source=("zireknote-${pkgver}-linux-x64.tar.gz::https://github.com/aliyoldash/zireknote/releases/download/v${pkgver}/zireknote-${pkgver}-linux-x64.tar.gz")
-sha256sums=('49ab04272702e5a54cef37163e4b05814eaef912554ec10e41186d25c1207d5f')
+sha256sums=('7002a6985544d6864af59b4b2abeb90ef23cb930ba7004e6eb9e67be1f134eb9')
 
 package() {
     install -d "$pkgdir/opt/papernotes"
