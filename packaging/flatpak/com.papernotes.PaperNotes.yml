@@ -36,5 +36,5 @@ modules:
     sources:
       - type: archive
         url: https://github.com/aliyoldash/zireknote/releases/download/v1.0/zireknote-1.0-linux-x64.tar.gz
-        sha256: a8bcaca3ebbfa19fd2ab9f1e12de56d3a0dce823ef719a8d8a2dd8afc02a2825
+        sha256: 49ab04272702e5a54cef37163e4b05814eaef912554ec10e41186d25c1207d5f
         strip-components: 0

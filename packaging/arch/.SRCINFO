@@ -21,6 +21,6 @@ pkgbase = papernotes-bin
 	options = !strip
 	options = !debug
 	source = zireknote-1.0-linux-x64.tar.gz::https://github.com/aliyoldash/zireknote/releases/download/v1.0/zireknote-1.0-linux-x64.tar.gz
-	sha256sums = SKIP
+	sha256sums = 49ab04272702e5a54cef37163e4b05814eaef912554ec10e41186d25c1207d5f
 
 pkgname = papernotes-bin
