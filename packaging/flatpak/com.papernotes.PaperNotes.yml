@@ -36,5 +36,5 @@ modules:
     sources:
       - type: archive
         url: https://github.com/aliyoldash/PaperNotes/releases/download/v1.4.0/PaperNotes-1.4.0-linux-x64.tar.gz
-        sha256: 07d45ef63186b361dc65466ec41490f679567ba7e04443d7eee5c829c5059481
+        sha256: f64967aac22d4785db46eeb5a898df069e9f73e085c594ce266a8ca9417b87b3
         strip-components: 0
