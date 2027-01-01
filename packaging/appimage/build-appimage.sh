@@ -4,11 +4,11 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 OUT_DIR="${1:-$ROOT/dist}"
-APP_IMAGE="${2:-$ROOT/desktop/build/compose/binaries/main/app/PaperNotes}"
+APP_IMAGE="${2:-$ROOT/desktop/build/compose/binaries/main/app/Zirek}"
 VERSION="$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' "$ROOT/app/build.gradle.kts" | head -1)"
 
-if [[ ! -x "$APP_IMAGE/bin/PaperNotes" ]]; then
-    echo "Missing $APP_IMAGE/bin/PaperNotes." >&2
+if [[ ! -x "$APP_IMAGE/bin/Zirek" ]]; then
+    echo "Missing $APP_IMAGE/bin/Zirek." >&2
     echo "Run: ./gradlew :desktop:createDistributable -PdesktopOnly" >&2
     exit 1
 fi
@@ -39,7 +39,7 @@ install -Dm644 "$ROOT/LICENSE" "$APPDIR/usr/share/doc/papernotes/LICENSE"
 cat > "$APPDIR/AppRun" <<'EOF'
 #!/bin/sh
 HERE="$(dirname "$(readlink -f "$0")")"
-exec "$HERE/usr/lib/papernotes/bin/PaperNotes" "$@"
+exec "$HERE/usr/lib/papernotes/bin/Zirek" "$@"
 EOF
 chmod +x "$APPDIR/AppRun"
 

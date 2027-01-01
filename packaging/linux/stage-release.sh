@@ -5,11 +5,11 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 OUT_DIR="${1:-$ROOT/dist}"
-APP_IMAGE="$ROOT/desktop/build/compose/binaries/main/app/PaperNotes"
+APP_IMAGE="$ROOT/desktop/build/compose/binaries/main/app/Zirek"
 VERSION="$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' "$ROOT/app/build.gradle.kts" | head -1)"
 
-if [[ ! -x "$APP_IMAGE/bin/PaperNotes" ]]; then
-    echo "Missing $APP_IMAGE/bin/PaperNotes." >&2
+if [[ ! -x "$APP_IMAGE/bin/Zirek" ]]; then
+    echo "Missing $APP_IMAGE/bin/Zirek." >&2
     echo "Run: ./gradlew :desktop:createDistributable -PdesktopOnly" >&2
     exit 1
 fi
@@ -19,6 +19,7 @@ trap 'rm -rf "$STAGE"' EXIT
 
 mkdir -p "$STAGE/PaperNotes" "$STAGE/share/applications" "$STAGE/share/metainfo"
 cp -a "$APP_IMAGE/." "$STAGE/PaperNotes/"
+ln -s Zirek "$STAGE/PaperNotes/bin/PaperNotes"
 install -m644 "$ROOT/packaging/linux/com.papernotes.PaperNotes.desktop" \
     "$STAGE/share/applications/com.papernotes.PaperNotes.desktop"
 install -m644 "$ROOT/packaging/linux/com.papernotes.PaperNotes.metainfo.xml" \

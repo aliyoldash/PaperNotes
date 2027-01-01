@@ -136,7 +136,7 @@ jobs:
           $version = (Select-String -Path app/build.gradle.kts -Pattern 'versionName = "([^"]+)"').Matches[0].Groups[1].Value
           New-Item -ItemType Directory -Force -Path out | Out-Null
           Copy-Item desktop/build/compose/binaries/main/msi/*.msi "out/PaperNotes-$version-windows-x64.msi"
-          Compress-Archive -Path desktop/build/compose/binaries/main/app/PaperNotes -DestinationPath "out/PaperNotes-$version-windows-x64.zip" -Force
+          Compress-Archive -Path desktop/build/compose/binaries/main/app/Zirek -DestinationPath "out/PaperNotes-$version-windows-x64.zip" -Force
           Get-ChildItem out
       - uses: actions/upload-artifact@v4
         with:
@@ -168,7 +168,7 @@ jobs:
           VERSION=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
           mkdir -p out
           cp desktop/build/compose/binaries/main/dmg/*.dmg "out/PaperNotes-${VERSION}-macos-${{ matrix.arch }}.dmg"
-          ditto -c -k --sequesterRsrc --keepParent desktop/build/compose/binaries/main/app/PaperNotes.app "out/PaperNotes-${VERSION}-macos-${{ matrix.arch }}.zip"
+          ditto -c -k --sequesterRsrc --keepParent desktop/build/compose/binaries/main/app/Zirek.app "out/PaperNotes-${VERSION}-macos-${{ matrix.arch }}.zip"
           ls -lh out
       - uses: actions/upload-artifact@v4
         with:
