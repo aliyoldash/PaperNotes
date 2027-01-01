@@ -1,6 +1,6 @@
 # Maintainer: Paper Notes contributors
 pkgname=papernotes-bin
-pkgver=1.5.0
+pkgver=1.5.1
 pkgrel=1
 pkgdesc="Offline notebook with lists, tables, tags, reminders, themes and fonts"
 arch=('x86_64')

@@ -65,7 +65,8 @@ jobs:
           mkdir -p arch-build out
           cp packaging/arch/PKGBUILD arch-build/PKGBUILD
           cp "$TARBALL" "arch-build/zireknote-${VERSION}-linux-x64.tar.gz"
-          sed -i 's|^source=.*|source=("zireknote-${pkgver}-linux-x64.tar.gz")|' arch-build/PKGBUILD
+          sed -i -E "s|^pkgver=.*|pkgver=${VERSION}|" arch-build/PKGBUILD
+          sed -i "s|^source=.*|source=(\"zireknote-${VERSION}-linux-x64.tar.gz\")|" arch-build/PKGBUILD
           sed -i "s|^sha256sums=.*|sha256sums=('$SHA')|" arch-build/PKGBUILD
           docker run --rm -v "$PWD/arch-build:/build" archlinux:base-devel bash -lc '
             set -euo pipefail
