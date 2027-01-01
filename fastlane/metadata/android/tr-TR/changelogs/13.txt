@@ -1,5 +1,5 @@
 Zirek 1.0
-- Yeni logo: koyu mürekkep zeminde, kalın Z'li katlanmış krem not.
+- Logo: koyu çivit zeminde, altın Z'li, kıvrık köşeli ve sarı noktalı krem not.
 - Editörde sağ altta tek ataç düğmesi var; menüsü Yeni not menüsü gibi alttan yukarı kayarak açılıyor.
 - Ekler (görsel, dosya, ses) karanlık temada net görünüyor.
 - README'de güncel telefon, tablet ve masaüstü ekran görüntüleri.

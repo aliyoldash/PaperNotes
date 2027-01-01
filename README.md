@@ -59,7 +59,7 @@ If Zirek is already installed from this repository, the new release shows up und
 - **Share, export & backup** — share or save a note as Plain text, Markdown, CSV, HTML or JSON; export/import the whole notebook as a JSON backup from Settings.
 - **Share & export formats** — lists, tables, tags, checklists and inline (legacy) images are included in the appropriate formats; Android exports attach as proper cache files via `FileProvider`.
 - **Local Android extras** — home-screen widget with the latest note and a new-note shortcut; Quick Settings tile; reminder notifications open the referenced note.
-- **Calm design** — warm paper surfaces, serif headings, rounded cards, hand-drawn Canvas illustrations, and a new adaptive launcher icon: a folded cream note with a bold **Z**, an amber folded corner and a small yellow dot on a deep ink background.
+- **Calm design** — warm paper surfaces, serif headings, rounded cards, hand-drawn Canvas illustrations, and a new adaptive launcher icon: a cream note with a golden **Z**, a folded corner, a small yellow dot and text lines on a deep indigo background.
 
 ## Screenshots
 
@@ -121,7 +121,7 @@ Desktop (Compose Multiplatform 1.7.3):
 
 ### Versions & compatibility
 
-- App version: **1.0** (Android versionCode 12); desktop packages use the same version.
+- App version: **1.0** (Android versionCode 13); desktop packages use the same version.
 - Android package id: `com.papernotes` (kept for update compatibility), min SDK 26, target/compile SDK 36.
 - Desktop data folders remain `~/.local/share/papernotes` (Linux; Flatpak `~/.var/app/com.papernotes.PaperNotes/data/papernotes`), `~/Library/Application Support/PaperNotes` (macOS) and `%APPDATA%\PaperNotes` (Windows).
 - Attachments are stored in a private `attachments/` folder under the app data directory on both Android and desktop.

@@ -1,5 +1,5 @@
 Zirek 1.0
-- New logo: a folded cream note with a bold Z on deep ink.
+- Logo: a cream note with a golden Z, a folded corner and a yellow dot on deep indigo.
 - The editor has a single paperclip button in the bottom-right corner. Its menu slides up from the bottom, just like the New note menu.
 - Attachments (images, files, voice notes) are clearly visible in dark theme.
 - Fresh phone, tablet and desktop screenshots in the README.
