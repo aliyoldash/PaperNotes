@@ -66,9 +66,9 @@ If Zirek is already installed from this repository, the new release shows up und
 <table>
   <tr>
     <td width="25%"><img src="docs/screenshots/zirek-phone-list.png" alt="Zirek phone notes list with the New note button"><br><sub>Telefon — not listesi ve “Yeni not” düğmesi</sub></td>
-    <td width="25%"><img src="docs/screenshots/zirek-phone-editor.png" alt="Zirek phone editor with the paperclip button in the bottom-right corner"><br><sub>Telefon — editör, sağ altta ataç düğmesi</sub></td>
-    <td width="25%"><img src="docs/screenshots/zirek-phone-attach.png" alt="Zirek phone editor with the attachment menu open"><br><sub>Telefon — ataç menüsü açık</sub></td>
-    <td width="25%"><img src="docs/screenshots/zirek-phone-dark.png" alt="Zirek phone editor in dark theme with an image attachment"><br><sub>Telefon — karanlık temada ek görünüyor</sub></td>
+    <td width="25%"><img src="docs/screenshots/zirek-phone-editor.png" alt="Zirek phone editor with checklist, image attachment and the paperclip button"><br><sub>Telefon — editör: metin, kontrol listesi, görsel ek ve sağ altta ataç düğmesi</sub></td>
+    <td width="25%"><img src="docs/screenshots/zirek-phone-attach.png" alt="Zirek phone editor with the attachment menu open"><br><sub>Telefon — ataç menüsü: görsel, dosya, tablo, liste, ses, hatırlatıcı</sub></td>
+    <td width="25%"><img src="docs/screenshots/zirek-phone-dark.png" alt="Zirek phone editor in dark theme with an image attachment"><br><sub>Telefon — karanlık temada ek kartı ve görsel önizleme</sub></td>
   </tr>
   <tr>
     <td width="50%" colspan="2"><img src="docs/screenshots/zirek-tablet.png" alt="Zirek tablet layout with list and editor"><br><sub>Tablet — liste + editör</sub></td>
