@@ -51,7 +51,7 @@ if [[ ! -x "$TOOL" ]]; then
 fi
 
 mkdir -p "$OUT_DIR"
-OUTPUT="$OUT_DIR/Zirek-${VERSION}-linux-x64.AppImage"
+OUTPUT="$OUT_DIR/zireknote-${VERSION}-linux-x64.AppImage"
 ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$TOOL" --no-appstream "$APPDIR" "$OUTPUT"
 echo "$OUTPUT"
 sha256sum "$OUTPUT"

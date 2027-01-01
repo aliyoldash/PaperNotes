@@ -10,7 +10,7 @@ depends=('gtk3' 'alsa-lib' 'libxtst' 'libxrender' 'libxi' 'libxrandr' 'libxcurso
 provides=("papernotes=$pkgver")
 conflicts=('papernotes')
 options=('!strip' '!debug')
-source=("Zirek-${pkgver}-linux-x64.tar.gz::https://github.com/aliyoldash/zireknote/releases/download/v${pkgver}/Zirek-${pkgver}-linux-x64.tar.gz")
+source=("zireknote-${pkgver}-linux-x64.tar.gz::https://github.com/aliyoldash/zireknote/releases/download/v${pkgver}/zireknote-${pkgver}-linux-x64.tar.gz")
 sha256sums=('a8bcaca3ebbfa19fd2ab9f1e12de56d3a0dce823ef719a8d8a2dd8afc02a2825')
 
 package() {

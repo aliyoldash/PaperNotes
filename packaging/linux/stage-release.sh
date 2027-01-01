@@ -30,7 +30,7 @@ done
 install -m644 "$ROOT/LICENSE" "$STAGE/LICENSE"
 
 mkdir -p "$OUT_DIR"
-ARCHIVE="$OUT_DIR/Zirek-${VERSION}-linux-x64.tar.gz"
+ARCHIVE="$OUT_DIR/zireknote-${VERSION}-linux-x64.tar.gz"
 tar --sort=name --mtime='UTC 2026-01-01' --owner=0 --group=0 --numeric-owner \
     -czf "$ARCHIVE" -C "$STAGE" .
 echo "$ARCHIVE"

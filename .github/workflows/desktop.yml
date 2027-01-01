@@ -34,8 +34,8 @@ jobs:
           VERSION=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           mkdir -p out
-          cp desktop/build/compose/binaries/main/deb/*.deb "out/Zirek-${VERSION}-linux-x64.deb"
-          cp desktop/build/compose/binaries/main/rpm/*.rpm "out/Zirek-${VERSION}-linux-x64.rpm"
+          cp desktop/build/compose/binaries/main/deb/*.deb "out/zireknote-${VERSION}-linux-x64.deb"
+          cp desktop/build/compose/binaries/main/rpm/*.rpm "out/zireknote-${VERSION}-linux-x64.rpm"
           ./packaging/linux/stage-release.sh out
           ./packaging/appimage/build-appimage.sh out
           ls -lh out
@@ -58,14 +58,14 @@ jobs:
       - name: Build Arch package
         run: |
           VERSION=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
-          TARBALL=$(find linux-out -maxdepth 1 -name 'Zirek-*-linux-x64.tar.gz' | head -1)
+          TARBALL=$(find linux-out -maxdepth 1 -name 'zireknote-*-linux-x64.tar.gz' | head -1)
           test -n "$TARBALL"
           SHA=$(sha256sum "$TARBALL" | awk '{print $1}')
           rm -rf arch-build out
           mkdir -p arch-build out
           cp packaging/arch/PKGBUILD arch-build/PKGBUILD
-          cp "$TARBALL" "arch-build/Zirek-${VERSION}-linux-x64.tar.gz"
-          sed -i 's|^source=.*|source=("Zirek-${pkgver}-linux-x64.tar.gz")|' arch-build/PKGBUILD
+          cp "$TARBALL" "arch-build/zireknote-${VERSION}-linux-x64.tar.gz"
+          sed -i 's|^source=.*|source=("zireknote-${pkgver}-linux-x64.tar.gz")|' arch-build/PKGBUILD
           sed -i "s|^sha256sums=.*|sha256sums=('$SHA')|" arch-build/PKGBUILD
           docker run --rm -v "$PWD/arch-build:/build" archlinux:base-devel bash -lc '
             set -euo pipefail
@@ -73,7 +73,7 @@ jobs:
             chown builder:builder /build
             su builder -c "cd /build && makepkg -f --nodeps --noconfirm"
           '
-          cp arch-build/papernotes-bin-*.pkg.tar.zst "out/Zirek-${VERSION}-linux-x64.pkg.tar.zst"
+          cp arch-build/papernotes-bin-*.pkg.tar.zst "out/zireknote-${VERSION}-linux-x64.pkg.tar.zst"
           ls -lh out
       - uses: actions/upload-artifact@v4
         with:
@@ -100,18 +100,18 @@ jobs:
       - name: Build Flatpak bundle
         run: |
           VERSION=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
-          TARBALL=$(find linux-out -maxdepth 1 -name 'Zirek-*-linux-x64.tar.gz' | head -1)
+          TARBALL=$(find linux-out -maxdepth 1 -name 'zireknote-*-linux-x64.tar.gz' | head -1)
           test -n "$TARBALL"
           rm -rf flatpak-build flatpak-repo flatpak-state out
           mkdir -p flatpak-build out
           cp packaging/flatpak/com.papernotes.PaperNotes.yml flatpak-build/manifest.yml
-          cp "$TARBALL" "flatpak-build/Zirek-${VERSION}-linux-x64.tar.gz"
-          sed -i -E "s|^([[:space:]]+)url:.*|\1path: Zirek-${VERSION}-linux-x64.tar.gz|; /^[[:space:]]+sha256:/d" flatpak-build/manifest.yml
+          cp "$TARBALL" "flatpak-build/zireknote-${VERSION}-linux-x64.tar.gz"
+          sed -i -E "s|^([[:space:]]+)url:.*|\1path: zireknote-${VERSION}-linux-x64.tar.gz|; /^[[:space:]]+sha256:/d" flatpak-build/manifest.yml
           flatpak-builder --user --force-clean --disable-rofiles-fuse \
             --repo=flatpak-repo --state-dir=flatpak-state \
             flatpak-build/build flatpak-build/manifest.yml
           flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
-            flatpak-repo "out/Zirek-${VERSION}-linux-x64.flatpak" com.papernotes.PaperNotes
+            flatpak-repo "out/zireknote-${VERSION}-linux-x64.flatpak" com.papernotes.PaperNotes
           ls -lh out
       - uses: actions/upload-artifact@v4
         with:
@@ -135,8 +135,8 @@ jobs:
           ./gradlew.bat :desktop:test :desktop:createDistributable :desktop:packageMsi -PdesktopOnly --no-daemon
           $version = (Select-String -Path app/build.gradle.kts -Pattern 'versionName = "([^"]+)"').Matches[0].Groups[1].Value
           New-Item -ItemType Directory -Force -Path out | Out-Null
-          Copy-Item desktop/build/compose/binaries/main/msi/*.msi "out/Zirek-$version-windows-x64.msi"
-          Compress-Archive -Path desktop/build/compose/binaries/main/app/Zirek -DestinationPath "out/Zirek-$version-windows-x64.zip" -Force
+          Copy-Item desktop/build/compose/binaries/main/msi/*.msi "out/zireknote-$version-windows-x64.msi"
+          Compress-Archive -Path desktop/build/compose/binaries/main/app/Zirek -DestinationPath "out/zireknote-$version-windows-x64.zip" -Force
           Get-ChildItem out
       - uses: actions/upload-artifact@v4
         with:
@@ -167,8 +167,8 @@ jobs:
           ./gradlew :desktop:test :desktop:packageDmg :desktop:createDistributable -PdesktopOnly --no-daemon
           VERSION=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
           mkdir -p out
-          cp desktop/build/compose/binaries/main/dmg/*.dmg "out/Zirek-${VERSION}-macos-${{ matrix.arch }}.dmg"
-          ditto -c -k --sequesterRsrc --keepParent desktop/build/compose/binaries/main/app/Zirek.app "out/Zirek-${VERSION}-macos-${{ matrix.arch }}.zip"
+          cp desktop/build/compose/binaries/main/dmg/*.dmg "out/zireknote-${VERSION}-macos-${{ matrix.arch }}.dmg"
+          ditto -c -k --sequesterRsrc --keepParent desktop/build/compose/binaries/main/app/Zirek.app "out/zireknote-${VERSION}-macos-${{ matrix.arch }}.zip"
           ls -lh out
       - uses: actions/upload-artifact@v4
         with:
