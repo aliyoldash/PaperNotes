@@ -1,0 +1,4 @@
+Sürüm 1.5.1
+- Notun altındaki renkli küçük not alanı ve renk noktaları kaldırıldı. Notlar yeniden düz metin.
+- Karanlık temada ekler düzeltildi: ataç düğmesi ve ek kartları artık net görünüyor.
+- Diğer her şey 1.5.0 ile aynı.

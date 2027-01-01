@@ -85,7 +85,7 @@ Desktop (Compose Multiplatform 1.7.3):
 
 ### Versions & compatibility
 
-- App version: **1.5.0** (Android versionCode 10); desktop packages use the same version.
+- App version: **1.5.1** (Android versionCode 11); desktop packages use the same version.
 - Android package id: `com.papernotes` (kept for update compatibility), min SDK 26, target/compile SDK 36.
 - Desktop data folders remain `~/.local/share/papernotes` (Linux; Flatpak `~/.var/app/com.papernotes.PaperNotes/data/papernotes`), `~/Library/Application Support/PaperNotes` (macOS) and `%APPDATA%\PaperNotes` (Windows).
 - Attachments are stored in a private `attachments/` folder under the app data directory on both Android and desktop.
