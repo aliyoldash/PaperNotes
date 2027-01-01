@@ -36,5 +36,5 @@ modules:
     sources:
       - type: archive
         url: https://github.com/aliyoldash/zireknote/releases/download/v1.5.0/PaperNotes-1.5.0-linux-x64.tar.gz
-        sha256: f64967aac22d4785db46eeb5a898df069e9f73e085c594ce266a8ca9417b87b3
+        sha256: 79a66ad9074918f59034495fbd16cdb0f9c17d1c9d07737cc1960e826dae0fd5
         strip-components: 0
